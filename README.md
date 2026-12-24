@@ -1,0 +1,96 @@
+# Last Circle 3D
+
+A 3D battle royale shooter that runs in the browser, on computers and phones. Up to 28 players enter a match, a circle closes in, and the last one alive wins. Bots fill the empty places.
+
+**[Play it now](https://last-circle-3d-one.vercel.app/)**: no install and no account.
+
+![A soldier in an autumn valley with a church, a barn and hay bales](vercel-upload/assets/share.jpg)
+
+## Features
+
+- **Online multiplayer** with public rooms, private rooms for friends, and solo play against bots
+- **Generated maps:** a six-character code always builds the same valley, so maps can be shared
+- **Three kinds of match:** one winner, endless, and a weekly mode with a changing rule
+- **Map of the day** with its own leaderboard
+- **Rifle, sniper, shotgun, grenades, smoke bombs** and barrels that explode
+- **Daily missions, ranks, badges and hats**
+- **Touch controls** for phones and tablets
+- **English and Bangla**
+
+## Controls
+
+| Key | Action |
+|---|---|
+| W A S D or arrow keys | Move |
+| Shift | Run |
+| Mouse | Turn and aim |
+| Left click or F | Shoot |
+| Right mouse button | Sniper scope |
+| Space | Jump |
+| C or Ctrl | Sit or stand |
+| R | Reload |
+| Q, mouse wheel or 1 2 3 | Change weapon |
+| G / E | Grenade / smoke bomb |
+| T Y U | Wave, laugh, dance |
+| P / M | Auto play / sound |
+| Esc | Settings |
+
+On a phone, the left thumb moves and the right thumb aims. The other actions have buttons.
+
+## How it works
+
+| Part | Built with |
+|---|---|
+| Game | JavaScript, three.js r128, jQuery 3.7.1. One HTML file, no build step |
+| Room server | Cloudflare Workers, Durable Objects, WebSockets |
+| Leaderboard | SQLite in a Durable Object |
+| Hosting | Vercel (pages), Cloudflare (server) |
+
+- **Maps need no download.** Each browser builds the map from its code with a seeded random generator.
+- **The circle needs no network messages.** Its position comes from the map code and its size from the age of the match.
+- **One player's browser moves the bots.** The server chooses that player and passes the data on.
+- **The server decides who won,** and gives a player who loses the connection 10 seconds to come back.
+
+**Known limit:** each browser reports the damage it did, so the server can't fully prevent cheating.
+
+## Project structure
+
+```
+vercel-upload/
+  index.html        Home page
+  game.html         The whole game
+  assets/           Pictures and font
+room-server/
+  src/index.js      Rooms, lobby and leaderboard
+  wrangler.jsonc    Cloudflare settings
+```
+
+## Run it on your computer
+
+You need Node.js. Start the room server:
+
+```bash
+cd room-server
+npm run dev
+```
+
+In a second terminal, from the project folder:
+
+```bash
+npx serve vercel-upload
+```
+
+Open the address it shows and add `/game.html`. On `localhost` the game uses the local room server. To play alone, you don't need the server: open `/game.html?play=alone`.
+
+## Deploy your own
+
+1. Put your website's address in `ALLOWED_ORIGINS` in `room-server/wrangler.jsonc`.
+2. Run `npm run deploy` in `room-server`.
+3. Put the server's address in `room_server` in `vercel-upload/game.html`.
+4. Upload the `vercel-upload` folder to Vercel.
+
+## Author
+
+Imran Arif, [github.com/Arifimran1](https://github.com/Arifimran1)
+
+The Archivo font has its own license, in `vercel-upload/assets/archivo-license.txt`.

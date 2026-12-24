@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// An invitation link opens the game at once
+if (new URLSearchParams(location.search).get('room')) location.replace('game.html' + location.search);
+</script>
+<script>
+// Vercel Web Analytics: counts page views on the real website only. The codes of rooms and maps, and the name in a challenge, are taken out of the address first.
+if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  window.va('beforeSend', event => {
+    const url = new URL(event.url);
+    ['room', 'map', 'by', 'beat'].forEach(name => url.searchParams.delete(name));
+    return { ...event, url: url.toString() };
+  });
+  const script = document.createElement('script');
+  script.defer = true;
+  script.src = '/_vercel/insights/script.js';
+  document.head.append(script);
+}
+</script>
+<title>Last Circle 3D</title>
+<meta name="description" content="28 enter. One walks out. A free 3D shooter that runs in your browser. Play online, with friends or against bots, on a new map every match.">
+<meta property="og:title" content="Last Circle 3D">
+<meta property="og:description" content="28 enter. One walks out. A free 3D shooter in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/share.jpg">
+<meta name="theme-color" content="#1f2a1d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f2a1d'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e8a317' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23fbfcf6'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;src:url(assets/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light;--paper:#fbfcf6;--ink:#1f2a1d;--soft:#4c5a48;--amber:#e8a317;--line:#cdd3c1;--side:max(5vw,18px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Archivo,'Segoe UI',Arial,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}
+h1,h2{font-weight:850;font-stretch:118%;line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(38px,4.6vw,60px)}
+h2{font-size:clamp(30px,3.7vw,48px)}
+h3{font-size:20px;font-weight:750;line-height:1.2}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #1766d1;outline-offset:3px}
+.skip{position:absolute;left:-999px;z-index:20;background:#fff;padding:10px 16px}
+.skip:focus{left:10px;top:10px}
+.band{padding:clamp(56px,7.5vw,108px) var(--side)}
+.wide{max-width:1240px;margin:0 auto}
+.lead{max-width:60ch;margin-top:14px;color:var(--soft)}
+.play{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border:0;border-radius:4px;background:var(--amber);color:var(--ink);font-weight:800;font-size:18px;text-decoration:none;box-shadow:0 4px 0 #a86f05;transition:transform .1s,box-shadow .1s}
+.play::before{content:'';border:8px solid transparent;border-left:13px solid;border-right:0}
+.play:hover{background:#f4b32f}
+.play:active{transform:translateY(4px);box-shadow:none}
+.more{display:inline-flex;align-items:center;min-height:54px;padding:0 6px;font-weight:700;text-underline-offset:5px}
+
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:26px;height:62px;padding:0 var(--side);background:var(--ink);color:var(--paper)}
+header a{text-decoration:none}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:850;font-stretch:116%;white-space:nowrap}
+.logo svg{width:28px;height:28px}
+header nav{display:flex;gap:24px}
+header nav a{padding:10px 0;font-weight:600;font-size:16px}
+header nav a:hover{color:var(--amber)}
+#language{min-height:42px;padding:0 14px;border:2px solid var(--paper);border-radius:4px;background:transparent;font-weight:700;font-size:16px;flex:none}
+#language:hover{color:var(--amber);border-color:var(--amber)}
+.bangla,.bangla h1,.bangla h2{font-family:Archivo,'Noto Sans Bengali','Nirmala UI','Kohinoor Bangla','Bangla Sangam MN',Vrinda,sans-serif;letter-spacing:0;line-height:1.35}
+header .play{min-height:42px;padding:0 18px;font-size:16px;box-shadow:none;flex:none}
+
+.hero{position:relative;display:flex;align-items:flex-end;height:min(860px,calc(100svh - 62px));min-height:560px;padding:0 var(--side) clamp(20px,4vw,52px);background:#6d9fd6}
+.hero picture,.hero picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 60%}
+.sheet{position:relative;width:min(500px,100%);padding:clamp(22px,2.6vw,36px);background:var(--paper);border-radius:6px;box-shadow:0 18px 50px rgba(20,30,18,.35)}
+.sheet p{margin:14px 0 22px;font-size:18px}
+.sheet .motto{margin-bottom:0;font-size:22px;font-weight:800}
+.sheet div{display:flex;flex-wrap:wrap;gap:8px 20px}
+.sheet small{display:block;margin-top:16px;font-size:14px;color:var(--soft)}
+
+#maps{background:var(--ground,#dce9c4);transition:background .35s}
+.countries{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 22px}
+.countries button{min-height:48px;padding:0 20px;border:2px solid var(--ink);border-radius:4px;background:transparent;font-weight:700}
+.countries button:hover{background:rgba(255,255,255,.45)}
+.countries [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.place{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:22px}
+.place>img{width:100%;height:100%;min-height:0;aspect-ratio:16/10;object-fit:cover;border-radius:6px}
+.legend{display:flex;flex-direction:column;background:var(--paper);border-radius:6px;overflow:hidden}
+.legend img{width:100%;height:auto;aspect-ratio:1/.8;object-fit:cover}
+.legend div{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:1;padding:20px}
+.legend h3{font-size:26px;font-weight:850;font-stretch:112%}
+.legend p{font-size:16px;color:var(--soft)}
+.legend code,.code{font:700 1.05em/1.4 Consolas,'Courier New',monospace;letter-spacing:.08em;color:var(--ink)}
+.legend .play{width:100%;margin-top:auto}
+
+.ways{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:36px;border-top:3px solid var(--ink)}
+.ways article{display:flex;flex-direction:column;align-items:flex-start;padding:24px 22px 8px 0}
+.ways article+article{padding-left:22px;border-left:1px solid var(--line)}
+.ways h3{font-size:26px;font-weight:850;font-stretch:112%}
+.ways p{margin:10px 0 14px;color:var(--soft)}
+.ways a{margin-top:auto;padding:10px 0;font-weight:750;text-decoration-color:var(--amber);text-decoration-thickness:3px;text-underline-offset:6px}
+
+.dark{background:var(--ink);color:var(--paper)}
+.dark .lead{color:#c3ccba}
+.people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:34px}
+.people img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:6px}
+.people figcaption{margin-top:12px;font-size:20px;font-weight:800}
+
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:34px}
+.shots button{position:relative;padding:0;border:0;border-radius:6px;overflow:hidden;background:#345;aspect-ratio:16/10}
+.shots button:nth-child(1){grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+.shots img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.shots button:hover img{transform:scale(1.04)}
+.shots span{position:absolute;text-align:left;left:0;bottom:0;padding:5px 11px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:600;border-radius:0 5px 0 0}
+dialog{width:min(1280px,96vw);max-width:none;max-height:96vh;padding:0;border:0;border-radius:6px;background:var(--ink);color:var(--paper)}
+dialog::backdrop{background:rgba(12,18,11,.88)}
+dialog img{width:100%;max-height:calc(96vh - 66px);object-fit:contain}
+dialog div{display:flex;align-items:center;gap:8px;padding:9px 12px 9px 18px}
+dialog p{margin-right:auto;font-weight:700}
+dialog button{min-width:48px;min-height:46px;padding:0 14px;border:1px solid #64705f;border-radius:4px;background:transparent;font-weight:700}
+dialog button:hover{background:#34432f}
+
+#keys{background:#eef0e4}
+.board{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:34px}
+.pad{display:grid;gap:9px}
+.pad div{display:flex;flex-wrap:wrap;gap:9px}
+.pad button{min-width:58px;height:58px;padding:0 17px;border:2px solid var(--ink);border-radius:7px;background:var(--paper);font-weight:750;box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.pad button.on{background:var(--amber);transform:translateY(4px);box-shadow:none}
+.pad .long{flex:1 1 170px;max-width:330px}
+.says{min-height:150px;border-top:3px solid var(--ink);padding-top:18px}
+.says h3{font-size:30px;font-weight:850;font-stretch:112%}
+.says p{margin-top:8px;font-size:18px;color:var(--soft)}
+.fingers_title{margin-top:clamp(36px,4vw,56px)}
+.fingers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 28px;margin-top:14px;padding-top:18px;border-top:3px solid var(--ink)}
+.fingers dt{font-weight:750}
+.fingers dd{margin-top:4px;font-size:16px;color:var(--soft)}
+@media(hover:none) and (pointer:coarse){.keyboard{display:none!important}}
+.tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 40px;margin-top:clamp(40px,5vw,64px)}
+.tips p{margin-top:6px;font-size:16px;color:var(--soft)}
+
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:clamp(24px,5vw,80px)}
+details{border-top:1px solid var(--line)}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{display:flex;justify-content:space-between;gap:16px;padding:18px 0;font-size:19px;font-weight:700;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';font-size:26px;line-height:1}
+[open]>summary::after{content:'\2212'}
+details p{padding:0 36px 20px 0;color:var(--soft)}
+
+.end{position:relative;display:grid;place-items:center start;min-height:min(620px,80vh);padding:60px var(--side);background:#4a3340 url(assets/hero3.webp) center 60%/cover}
+.end .sheet div{margin-top:22px}
+footer{display:flex;flex-wrap:wrap;gap:8px 28px;padding:26px var(--side);background:var(--ink);color:#c3ccba;font-size:15px}
+footer p{margin-right:auto}
+
+@media(max-width:900px){
+  header nav{display:none}
+  .place,.board,.ask{grid-template-columns:minmax(0,1fr)}
+  .legend{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+  .legend img{height:100%;aspect-ratio:auto}
+  .ways,.tips{grid-template-columns:minmax(0,1fr)}
+  .fingers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ways article,.ways article+article{padding:22px 0 14px;border-left:0}
+  .ways article+article{border-top:1px solid var(--line)}
+  .people,.shots{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shots button:nth-child(1){aspect-ratio:16/10}
+}
+@media(max-width:600px){
+  header{gap:8px}
+  .logo{display:block;overflow:hidden;font-size:14px;font-stretch:100%}
+  .logo svg{display:none}
+  #language{padding:0 9px;font-size:14px}
+  header .play{padding:0 12px;font-size:14px}
+  .hero{display:block;height:auto;min-height:0;padding:0;background:var(--paper)}
+  .hero picture{position:static;display:block;height:46svh;min-height:260px}
+  .hero picture img{position:static;object-position:32% 78%}
+  .hero .sheet{width:100%;border-radius:0;box-shadow:none;padding:26px var(--side) 34px}
+  .legend{grid-template-columns:minmax(0,1fr)}
+  .legend img{height:auto;aspect-ratio:1/.7}
+  .pad button{min-width:50px;height:52px;padding:0 13px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header>
+  <a class="logo" href="#main"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="#e8a317" stroke-width="4"/><circle cx="16" cy="16" r="3.4" fill="#fbfcf6"/></svg>Last Circle 3D</a>
+  <nav aria-label="Page sections"><a href="#maps">Maps</a><a href="#ways">Ways to play</a><a href="#pictures">Pictures</a><a href="#keys">How to play</a><a href="#questions">Questions</a></nav>
+  <button id="language" lang="bn">বাংলা</button>
+  <a class="play" href="game.html">Play now</a>
+</header>
+
+<main id="main">
+<section class="hero">
+  <picture><source media="(max-width:600px)" srcset="assets/hero-small.webp"><img src="assets/hero.webp" width="1920" height="1080" fetchpriority="high" alt="A soldier with a rifle in an autumn valley, with a white church, a red barn and a water tower behind"></picture>
+  <div class="sheet">
+    <h1>Last Circle 3D</h1>
+    <p class="motto">28 enter. One walks out.</p>
+    <p>A free 3D shooter that runs in your browser. Fight players and bots on a new map every match, while the circle closes around you.</p>
+    <div><a class="play" href="game.html">Play now</a><a class="more" href="game.html?play=daily">Map of the day</a></div>
+    <small>Nothing to install, no account. For computers, phones and tablets.</small>
+  </div>
+</section>
+
+<section class="band" id="maps">
+  <div class="wide">
+    <h2>A new map every match</h2>
+    <p class="lead">The game builds a new valley each time, with its own hills, roads, houses, weather and time of day. Each map has a code, so you can play a good one again. Pick a country to see one.</p>
+    <div class="countries" id="countries" role="group" aria-label="Countries"></div>
+    <div class="place">
+      <img id="place_view" src="assets/farmland.webp" width="1280" height="720" alt="">
+      <div class="legend">
+        <img id="place_map" src="assets/farmland-map.webp" width="640" height="640" alt="">
+        <div aria-live="polite">
+          <h3 id="place_name"></h3>
+          <p id="place_about"></p>
+          <p>Map code <code id="place_code"></code></p>
+          <a class="play" id="place_play" href="game.html">Play this map</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="ways">
+  <div class="wide">
+    <h2>Four ways to play</h2>
+    <div class="ways">
+      <article><h3>Online</h3><p>Join a match with other people. Bots fill the empty places, so there is always someone to fight.</p><a href="game.html?play=online">Play online</a></article>
+      <article><h3>With friends</h3><p>The game gives you a link. Send it to your friends, and everyone who opens it joins your match.</p><a href="game.html?play=friends">Play with friends</a></article>
+      <article><h3>Alone</h3><p>You against 27 bots that take cover, hide to heal and come looking for you. Choose how hard they are.</p><a href="game.html?play=alone">Play alone</a></article>
+      <article><h3>Map of the day</h3><p>Everyone gets the same map, and tomorrow there is a new one. It has its own leaderboard, and you can try as often as you like.</p><a href="game.html?play=daily">Play today's map</a></article>
+    </div>
+  </div>
+</section>
+
+<section class="band dark">
+  <div class="wide">
+    <h2>Choose who you are</h2>
+    <p class="lead">All four run, shoot and heal the same way, so take the one you like.</p>
+    <div class="people">
+      <figure><img src="assets/soldier.webp" width="560" height="704" loading="lazy" alt="Soldier in green camouflage with a helmet and backpack"><figcaption>Soldier</figcaption></figure>
+      <figure><img src="assets/ninja.webp" width="560" height="704" loading="lazy" alt="Ninja in black with a red headband and belt"><figcaption>Ninja</figcaption></figure>
+      <figure><img src="assets/medic.webp" width="560" height="704" loading="lazy" alt="Medic in white with a red cross on the helmet"><figcaption>Medic</figcaption></figure>
+      <figure><img src="assets/raider.webp" width="560" height="704" loading="lazy" alt="Raider with a beard, a red shirt and blue trousers"><figcaption>Raider</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="pictures">
+  <div class="wide">
+    <h2>Pictures from the game</h2>
+    <p class="lead">Click a picture to make it bigger.</p>
+    <div class="shots" id="shots"></div>
+  </div>
+</section>
+
+<section class="band" id="keys">
+  <div class="wide">
+    <h2>How to play</h2>
+    <p class="lead keyboard">Press a key on your keyboard, or click one here, to see what it does.</p>
+    <div class="board keyboard">
+      <div class="pad" id="pad"></div>
+      <div class="says" aria-live="polite"><h3 id="key_name"></h3><p id="key_does"></p></div>
+    </div>
+    <h3 class="fingers_title">On a phone or tablet</h3>
+    <dl class="fingers">
+      <div><dt>Left thumb</dt><dd>Move. Push all the way to run.</dd></div>
+      <div><dt>Right thumb</dt><dd>Drag to turn and aim.</dd></div>
+      <div><dt>Shoot</dt><dd>Hold it to shoot. You can turn at the same time.</dd></div>
+      <div><dt>More buttons</dt><dd>Jump, sit, reload, throw a grenade or a smoke bomb, change the weapon, and wave, laugh or dance.</dd></div>
+    </dl>
+    <div class="tips">
+      <div><h3>Stay in the circle</h3><p>Everyone has one life. After a minute the circle starts to close, and outside of it you lose life. The last one left wins.</p></div>
+      <div><h3>Watch the small map</h3><p>The blue line is the circle now. The white one shows where it will close.</p></div>
+      <div><h3>Aim for the head</h3><p>Your headshots kill at once.</p></div>
+      <div><h3>Watch your ammo</h3><p>You start with 96 rounds. Everyone you kill drops more, but it is gone after 15 seconds.</p></div>
+      <div><h3>Find a sniper</h3><p>Three of them lie on every map, on roofs with stairs and at front doors. One hit is enough for a bot.</p></div>
+      <div><h3>Find a shotgun</h3><p>Three of them lie at front doors. It is very strong from close by and weak from far away.</p></div>
+      <div><h3>Throw a grenade</h3><p>It explodes after two and a half seconds. Walls stop the blast, and it can hurt you too.</p></div>
+      <div><h3>Hide in smoke</h3><p>A smoke bomb makes a cloud for 14 seconds. Nobody can see through it, not even bots.</p></div>
+      <div><h3>Hunt the bounty</h3><p>Everyone sees the player with the most kills on the small map. Whoever gets them finds three times as much ammo.</p></div>
+      <div><h3>Find the golden chicken</h3><p>One hides on every map. Listen for it, and you get full life, bombs, ammo and a golden gun.</p></div>
+      <div><h3>Shoot a red barrel</h3><p>It explodes and hurts everyone close by, and you too. One barrel can set off the next.</p></div>
+      <div><h3>Do the missions of the day</h3><p>Three small tasks come every day. They give points for your rank, and ranks and badges unlock hats that everyone can see.</p></div>
+      <div><h3>Try the weekly mode</h3><p>Every Monday brings a new rule: only headshots hurt, it is always night, or everyone has a giant head.</p></div>
+      <div><h3>Hide to heal</h3><p>You have 150 life and bots have 100. Stay where no enemy can see you for a few seconds, and yours comes back.</p></div>
+      <div><h3>Use the plants</h3><p>Stand in the corn or sit in a bush, and enemies lose sight of you.</p></div>
+      <div><h3>Take the high ground</h3><p>Climb the stairs to reach the roofs.</p></div>
+      <div><h3>Leave the villagers</h3><p>They are only working there. Nobody can hurt them.</p></div>
+      <div><h3>Keep going</h3><p>Kill again within six seconds for a double kill, and more. After every life you see how well you did.</p></div>
+      <div><h3>Watch the bots</h3><p>Turn on auto play with P, or in the settings on a phone, and the game plays for you.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="questions">
+  <div class="wide ask">
+    <h2>Questions</h2>
+    <div>
+      <details open><summary>Is it free?</summary><p>Yes. You only type a name and play.</p></details>
+      <details><summary>How long is a match?</summary><p>Up to seven and a half minutes. If you are out early, you can watch the others or start a new match. If you would rather play without a circle and without an end, choose “Endless” in the game.</p></details>
+      <details><summary>Can I play in Bangla?</summary><p>Yes. Click “বাংলা” at the top of this page or in the menu of the game.</p></details>
+      <details><summary>Where are my points and hats saved?</summary><p>Only in this browser, because there are no accounts. If you clear the data of your browser, they are gone.</p></details>
+      <details><summary>Are the bots too hard?</summary><p>They start on Easy, and they leave you alone for the first 10 seconds. When you play alone or with friends, you can choose Easy, Normal or Hard: open the menu in the game. Online, the bots are always easy.</p></details>
+      <details><summary>Can I play on a phone?</summary><p>Yes. Open it in Chrome or Safari and turn your phone on its side. You play in the same matches as people on computers. On an older phone the game can be slow.</p></details>
+      <details><summary>How do I play with my friends?</summary><p>Click “Play with friends” in the game, copy the link and send it. When they open the link and start, they are in your match.</p></details>
+      <details><summary>How do I get on the leaderboard?</summary><p>Get as many kills as you can in one life. There are boards for matches with one winner, for endless matches and for the map of the day, for today and for all time. Lives with auto play and matches with friends don't count.</p></details>
+      <details><summary>How do I challenge a friend?</summary><p>After a match, click “Challenge a friend” and send the link. Your friend plays on the same map and sees how many kills to beat.</p></details>
+      <details><summary>How do I play the same map again?</summary><p>The code of your map is shown in the menu after a match. Type it in the map code box before you start.</p></details>
+      <details><summary>What if nobody else is online?</summary><p>Bots take the empty places, so you can always play.</p></details>
+      <details><summary>The game is slow. What can I do?</summary><p>Open the settings and set the graphics to Low. It also helps to close other tabs and programs. The first start takes a little longer because the map is being built.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="end">
+  <div class="sheet"><h2>Your next map is waiting</h2><div><a class="play" href="game.html">Play now</a></div></div>
+</section>
+</main>
+<footer><p>Last Circle 3D</p><a href="#maps">Maps</a><a href="#keys">How to play</a><a href="#questions">Questions</a></footer>
+
+<dialog id="big" aria-label="Picture">
+  <img id="big_picture" src="data:," alt="">
+  <div><p id="big_text"></p><button id="big_back" aria-label="Picture before">&larr;</button><button id="big_next" aria-label="Next picture">&rarr;</button><button id="big_close">Close</button></div>
+</dialog>
+
+<script>
+const find = id => document.getElementById(id);
+
+// ---- Bangla ----
+// The page is written in English. Every text is looked up here when Bangla is chosen, and names of maps stay as they are.
+const bangla = {
+  'Shoot a red barrel': 'লাল ব্যারেলে গুলি করো',
+  'It explodes and hurts everyone close by, and you too. One barrel can set off the next.': 'এটি ফেটে যায় আর কাছের সবার ক্ষতি হয়, তোমারও। একটি ব্যারেল পাশেরটিও ফাটাতে পারে।',
+  'Do the missions of the day': 'আজকের মিশন করো',
+  'Three small tasks come every day. They give points for your rank, and ranks and badges unlock hats that everyone can see.': 'প্রতিদিন তিনটি ছোট কাজ আসে। তাতে র‍্যাঙ্কের পয়েন্ট পাও, আর র‍্যাঙ্ক ও ব্যাজ দিয়ে টুপি খোলে, যা সবাই দেখতে পায়।',
+  'Try the weekly mode': 'সাপ্তাহিক মোড খেলে দেখো',
+  'Every Monday brings a new rule: only headshots hurt, it is always night, or everyone has a giant head.': 'প্রতি সোমবার নতুন নিয়ম আসে: শুধু হেডশটে ক্ষতি, সব সময় রাত, বা সবার বিশাল মাথা।',
+  'Where are my points and hats saved?': 'আমার পয়েন্ট আর টুপি কোথায় জমা থাকে?',
+  'Only in this browser, because there are no accounts. If you clear the data of your browser, they are gone.': 'শুধু এই ব্রাউজারে, কারণ কোনো অ্যাকাউন্ট নেই। ব্রাউজারের ডেটা মুছলে সেগুলোও মুছে যায়।',
+  'Skip to the page': 'মূল অংশে যাও',
+  'Maps': 'ম্যাপ',
+  'Ways to play': 'খেলার ধরন',
+  'Pictures': 'ছবি',
+  'How to play': 'কীভাবে খেলবে',
+  'Questions': 'প্রশ্ন',
+  'Play now': 'এখনই খেলো',
+  '28 enter. One walks out.': '২৮ জন ঢোকে। ফেরে একজন।',
+  'A free 3D shooter that runs in your browser. Fight players and bots on a new map every match, while the circle closes around you.': 'ব্রাউজারে চলে এমন ফ্রি 3D শুটিং গেম। প্রতি ম্যাচে নতুন ম্যাপে খেলোয়াড় ও বটদের সাথে লড়ো, আর চারপাশের বৃত্ত ছোট হতে থাকে।',
+  'Map of the day': 'আজকের ম্যাপ',
+  'Nothing to install, no account. For computers, phones and tablets.': 'কিছু ইনস্টল করতে হয় না, অ্যাকাউন্টও লাগে না। কম্পিউটার, ফোন ও ট্যাবলেটে চলে।',
+  'A new map every match': 'প্রতি ম্যাচে নতুন ম্যাপ',
+  'The game builds a new valley each time, with its own hills, roads, houses, weather and time of day. Each map has a code, so you can play a good one again. Pick a country to see one.': 'গেমটি প্রতিবার নতুন একটি উপত্যকা বানায়, যার পাহাড়, রাস্তা, বাড়ি, আবহাওয়া ও সময় আলাদা। প্রতিটি ম্যাপের একটি কোড আছে, তাই ভালো ম্যাপ আবার খেলা যায়। একটি এলাকা বেছে দেখো।',
+  'Map code': 'ম্যাপ কোড',
+  'Play this map': 'এই ম্যাপে খেলো',
+  'Farmland': 'খামার',
+  'Desert': 'মরুভূমি',
+  'Snow': 'তুষার',
+  'Autumn forest': 'শরতের বন',
+  'Swamp': 'জলাভূমি',
+  'Green fields, a windmill and a fort on the hill.': 'সবুজ মাঠ, একটি হাওয়াকল আর পাহাড়ের ওপর দুর্গ।',
+  'Dunes, scattered farms and a plane that crashed.': 'বালির টিলা, ছড়ানো খামার আর ভেঙে পড়া একটি প্লেন।',
+  'White hills, a red barn and a frozen quiet.': 'সাদা পাহাড়, একটি লাল গোলাঘর আর হিমশীতল নীরবতা।',
+  'Red and yellow trees around lonely farms.': 'নির্জন খামারের চারপাশে লাল ও হলুদ গাছ।',
+  'Dark water, tall reeds and a windmill.': 'কালো পানি, লম্বা নলখাগড়া আর একটি হাওয়াকল।',
+  'Four ways to play': 'খেলার চারটি ধরন',
+  'Online': 'অনলাইনে',
+  'Join a match with other people. Bots fill the empty places, so there is always someone to fight.': 'অন্যদের সাথে ম্যাচে যোগ দাও। খালি জায়গা বটরা ভরে দেয়, তাই লড়ার মতো কেউ সব সময় থাকে।',
+  'Play online': 'অনলাইনে খেলো',
+  'With friends': 'বন্ধুদের সাথে',
+  'The game gives you a link. Send it to your friends, and everyone who opens it joins your match.': 'গেম তোমাকে একটি লিংক দেয়। বন্ধুদের পাঠাও, যে খুলবে সে তোমার ম্যাচে চলে আসবে।',
+  'Play with friends': 'বন্ধুদের সাথে খেলো',
+  'Alone': 'একা',
+  'You against 27 bots that take cover, hide to heal and come looking for you. Choose how hard they are.': 'তুমি বনাম ২৭টি বট। তারা আড়াল নেয়, লুকিয়ে জীবন ফেরায় আর তোমাকে খুঁজতে আসে। তারা কত কঠিন হবে, তুমি ঠিক করো।',
+  'Play alone': 'একা খেলো',
+  'Everyone gets the same map, and tomorrow there is a new one. It has its own leaderboard, and you can try as often as you like.': 'সবাই একই ম্যাপ পায়, কাল আসবে নতুন একটি। এর আলাদা লিডারবোর্ড আছে, আর যতবার খুশি চেষ্টা করা যায়।',
+  'Play today\'s map': 'আজকের ম্যাপ খেলো',
+  'Choose who you are': 'বেছে নাও তুমি কে',
+  'All four run, shoot and heal the same way, so take the one you like.': 'চারজনই একইভাবে দৌড়ায়, গুলি করে ও জীবন ফেরায়, তাই যাকে ভালো লাগে তাকে নাও।',
+  'Soldier': 'সৈনিক',
+  'Ninja': 'নিনজা',
+  'Medic': 'ডাক্তার',
+  'Raider': 'দস্যু',
+  'Pictures from the game': 'গেমের ছবি',
+  'Click a picture to make it bigger.': 'বড় করে দেখতে ছবিতে ক্লিক করো।',
+  'Press a key on your keyboard, or click one here, to see what it does.': 'কোন বোতাম কী করে দেখতে কিবোর্ডে চাপো, বা এখানে ক্লিক করো।',
+  'On a phone or tablet': 'ফোন বা ট্যাবলেটে',
+  'Left thumb': 'বাম আঙুল',
+  'Move. Push all the way to run.': 'চলো। পুরোটা ঠেললে দৌড়াবে।',
+  'Right thumb': 'ডান আঙুল',
+  'Drag to turn and aim.': 'টেনে ঘোরো ও তাক করো।',
+  'Shoot': 'গুলি করো',
+  'Hold it to shoot. You can turn at the same time.': 'চেপে রাখলে গুলি চলে। একই সাথে ঘুরতেও পারো।',
+  'More buttons': 'আরও বোতাম',
+  'Jump, sit, reload, throw a grenade or a smoke bomb, change the weapon, and wave, laugh or dance.': 'লাফ, বসা, রিলোড, গ্রেনেড বা ধোঁয়া বোমা ছোড়া, অস্ত্র বদলানো, আর হাত নাড়া, হাসি বা নাচ।',
+  'Stay in the circle': 'বৃত্তের ভেতরে থাকো',
+  'Everyone has one life. After a minute the circle starts to close, and outside of it you lose life. The last one left wins.': 'সবার একটি মাত্র জীবন। এক মিনিট পরে বৃত্ত ছোট হতে শুরু করে, আর বাইরে থাকলে জীবন কমে। শেষ পর্যন্ত যে টিকে থাকে, সে জেতে।',
+  'Watch the small map': 'ছোট ম্যাপ দেখো',
+  'The blue line is the circle now. The white one shows where it will close.': 'নীল দাগ হলো এখনকার বৃত্ত। সাদা দাগ দেখায় এটি কোথায় ছোট হবে।',
+  'Aim for the head': 'মাথায় তাক করো',
+  'Your headshots kill at once.': 'মাথায় গুলি লাগলে শত্রু সাথে সাথে শেষ।',
+  'Watch your ammo': 'গুলির হিসাব রাখো',
+  'You start with 96 rounds. Everyone you kill drops more, but it is gone after 15 seconds.': 'শুরুতে ৯৬টি গুলি থাকে। যাকে মারবে তার কাছ থেকে আরও পাবে, তবে ১৫ সেকেন্ড পরে তা আর থাকে না।',
+  'Find a sniper': 'স্নাইপার খোঁজো',
+  'Three of them lie on every map, on roofs with stairs and at front doors. One hit is enough for a bot.': 'প্রতিটি ম্যাপে তিনটি আছে, সিঁড়িওয়ালা ছাদে ও বাড়ির দরজায়। একটি গুলিই একটি বটের জন্য যথেষ্ট।',
+  'Find a shotgun': 'শটগান খোঁজো',
+  'Three of them lie at front doors. It is very strong from close by and weak from far away.': 'বাড়ির দরজায় তিনটি আছে। কাছ থেকে খুব শক্তিশালী, দূর থেকে দুর্বল।',
+  'Throw a grenade': 'গ্রেনেড ছোড়ো',
+  'It explodes after two and a half seconds. Walls stop the blast, and it can hurt you too.': 'আড়াই সেকেন্ড পরে ফাটে। দেয়াল বিস্ফোরণ আটকায়, আর এতে তোমারও আঘাত লাগতে পারে।',
+  'Hide in smoke': 'ধোঁয়ায় লুকাও',
+  'A smoke bomb makes a cloud for 14 seconds. Nobody can see through it, not even bots.': 'ধোঁয়া বোমা ১৪ সেকেন্ডের জন্য ধোঁয়ার মেঘ বানায়। এর ভেতর দিয়ে কেউ দেখতে পায় না, বটরাও না।',
+  'Hunt the bounty': 'মাথার দাম শিকার করো',
+  'Everyone sees the player with the most kills on the small map. Whoever gets them finds three times as much ammo.': 'যার কিল সবচেয়ে বেশি, সবাই তাকে ছোট ম্যাপে দেখতে পায়। তাকে মারলে তিন গুণ গুলি মেলে।',
+  'Find the golden chicken': 'সোনার মুরগি খোঁজো',
+  'One hides on every map. Listen for it, and you get full life, bombs, ammo and a golden gun.': 'প্রতিটি ম্যাপে একটি লুকিয়ে আছে। কান পেতে খোঁজো, পাবে পুরো জীবন, বোমা, গুলি আর সোনার বন্দুক।',
+  'Hide to heal': 'জীবন ফেরাতে লুকাও',
+  'You have 150 life and bots have 100. Stay where no enemy can see you for a few seconds, and yours comes back.': 'তোমার জীবন ১৫০, বটদের ১০০। কয়েক সেকেন্ড এমন জায়গায় থাকো যেখানে শত্রু দেখতে পায় না, তাহলে জীবন ফিরে আসবে।',
+  'Use the plants': 'গাছপালা কাজে লাগাও',
+  'Stand in the corn or sit in a bush, and enemies lose sight of you.': 'ভুট্টা খেতে দাঁড়াও বা ঝোপে বসো, শত্রু তোমাকে আর দেখতে পাবে না।',
+  'Take the high ground': 'উঁচু জায়গা দখল করো',
+  'Climb the stairs to reach the roofs.': 'সিঁড়ি বেয়ে ছাদে ওঠো।',
+  'Leave the villagers': 'গ্রামের লোকদের ছেড়ে দাও',
+  'They are only working there. Nobody can hurt them.': 'তারা শুধু কাজ করছে। কেউ তাদের আঘাত করতে পারে না।',
+  'Keep going': 'থেমো না',
+  'Kill again within six seconds for a double kill, and more. After every life you see how well you did.': 'ছয় সেকেন্ডের মধ্যে আবার কিল করলে ডাবল কিল, তারপর আরও। প্রতিবার শেষে দেখবে কেমন খেলেছ।',
+  'Watch the bots': 'বটদের খেলা দেখো',
+  'Turn on auto play with P, or in the settings on a phone, and the game plays for you.': 'P চেপে, বা ফোনে সেটিংস থেকে অটো খেলা চালু করো, তখন গেম নিজেই তোমার হয়ে খেলবে।',
+  'Is it free?': 'এটি কি ফ্রি?',
+  'Yes. You only type a name and play.': 'হ্যাঁ। শুধু একটি নাম লিখে খেলো।',
+  'How long is a match?': 'একটি ম্যাচ কতক্ষণ চলে?',
+  'Up to seven and a half minutes. If you are out early, you can watch the others or start a new match. If you would rather play without a circle and without an end, choose “Endless” in the game.': 'সর্বোচ্চ সাড়ে সাত মিনিট। আগে বাদ পড়লে অন্যদের খেলা দেখতে পারো বা নতুন ম্যাচ শুরু করতে পারো। বৃত্ত ও শেষ ছাড়া খেলতে চাইলে গেমে “শেষহীন” বেছে নাও।',
+  'Can I play in Bangla?': 'বাংলায় খেলা যায়?',
+  'Yes. Click “বাংলা” at the top of this page or in the menu of the game.': 'হ্যাঁ। এই পাতার ওপরে বা গেমের মেনুতে “বাংলা” চাপো।',
+  'Are the bots too hard?': 'বটরা কি বেশি কঠিন?',
+  'They start on Easy, and they leave you alone for the first 10 seconds. When you play alone or with friends, you can choose Easy, Normal or Hard: open the menu in the game. Online, the bots are always easy.': 'শুরুতে তারা সহজ, আর প্রথম ১০ সেকেন্ড তোমাকে ছেড়ে দেয়। একা বা বন্ধুদের সাথে খেললে সহজ, মাঝারি বা কঠিন বেছে নিতে পারো: গেমের মেনু খোলো। অনলাইনে বটরা সব সময় সহজ।',
+  'Can I play on a phone?': 'ফোনে খেলা যায়?',
+  'Yes. Open it in Chrome or Safari and turn your phone on its side. You play in the same matches as people on computers. On an older phone the game can be slow.': 'হ্যাঁ। Chrome বা Safari-তে খুলে ফোনটি কাত করো। কম্পিউটারের খেলোয়াড়দের সাথে একই ম্যাচে খেলবে। পুরোনো ফোনে গেম ধীর হতে পারে।',
+  'How do I play with my friends?': 'বন্ধুদের সাথে কীভাবে খেলব?',
+  'Click “Play with friends” in the game, copy the link and send it. When they open the link and start, they are in your match.': 'গেমে “বন্ধুদের সাথে খেলো” চাপো, লিংক কপি করে পাঠাও। তারা লিংক খুলে শুরু করলেই তোমার ম্যাচে চলে আসবে।',
+  'How do I get on the leaderboard?': 'লিডারবোর্ডে কীভাবে উঠব?',
+  'Get as many kills as you can in one life. There are boards for matches with one winner, for endless matches and for the map of the day, for today and for all time. Lives with auto play and matches with friends don\'t count.': 'এক জীবনে যত পারো কিল করো। একজন বিজয়ীর ম্যাচ, শেষহীন ম্যাচ ও আজকের ম্যাপের আলাদা বোর্ড আছে, আজকের জন্য ও সব সময়ের জন্য। অটো খেলা ও বন্ধুদের সাথে ম্যাচ গোনা হয় না।',
+  'How do I challenge a friend?': 'বন্ধুকে কীভাবে চ্যালেঞ্জ করব?',
+  'After a match, click “Challenge a friend” and send the link. Your friend plays on the same map and sees how many kills to beat.': 'ম্যাচের পরে “বন্ধুকে চ্যালেঞ্জ করো” চেপে লিংক পাঠাও। বন্ধু একই ম্যাপে খেলবে আর দেখবে কত কিল পার করতে হবে।',
+  'How do I play the same map again?': 'একই ম্যাপে আবার কীভাবে খেলব?',
+  'The code of your map is shown in the menu after a match. Type it in the map code box before you start.': 'ম্যাচের পরে মেনুতে ম্যাপের কোড দেখা যায়। শুরুর আগে ম্যাপ কোডের ঘরে সেটি লেখো।',
+  'What if nobody else is online?': 'অনলাইনে আর কেউ না থাকলে?',
+  'Bots take the empty places, so you can always play.': 'খালি জায়গা বটরা নেয়, তাই সব সময় খেলা যায়।',
+  'The game is slow. What can I do?': 'গেম ধীর চলছে। কী করব?',
+  'Open the settings and set the graphics to Low. It also helps to close other tabs and programs. The first start takes a little longer because the map is being built.': 'সেটিংস খুলে গ্রাফিক্স “কম” করো। অন্য ট্যাব ও প্রোগ্রাম বন্ধ করলেও উপকার হয়। প্রথমবার শুরু হতে একটু বেশি সময় লাগে, কারণ ম্যাপ তৈরি হয়।',
+  'Your next map is waiting': 'তোমার পরের ম্যাপ অপেক্ষা করছে',
+  'Close': 'বন্ধ করো',
+  'Fight in a desert village': 'মরুভূমির গ্রামে লড়াই',
+  'Church at night': 'রাতের গির্জা',
+  'Graveyard in the fog': 'কুয়াশায় কবরস্থান',
+  'Water tower in the rain': 'বৃষ্টিতে পানির টাওয়ার',
+  'Walls of the fort': 'দুর্গের দেয়াল',
+  'Snowfall': 'তুষারপাত',
+  'Crashed plane': 'ভেঙে পড়া প্লেন',
+  'Desert camp at sunset': 'সূর্যাস্তে মরুভূমির শিবির',
+  'Fight at a farm': 'খামারে লড়াই',
+  'C or Ctrl': 'C বা Ctrl',
+  'Mouse': 'মাউস',
+  'Right mouse button': 'মাউসের ডান বোতাম',
+  'Arrows': 'তীর চিহ্ন',
+  'Walk forward.': 'সামনে চলো।',
+  'Walk left.': 'বামে চলো।',
+  'Walk back.': 'পেছনে চলো।',
+  'Walk right.': 'ডানে চলো।',
+  'Hold it to run.': 'দৌড়াতে চেপে রাখো।',
+  'Jump.': 'লাফ দাও।',
+  'Sit down. Tap again to stand up.': 'বসো। আবার চাপলে দাঁড়াবে।',
+  'Move it to turn and aim. Click to shoot.': 'ঘুরতে ও তাক করতে নাড়াও। গুলি করতে ক্লিক করো।',
+  'Hold it to look through the scope of the sniper.': 'স্নাইপারের স্কোপ দিয়ে দেখতে চেপে রাখো।',
+  'Shoot.': 'গুলি করো।',
+  'Reload.': 'রিলোড করো।',
+  'Throw a grenade.': 'গ্রেনেড ছোড়ো।',
+  'Throw a smoke bomb.': 'ধোঁয়া বোমা ছোড়ো।',
+  'Change the weapon. The mouse wheel does the same.': 'অস্ত্র বদলাও। মাউসের চাকাও একই কাজ করে।',
+  'Take the rifle, the sniper or the shotgun.': 'রাইফেল, স্নাইপার বা শটগান নাও।',
+  'Wave, laugh or dance.': 'হাত নাড়ো, হাসো বা নাচো।',
+  'Move, the same as W A S D. In the settings you can use them to turn and aim.': 'চলো, W A S D-এর মতোই। সেটিংসে এগুলো দিয়ে ঘোরা ও তাক করাও যায়।',
+  'Auto play on or off.': 'অটো খেলা চালু বা বন্ধ।',
+  'Sound on or off.': 'শব্দ চালু বা বন্ধ।',
+  'Open the menu with the settings.': 'সেটিংসসহ মেনু খোলো।'
+};
+// The game keeps its settings in the same place, so the language is chosen once for both.
+const settings_name = 'last_circle_settings';
+const read_settings = () => { try { return JSON.parse(localStorage.getItem(settings_name)) || {}; } catch (error) { return {}; } };
+let language = ['en', 'bn'].includes(read_settings().language) ? read_settings().language : /^bn/i.test(navigator.language) ? 'bn' : 'en';
+function say(text) {
+  const plain = text.trim();
+  if (language !== 'bn') return text;
+  if (Object.hasOwn(bangla, plain)) return text.replace(plain, () => bangla[plain]);
+  const above = plain.match(/^(.+) seen from above$/);
+  return above ? `ওপর থেকে ${above[1]}` : text;
+}
+// Remembers the English text of every piece, so the language can be changed at any time.
+const english = new WeakMap();
+function say_node(node) {
+  if (/^(SCRIPT|STYLE)$/.test(node.parentNode?.nodeName) || node.parentNode === find('language')) return;
+  const old = english.get(node), from = old && old.to === node.data ? old.from : node.data, to = say(from);
+  if (to !== from) english.set(node, { from, to });
+  if (node.data !== to) node.data = to;
+}
+function say_all(top) {
+  if (top.nodeType === 3) return say_node(top);
+  const walk = document.createTreeWalker(top, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) say_node(walk.currentNode);
+}
+const text_watch = new MutationObserver(changes => changes.forEach(({ type, target, addedNodes }) => type === 'characterData' ? say_node(target) : addedNodes.forEach(say_all)));
+function show_language() {
+  text_watch.disconnect();
+  document.documentElement.lang = language;
+  document.body.classList.toggle('bangla', language === 'bn');
+  find('language').textContent = language === 'bn' ? 'English' : 'বাংলা';
+  say_all(document.body);
+  if (language === 'bn') text_watch.observe(document.body, { childList: true, characterData: true, subtree: true });
+}
+find('language').onclick = () => {
+  language = language === 'bn' ? 'en' : 'bn';
+  try { localStorage.setItem(settings_name, JSON.stringify({ ...read_settings(), language })); } catch (error) {}
+  show_language();
+};
+
+// Real maps from the game: country, colour of the page, file, name, code, about
+const places = [
+  ['Farmland', '#dce9c4', 'farmland', "Miller's Valley", '0001KI', 'Green fields, a windmill and a fort on the hill.'],
+  ['Desert', '#f3dfae', 'desert', 'Copper Canyon', '0001JS', 'Dunes, scattered farms and a plane that crashed.'],
+  ['Snow', '#dbe8f0', 'snow', 'White Hollow', '0001RH', 'White hills, a red barn and a frozen quiet.'],
+  ['Autumn forest', '#f2cf9d', 'autumn', 'Ember Glen', '0001L7', 'Red and yellow trees around lonely farms.'],
+  ['Swamp', '#c3d3b4', 'swamp', 'Murky Landing', '0001LA', 'Dark water, tall reeds and a windmill.']
+];
+const show_place = index => {
+  const [country, colour, file, name, code, about] = places[index];
+  find('maps').style.setProperty('--ground', colour);
+  find('place_view').src = `assets/${file}.webp`;
+  find('place_view').alt = say(`${name}, a ${country.toLowerCase()} map`);
+  find('place_map').src = `assets/${file}-map.webp`;
+  find('place_map').alt = say(`${name} seen from above`);
+  find('place_name').textContent = name;
+  find('place_about').textContent = about;
+  find('place_code').textContent = code;
+  find('place_play').href = `game.html?play=alone&map=${code}`;
+  [...find('countries').children].forEach((button, i) => button.setAttribute('aria-pressed', i === index));
+};
+places.forEach(([country], index) => {
+  const button = document.createElement('button');
+  button.textContent = country;
+  button.onclick = () => show_place(index);
+  find('countries').append(button);
+});
+show_place(0);
+
+// Pictures
+const shots = [['fight4', 'Fight in a desert village'], ['night', 'Church at night'], ['fog', 'Graveyard in the fog'], ['rain', 'Water tower in the rain'], ['fort', 'Walls of the fort'], ['snowfall', 'Snowfall'], ['plane', 'Crashed plane'], ['camp', 'Desert camp at sunset'], ['fight3', 'Fight at a farm']];
+let shown = 0;
+const show_big = index => {
+  shown = (index + shots.length) % shots.length;
+  find('big_picture').src = `assets/${shots[shown][0]}.webp`;
+  find('big_text').textContent = shots[shown][1];
+  find('big_picture').alt = say(shots[shown][1]);
+  if (!find('big').open) find('big').showModal();
+};
+shots.forEach(([file, text], index) => {
+  const button = document.createElement('button'), picture = new Image(1280, 720), label = document.createElement('span');
+  picture.loading = 'lazy';
+  picture.src = `assets/${file}.webp`;
+  picture.alt = '';
+  label.textContent = text;
+  button.append(picture, label);
+  button.onclick = () => show_big(index);
+  find('shots').append(button);
+});
+find('big_back').onclick = () => show_big(shown - 1);
+find('big_next').onclick = () => show_big(shown + 1);
+find('big_close').onclick = () => find('big').close();
+find('big').onclick = e => e.target === find('big') && find('big').close();
+find('big').onkeydown = e => {
+  if (e.key === 'ArrowLeft') show_big(shown - 1);
+  if (e.key === 'ArrowRight') show_big(shown + 1);
+};
+
+// Keys: text on the key, what it does, key codes
+const rows = [
+  [['W', 'Walk forward', 'KeyW'], ['A', 'Walk left', 'KeyA'], ['S', 'Walk back', 'KeyS'], ['D', 'Walk right', 'KeyD']],
+  [['Shift', 'Hold it to run', 'ShiftLeft ShiftRight'], ['Space', 'Jump', 'Space', 'long'], ['C or Ctrl', 'Sit down. Tap again to stand up', 'KeyC ControlLeft ControlRight']],
+  [['Mouse', 'Move it to turn and aim. Click to shoot', ''], ['Right mouse button', 'Hold it to look through the scope of the sniper', ''], ['F', 'Shoot', 'KeyF']],
+  [['R', 'Reload', 'KeyR'], ['G', 'Throw a grenade', 'KeyG'], ['E', 'Throw a smoke bomb', 'KeyE'], ['Q', 'Change the weapon. The mouse wheel does the same', 'KeyQ'], ['1 2 3', 'Take the rifle, the sniper or the shotgun', 'Digit1 Digit2 Digit3'], ['T Y U', 'Wave, laugh or dance', 'KeyT KeyY KeyU'], ['Arrows', 'Move, the same as W A S D. In the settings you can use them to turn and aim', 'ArrowUp ArrowDown ArrowLeft ArrowRight']],
+  [['P', 'Auto play on or off', 'KeyP'], ['M', 'Sound on or off', 'KeyM'], ['Esc', 'Open the menu with the settings', 'Escape']]
+];
+const by_code = {};
+const press = (button, name, does) => {
+  document.querySelectorAll('#pad .on').forEach(other => other.classList.remove('on'));
+  button.classList.add('on');
+  find('key_name').textContent = name;
+  find('key_does').textContent = `${does}.`;
+};
+rows.forEach(row => {
+  const line = document.createElement('div');
+  row.forEach(([name, does, codes, size]) => {
+    const button = document.createElement('button');
+    button.textContent = name;
+    if (size) button.className = size;
+    button.onclick = () => press(button, name, does);
+    codes.split(' ').forEach(code => by_code[code] = button);
+    line.append(button);
+  });
+  find('pad').append(line);
+});
+find('pad').querySelector('button').click();
+
+// Listen to the real keyboard only while the keys are on the screen
+let keys_seen = false;
+new IntersectionObserver(list => keys_seen = list.at(-1).isIntersecting, { threshold: 0.4 }).observe(find('pad'));
+addEventListener('keydown', e => {
+  const button = by_code[e.code];
+  if (!keys_seen || !button || find('big').open || e.metaKey || e.altKey || (e.ctrlKey && !e.code.startsWith('Control'))) return;
+  if (e.code === 'Space' && document.activeElement !== document.body && !find('pad').contains(document.activeElement)) return;
+  if (e.code === 'Space') e.preventDefault();
+  button.click();
+});
+show_language();
+</script>
+</body>
+</html>

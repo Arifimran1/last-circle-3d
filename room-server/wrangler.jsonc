@@ -1,0 +1,22 @@
+{
+  "name": "last-circle-rooms",
+  "main": "src/index.js",
+  "compatibility_date": "2026-06-01",
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOMS", "class_name": "Room" },
+      { "name": "LOBBY", "class_name": "Lobby" },
+      { "name": "SCORES", "class_name": "Scores" }
+    ]
+  },
+  // The free plan of Cloudflare needs objects of the SQLite kind.
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Room", "Lobby"] },
+    { "tag": "v2", "new_sqlite_classes": ["Scores"] }
+  ],
+  "vars": {
+    // Web addresses that may use this server, with a comma between them, such as "https://my-game.vercel.app".
+    // When it is empty, every website may use it.
+    "ALLOWED_ORIGINS": "https://last-circle-3d-one.vercel.app"
+  }
+}

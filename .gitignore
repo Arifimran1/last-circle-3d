@@ -1,0 +1,13 @@
+node_modules/
+.wrangler/
+.vercel/
+.env*
+.dev.vars*
+*.log
+.DS_Store
+Thumbs.db
+
+# Local working files
+backups/
+PLAN.md
+Last Circle 3D*.html
