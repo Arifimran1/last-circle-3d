@@ -25,9 +25,14 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
 <title>Last Circle 3D</title>
 <meta name="description" content="28 enter. One walks out. A free 3D shooter that runs in your browser. Play online, with friends or against bots, on a new map every match.">
 <meta property="og:title" content="Last Circle 3D">
-<meta property="og:description" content="28 enter. One walks out. A free 3D shooter in your browser.">
+<meta property="og:description" content="28 enter. One walks out. A free 3D shooter in your browser, built by Imran Arif.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="assets/share.jpg">
+<meta property="og:url" content="https://last-circle-3d-one.vercel.app/">
+<meta property="og:image" content="https://last-circle-3d-one.vercel.app/assets/share-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Imran Arif">
 <meta name="theme-color" content="#1f2a1d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f2a1d'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e8a317' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23fbfcf6'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
@@ -150,6 +155,7 @@ details p{padding:0 36px 20px 0;color:var(--soft)}
 .end .sheet div{margin-top:22px}
 footer{display:flex;flex-wrap:wrap;gap:8px 28px;padding:26px var(--side);background:var(--ink);color:#c3ccba;font-size:15px}
 footer p{margin-right:auto}
+footer .credit{flex-basis:100%;margin:0}
 
 @media(max-width:900px){
   header nav{display:none}
@@ -317,7 +323,7 @@ footer p{margin-right:auto}
   <div class="sheet"><h2>Your next map is waiting</h2><div><a class="play" href="game.html">Play now</a></div></div>
 </section>
 </main>
-<footer><p>Last Circle 3D</p><a href="#maps">Maps</a><a href="#keys">How to play</a><a href="#questions">Questions</a></footer>
+<footer><p>Last Circle 3D</p><a href="#maps">Maps</a><a href="#keys">How to play</a><a href="#questions">Questions</a><p class="credit"><span>Built by Imran Arif, Senior Software Engineer</span> · <a href="https://arifimran1.github.io/">Portfolio</a> · <a href="https://www.linkedin.com/in/arifimran1/">LinkedIn</a> · <a href="https://github.com/Arifimran1">GitHub</a></p></footer>
 
 <dialog id="big" aria-label="Picture">
   <img id="big_picture" src="data:," alt="">
@@ -330,6 +336,8 @@ const find = id => document.getElementById(id);
 // ---- Bangla ----
 // The page is written in English. Every text is looked up here when Bangla is chosen, and names of maps stay as they are.
 const bangla = {
+  'Built by Imran Arif, Senior Software Engineer': 'তৈরি করেছেন Imran Arif, সিনিয়র সফটওয়্যার ইঞ্জিনিয়ার',
+  'Portfolio': 'পোর্টফোলিও',
   'Shoot a red barrel': 'লাল ব্যারেলে গুলি করো',
   'It explodes and hurts everyone close by, and you too. One barrel can set off the next.': 'এটি ফেটে যায় আর কাছের সবার ক্ষতি হয়, তোমারও। একটি ব্যারেল পাশেরটিও ফাটাতে পারে।',
   'Do the missions of the day': 'আজকের মিশন করো',
