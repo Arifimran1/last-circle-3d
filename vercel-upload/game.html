@@ -58,6 +58,9 @@ input,button{font:bold 15px monospace;padding:9px;border-radius:4px;border:2px s
 #map_problem{color:#c0392b;font-size:13px;min-height:1.2em}
 #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#20301f;color:#f2f5e9;text-align:center;padding:20px;box-sizing:border-box}
 #loading h2{margin:0;font-size:32px}
+#loading p{margin:0}
+#loading ul{margin:0;padding-left:20px;max-width:420px;text-align:left;line-height:1.5}
+#loading a{color:#f2f5e9}
 #loading_bar{width:min(320px,70vw);height:12px;background:rgba(255,255,255,.18);border-radius:3px;overflow:hidden}
 #loading_fill{height:100%;width:0;background:#e8a317}
 #start_button,#continue_button{background:#e8a317;color:#1f2a1d;border:0;padding:12px 28px}
@@ -401,7 +404,22 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xbdd9ed);
 scene.fog = new THREE.Fog(0xc3d9e8, 50, 430);
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 700);
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+// Without 3D graphics the game can't start, so tell the player instead of leaving the loading screen on.
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+} catch (error) {
+  document.getElementById('loading').innerHTML = `<h2>This game needs 3D graphics</h2>
+    <p>Your browser can't show 3D right now.</p>
+    <ul>
+      <li>Close other tabs and apps, then try again.</li>
+      <li>Update your browser, or try Chrome, Edge, Firefox or Safari.</li>
+      <li>On a computer, turn on hardware (graphics) acceleration in the browser settings.</li>
+    </ul>
+    <button onclick="location.reload()">Try again</button>
+    <a href="index.html">Back to the home page</a>`;
+  throw error;
+}
 renderer.outputEncoding = THREE.sRGBEncoding;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.15;
