@@ -8,7 +8,8 @@ const most_players = 28, send_every = 80, silent_time = 75000, longest_message =
 const finds = 15, chicken = 6, find_back = 90000, chicken_back = 600000;
 // Matches with a circle: how long people can still come in, how long a lost player may take to come back,
 // and how close together two players have to be out to share the win.
-const join_time = 120000, come_back = 10000, same_moment = 600;
+// Whoever is out can come back into the match until "rejoin_time". After that, being out is final, so the end of a match still counts.
+const join_time = 120000, come_back = 10000, same_moment = 600, rejoin_time = 300000;
 
 function origin_allowed(request, env) {
   const allowed = String(env.ALLOWED_ORIGINS || '').split(',').map(text => text.trim().replace(/\/$/, '')).filter(Boolean);
@@ -203,7 +204,7 @@ export class Room extends DurableObject {
   taken = {}; // When each sniper, each shotgun, the golden chicken and each barrel of this map is back.
   changed = new Set();
   gone = [];
-  out = new Map(); // Who is out of this match with a circle, and since when. Everyone has one life in it.
+  out = new Map(); // Who is out of this match with a circle, and since when. They can come back for some time.
   away = new Map(); // Players who lost their connection a moment ago. They may still come back.
   bots_left = null;
   end_timer = null;
@@ -255,7 +256,7 @@ export class Room extends DurableObject {
     const people = {};
     this.left.forEach((hits, id) => people[id] = { hits });
     this.people.forEach(other => { if (other !== person) people[other.peer] = { player: other.player, bots: other.peer === this.host ? other.bots : null, hits: other.hits }; });
-    this.send(server, { t: 'hello', version: 5, peer, host: this.host, match: this.match_now(), out: this.out.has(peer), people });
+    this.send(server, { t: 'hello', version: 6, peer, host: this.host, match: this.match_now(), out: this.out.has(peer), people });
     this.tell_lobby();
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -333,6 +334,10 @@ export class Room extends DurableObject {
       // In the first two minutes, people can still come in. They take the place of a bot.
       this.match.entered.push(peer);
       this.send_soon();
+    } else if (this.circle() && mode && this.out.has(peer) && now - this.match.began < rejoin_time) {
+      // Someone who was out comes back with a new life. No other bot has to go for that.
+      this.out.delete(peer);
+      this.remember(socket, person);
     }
     // Everyone else can only watch. An old page doesn't know about the circle, so it can't play in such a match.
     const watch = !this.may_play(peer);

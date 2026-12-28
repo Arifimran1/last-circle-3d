@@ -11,6 +11,7 @@ A 3D battle royale shooter that runs in the browser, on computers and phones. Up
 - **Online multiplayer** with public rooms, private rooms for friends, and solo play against bots
 - **Generated maps:** a six-character code always builds the same valley, so maps can be shared
 - **Three kinds of match:** one winner, endless, and a weekly mode with a changing rule
+- **Come back after being out:** with other people, "Play again" puts a player back in the same match during the first five minutes
 - **Map of the day** with its own leaderboard
 - **Rifle, sniper, shotgun, grenades, smoke bombs** and barrels that explode
 - **Daily missions, ranks, badges and hats**

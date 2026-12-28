@@ -229,12 +229,12 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
 <button id="menu_button">Menu<span class="for_keys">&nbsp;(Esc)</span></button>
 <button id="auto_button">Auto play: off (P)</button>
 <button id="sound_button">Sound: on (M)</button>
-<div id="watch"><span id="watch_text"></span><button id="watch_next">Next player</button><button id="watch_stop">Stop watching</button></div>
+<div id="watch"><span id="watch_text"></span><button id="watch_next">Next player</button><button id="watch_back">Play again</button><button id="watch_stop">Stop watching</button></div>
 <div id="menu">
   <button id="language_button" lang="bn">বাংলা</button>
   <h2 id="message">Last Circle 3D</h2>
   <p id="news" aria-live="polite"></p>
-  <div id="card"><h3 id="card_title"></h3><p id="card_place"></p><dl></dl><p id="card_points"></p><p id="card_rank"></p><p id="card_dare"></p><div id="card_more"><button id="challenge_button">Challenge a friend</button><button id="watch_button">Watch the others</button></div></div>
+  <div id="card"><h3 id="card_title"></h3><p id="card_place"></p><dl></dl><p id="card_points"></p><p id="card_rank"></p><p id="card_dare"></p><p id="card_back"></p><div id="card_more"><button id="challenge_button">Challenge a friend</button><button id="watch_button">Watch the others</button></div></div>
   <div id="dare"><p id="dare_text"></p><button id="dare_stop">Play something else</button></div>
   <p id="map_line"></p>
   <input id="player_name" maxlength="12" placeholder="Your name">
@@ -250,7 +250,7 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
   <div id="map_problem"></div>
   <div id="go"><button id="start_button">Start game</button><button id="progress_button">Missions</button><button id="board_button">Leaderboard</button><button id="settings_button">Settings</button></div>
   <details id="help"><summary>How to play</summary>
-  <p>Everyone has one life. Stay inside the circle: it is blue on the small map, and the white one shows where it will close. Outside of it you lose life and can't heal. The last one left wins. In an endless match there is no circle, and everyone comes back.</p>
+  <p>The last one left wins. When you play with other people, you can come back with "Play again" in the first five minutes. After that, everyone has one life. Stay inside the circle: it is blue on the small map, and the white one shows where it will close. Outside of it you lose life and can't heal. In an endless match there is no circle, and everyone comes back.</p>
   <p class="for_keys">WASD or the arrow keys to move. Hold Shift to run. Mouse to turn and aim. Space to jump. Click or F to shoot. R to reload. Hold the right mouse button to look through the sniper's scope. Tap Ctrl or C to sit, and tap again to stand.</p>
   <p class="for_keys">G throws a grenade and E a smoke bomb. Q, the mouse wheel or 1, 2 and 3 change the weapon. T, Y and U: wave, laugh and dance. P turns auto play on or off. M turns the sound on or off. Esc opens the settings.</p>
   <p class="for_touch">Left thumb: move, and push all the way to run. Right thumb: drag to turn and aim. You can also turn while you hold Shoot.</p>
@@ -336,7 +336,7 @@ const circle_start = 130, circle_steps = [
   { from: 375, to: 395, size: 5, hurt: 12 },
   { from: 420, to: 440, size: 0, hurt: 16 }
 ];
-const join_time = 115, event_time = 60; // How long people can come in, and how long fog or night lasts.
+const join_time = 115, rejoin_time = 300, event_time = 60; // How long people can come in, how long they can come back after being out, and how long fog or night lasts.
 // Real players have more life than bots.
 const player_life = 150, bot_life = 100;
 const full_life = id => String(id).startsWith('bot_') ? bot_life : player_life;
@@ -2868,6 +2868,12 @@ function spawn(area = null) {
   return { x, y: land(x, z), z };
 }
 
+// Whoever comes back into a match doesn't start next to somebody: the best of some places is the one with the most space around it.
+function spawn_away(area, list) {
+  const space = place => Math.min(...list.filter(p => p.health > 0).map(p => flat_distance(p, place)));
+  return Array.from({ length: 12 }, () => spawn(area)).reduce((best, place) => space(place) > space(best) ? place : best);
+}
+
 // Only the player can climb. Someone already touching an obstacle may always move away from it.
 function can_stand(p, x, z) {
   const reach = (p.y || 0) + (p === me ? step_height : 0.1);
@@ -2949,7 +2955,7 @@ function make_bot(i, generation) {
   };
 }
 
-// Everyone has one life in a match with a circle. The "generation" of a bot says there if it is still in the match:
+// Bots have one life in a match with a circle. The "generation" of a bot says there if it is still in the match:
 // 0 is in, 1 is out, and 2 means that a real player took its place.
 const with_circle = () => match?.mode === 'circle';
 function make_room() {
@@ -3604,7 +3610,7 @@ let shown_outside = false;
 const circle_text = () => !ring ? '' : outside(me || death_view || ring) ? 'Outside the circle!' : ring.step >= circle_steps.length ? 'The circle is gone' : `Circle ${ring.closing ? 'closing' : 'closes in'} ${clock(Math.ceil(ring.left))}`;
 
 // ---- The end of a match with one winner ----
-let victory = 0, slow_left = 0, end_wait = 0, fell_in = null;
+let victory = 0, slow_left = 0, end_wait = 0, fell_in = null, top_in = null;
 const count_alive = list => list.filter(p => p.health > 0).length;
 // Alone, this page sees when it is over. With other people the server says it, but when no answer comes the game goes on without it.
 function check_end(list, dt) {
@@ -3654,6 +3660,18 @@ function hear_over(id, winners) {
     show_card();
     if (kills_shown) $('#message').text('You won together!');
   } else $('#news').text(`${names} won the match`);
+}
+
+// ---- Coming back after being out ----
+// With other people, "Play again" leads back into the same match for the first five minutes. The server has the last word.
+let back_shown = null;
+const back_left = () => me || starting || !with_circle() || match.over || match.bots_only ? 0 : Math.max(0, room?.back_left?.() || 0);
+function show_way_back() {
+  const left = Math.ceil(back_left()), text = left ? `Play again puts you back in this match (${clock(left)} left)` : '';
+  if (text === back_shown) return;
+  back_shown = text;
+  $('#card_back').text(text);
+  $('#watch_back').toggle(!!left);
 }
 
 // ---- Watching the others after being out, or while waiting for the next match ----
@@ -6019,9 +6037,9 @@ async function start_game() {
     if (match.over) { $('#news').text('The match is over. Start the next one!'); return $('#menu').show(); }
     return start_watching();
   }
-  const name = player_name();
+  const name = player_name(), back = with_circle() && fell_in === match.id;
   ring = with_circle() ? circle_at(match_age()) : null;
-  me = { ...spawn(safe_area()), id: `${my_peer()}_${++life}`, name, type: selected, hat: chosen_hat(), fall_speed: 0, grounded: true, angle: yaw, pitch: 0, low: 0, sitting: false, speed_x: 0, speed_z: 0, calm: 0, shooting: false, ...new_gear() };
+  me = { ...(back ? spawn_away(safe_area(), all_players()) : spawn(safe_area())), id: `${my_peer()}_${++life}`, name, type: selected, hat: chosen_hat(), fall_speed: 0, grounded: true, angle: yaw, pitch: 0, low: 0, sitting: false, speed_x: 0, speed_z: 0, calm: 0, shooting: false, ...new_gear() };
   stats = new_stats();
   cooldown = 0;
   shake = 0;
@@ -6032,7 +6050,7 @@ async function start_game() {
   pitch = start_pitch;
   let_go();
   catch_mouse();
-  show_note(joined_other_map ? `${plan.name}. A match was already going on.` : match.rule ? `${plan.name}. ${weekly_notes[match.rule]}` : with_circle() ? `${plan.name}. The last one wins!` : plan.name, 3500);
+  show_note(back ? 'Back in the match!' : joined_other_map ? `${plan.name}. A match was already going on.` : match.rule ? `${plan.name}. ${weekly_notes[match.rule]}` : with_circle() ? `${plan.name}. The last one wins!` : plan.name, 3500);
 }
 
 // Only one question at a time: a second one in the same moment makes some browsers let go of the mouse again.
@@ -6160,7 +6178,8 @@ const bangla = {
   'Settings': 'সেটিংস',
   'How to play': 'কীভাবে খেলবে',
   'About the game': 'গেমটি সম্পর্কে',
-  'Everyone has one life. Stay inside the circle: it is blue on the small map, and the white one shows where it will close. Outside of it you lose life and can\'t heal. The last one left wins. In an endless match there is no circle, and everyone comes back.': 'সবার একটি মাত্র জীবন। বৃত্তের ভেতরে থাকো: ছোট ম্যাপে বৃত্তটি নীল, আর সাদা বৃত্ত দেখায় এটি কোথায় ছোট হবে। বাইরে থাকলে জীবন কমে, আর জীবন ফেরেও না। শেষ পর্যন্ত যে টিকে থাকে, সে জেতে। শেষহীন ম্যাচে কোনো বৃত্ত নেই, আর সবাই আবার ফিরে আসে।',
+  'Back in the match!': 'তুমি আবার ম্যাচে ফিরেছ!',
+  'The last one left wins. When you play with other people, you can come back with "Play again" in the first five minutes. After that, everyone has one life. Stay inside the circle: it is blue on the small map, and the white one shows where it will close. Outside of it you lose life and can\'t heal. In an endless match there is no circle, and everyone comes back.': 'শেষ পর্যন্ত যে টিকে থাকে, সে জেতে। অন্যদের সাথে খেললে প্রথম পাঁচ মিনিটে “আবার খেলো” চেপে ফিরে আসতে পারো। এরপর সবার একটি মাত্র জীবন। বৃত্তের ভেতরে থাকো: ছোট ম্যাপে বৃত্তটি নীল, আর সাদা বৃত্ত দেখায় এটি কোথায় ছোট হবে। বাইরে থাকলে জীবন কমে, আর জীবন ফেরেও না। শেষহীন ম্যাচে কোনো বৃত্ত নেই, আর সবাই আবার ফিরে আসে।',
   'WASD or the arrow keys to move. Hold Shift to run. Mouse to turn and aim. Space to jump. Click or F to shoot. R to reload. Hold the right mouse button to look through the sniper\'s scope. Tap Ctrl or C to sit, and tap again to stand.': 'চলতে WASD বা তীর চিহ্নের বোতাম। দৌড়াতে Shift চেপে রাখো। ঘুরতে ও তাক করতে মাউস। লাফ দিতে Space। গুলি করতে ক্লিক বা F। রিলোড করতে R। স্নাইপারের স্কোপ দিয়ে দেখতে মাউসের ডান বোতাম চেপে রাখো। বসতে Ctrl বা C চাপো, আবার চাপলে দাঁড়াবে।',
   'G throws a grenade and E a smoke bomb. Q, the mouse wheel or 1, 2 and 3 change the weapon. T, Y and U: wave, laugh and dance. P turns auto play on or off. M turns the sound on or off. Esc opens the settings.': 'G দিয়ে গ্রেনেড আর E দিয়ে ধোঁয়া বোমা ছোড়ো। Q, মাউসের চাকা বা 1, 2 ও 3 দিয়ে অস্ত্র বদলাও। T, Y ও U: হাত নাড়া, হাসি ও নাচ। P দিয়ে অটো খেলা চালু বা বন্ধ। M দিয়ে শব্দ চালু বা বন্ধ। Esc দিয়ে সেটিংস খোলে।',
   'Left thumb: move, and push all the way to run. Right thumb: drag to turn and aim. You can also turn while you hold Shoot.': 'বাম আঙুল: চলো, আর পুরোটা ঠেললে দৌড়াবে। ডান আঙুল: টেনে ঘোরো ও তাক করো। গুলির বোতাম চেপে রেখেও ঘুরতে পারো।',
@@ -6291,7 +6310,7 @@ const bangla = {
   'The game server can\'t be reached. Try again, or choose "Play alone".': 'গেম সার্ভারে পৌঁছানো যাচ্ছে না। আবার চেষ্টা করো, বা "একা খেলো" বেছে নাও।',
   'Finding players': 'খেলোয়াড় খোঁজা হচ্ছে',
   'No circle and no end. Bots come back, and so do you.': 'বৃত্ত নেই, শেষও নেই। বটরা ফিরে আসে, তুমিও।',
-  'The circle gets smaller. Everyone has one life, and the last one wins.': 'বৃত্ত ছোট হতে থাকে। সবার একটি জীবন, আর শেষ জন জেতে।',
+  'The last one wins. With others, you can come back for five minutes.': 'শেষ জন জেতে। অন্যদের সাথে খেললে পাঁচ মিনিট পর্যন্ত ফিরে আসতে পারো।',
   'Send this link to your friends, then start the game:': 'বন্ধুদের এই লিংক পাঠাও, তারপর খেলা শুরু করো:',
   'Invitation links only work on your website.': 'আমন্ত্রণের লিংক শুধু ওয়েবসাইটে কাজ করে।',
   'Shaping the land': 'মাটি তৈরি হচ্ছে',
@@ -6365,6 +6384,7 @@ const bangla_lines = [
   [/^Playing again in (\d+)$/, '$1 সেকেন্ডে আবার শুরু'],
   [/^Map: (.+)\. Code: (\w+)$/, 'ম্যাপ: $1। কোড: $2'],
   [/^Beat (\d+) kills? by (.+) on this map$/, 'এই ম্যাপে $2-এর $1 কিল পার করো'],
+  [/^Play again puts you back in this match \((\d+:\d+) left\)$/, '“আবার খেলো” চাপলে এই ম্যাচেই ফিরবে ($1 বাকি)'],
   [/^(.+) got (\d+) and you got (\d+)\. So close! Play again to try once more\.$/, '$1 পেয়েছে $2 আর তুমি $3। একটুর জন্য! আবার চেষ্টা করো।'],
   [/^(.+) got (\d+) and you got (\d+)\. Play again to try once more\.$/, '$1 পেয়েছে $2 আর তুমি $3। আবার চেষ্টা করো।'],
   [/^You beat (.+): (\d+) to (\d+)! Challenge them back\.$/, 'তুমি $1-কে হারিয়েছ: $2 বনাম $3! এবার তুমি চ্যালেঞ্জ করো।'],
@@ -6579,7 +6599,8 @@ function end_game() {
     stats.by_circle = !stats.won && outside(me);
   }
   if (stats.won) deed('win');
-  if (stats.circle && stats.place <= 10) deed('top');
+  // Only once in a match, or coming back again and again would be the easiest way to get points.
+  if (stats.circle && stats.place <= 10 && top_in !== match.id) { top_in = match.id; deed('top'); }
   if (stats.daily) deed('daily');
   if (match.rule) deed('weekly');
   death_view = { x: me.x, y: me.y, z: me.z, left: victory ? 0 : death_time };
@@ -6745,6 +6766,7 @@ async function send_dare() {
 $('#challenge_button').on('click', function () { this.blur(); send_dare(); });
 $('#watch_button').on('click', function () { this.blur(); start_watching(); });
 $('#watch_next').on('click', function () { this.blur(); watch_next(); });
+$('#watch_back').on('click', function () { this.blur(); start_game(); });
 $('#watch_stop').on('click', function () { this.blur(); stop_watching(); });
 $('#dare_stop').on('click', function () { this.blur(); dare = null; $('#map_code').val(''); show_mode(); });
 
@@ -7238,6 +7260,7 @@ function game_loop(time) {
   // While a new map is being made there is nothing to move or draw. Other players only hear that this one is not playing.
   if (building || !world) return sync(time);
   show_state();
+  show_way_back();
   if (!room && (frozen() || gap > 250 || (!me && !death_view))) hold_clock(gap);
   if (frozen()) return renderer.render(scene, camera);
   meet_others();
@@ -7676,7 +7699,9 @@ function open_room(name) {
     entered: () => entered,
     is_over: () => !!server_match?.over,
     // False when this page could only watch the match that is going on there.
-    joinable: () => server_match?.mode !== 'circle' || server_match.over || (fell_in !== server_match.id && performance.now() - server_match.began < (join_time - 5) * 1000),
+    joinable: () => server_match?.mode !== 'circle' || server_match.over || result.back_left() > 0 || (fell_in !== server_match.id && performance.now() - server_match.began < (join_time - 5) * 1000),
+    // From version 6 on, the server lets people back into the match they were out of. This is how many seconds are left for that.
+    back_left: () => version < 6 || closed || server_match?.mode !== 'circle' || server_match.over || fell_in !== server_match.id ? 0 : rejoin_time - 3 - (performance.now() - server_match.began) / 1000,
     taken,
     take: item => send({ t: 'take', m: match?.id, item }),
     // Asks for a match. The answer is the match that is already going on, or a new one with this map code.
@@ -7742,7 +7767,7 @@ function show_mode() {
   $('#daily_box').toggle(play_mode === 'daily');
   $('#map_code').toggle(play_mode !== 'daily');
   $('#rules').toggle(play_mode !== 'daily' && !dare_now());
-  $('#rules_note').text(settings.rules === 'endless' ? 'No circle and no end. Bots come back, and so do you.' : settings.rules === 'weekly' ? weekly_texts[weekly_rule()] : 'The circle gets smaller. Everyone has one life, and the last one wins.');
+  $('#rules_note').text(settings.rules === 'endless' ? 'No circle and no end. Bots come back, and so do you.' : settings.rules === 'weekly' ? weekly_texts[weekly_rule()] : 'The last one wins. With others, you can come back for five minutes.');
   $('.choice[data-set=rules]').each(function () { $(this).toggleClass('active', settings.rules === this.dataset.value); });
   show_dare();
   $('#map_problem').text('');
