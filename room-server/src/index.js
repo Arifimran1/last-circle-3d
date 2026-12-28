@@ -10,6 +10,7 @@ const finds = 15, chicken = 6, find_back = 90000, chicken_back = 600000;
 // and how close together two players have to be out to share the win.
 // Whoever is out can come back into the match until "rejoin_time". After that, being out is final, so the end of a match still counts.
 const join_time = 120000, come_back = 10000, same_moment = 600, rejoin_time = 300000;
+const server_version = 6; // The game page reads it to know what this server can do. The address of the server shows it too.
 
 function origin_allowed(request, env) {
   const allowed = String(env.ALLOWED_ORIGINS || '').split(',').map(text => text.trim().replace(/\/$/, '')).filter(Boolean);
@@ -19,7 +20,7 @@ function origin_allowed(request, env) {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    if (pathname === '/') return new Response('The room server of Last Circle 3D is running.');
+    if (pathname === '/') return new Response(`The room server of Last Circle 3D is running. Version ${server_version}.`);
     if (!origin_allowed(request, env)) return new Response('This website may not use this server.', { status: 403 });
     // Quick play: a room where people are playing and there is still a place.
     if (pathname === '/find') {
@@ -256,7 +257,7 @@ export class Room extends DurableObject {
     const people = {};
     this.left.forEach((hits, id) => people[id] = { hits });
     this.people.forEach(other => { if (other !== person) people[other.peer] = { player: other.player, bots: other.peer === this.host ? other.bots : null, hits: other.hits }; });
-    this.send(server, { t: 'hello', version: 6, peer, host: this.host, match: this.match_now(), out: this.out.has(peer), people });
+    this.send(server, { t: 'hello', version: server_version, peer, host: this.host, match: this.match_now(), out: this.out.has(peer), people });
     this.tell_lobby();
     return new Response(null, { status: 101, webSocket: client });
   }
