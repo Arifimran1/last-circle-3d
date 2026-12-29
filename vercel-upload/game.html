@@ -296,6 +296,7 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
   <p id="level_note"></p>
   <div class="setting"><span>Language</span><div><button class="choice" data-set="language" data-value="en">English</button><button class="choice" data-set="language" data-value="bn">বাংলা</button></div></div>
   <div class="setting"><span>Graphics</span><div><button class="choice" data-set="graphics" data-value="auto">Auto</button><button class="choice" data-set="graphics" data-value="low">Low</button><button class="choice" data-set="graphics" data-value="medium">Medium</button><button class="choice" data-set="graphics" data-value="high">High</button></div></div>
+  <div class="setting"><span>Light effects</span><div><button class="choice" data-set="effects" data-value="on">On</button><button class="choice" data-set="effects" data-value="off">Off</button></div></div>
   <div class="setting"><span>Screen shake</span><div><button class="choice" data-set="shake" data-value="on">On</button><button class="choice" data-set="shake" data-value="off">Off</button></div></div>
   <div class="setting for_touch"><span>Buttons</span><div><button class="choice" data-set="hand" data-value="right">Right side</button><button class="choice" data-set="hand" data-value="left">Left side</button></div></div>
   <div class="setting for_touch"><span>Auto play</span><div><button class="turn_auto" data-on="1">On</button><button class="turn_auto" data-on="">Off</button></div></div>
@@ -380,8 +381,8 @@ const bot_levels = {
 };
 
 // What the player has chosen. It is kept for the next visit.
-const settings = { level: 'easy', arrows: 'move', mouse: 1, volume: 1, graphics: 'auto', shake: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on', touch: 1, hand: 'right', rules: 'winner', language: /^bn/i.test(navigator.language) ? 'bn' : 'en' };
-const setting_choices = { graphics: ['auto', 'low', 'medium', 'high'], shake: ['on', 'off'], hand: ['right', 'left'], rules: ['winner', 'endless', 'weekly'], language: ['en', 'bn'] };
+const settings = { level: 'easy', arrows: 'move', mouse: 1, volume: 1, graphics: 'auto', effects: 'on', shake: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on', touch: 1, hand: 'right', rules: 'winner', language: /^bn/i.test(navigator.language) ? 'bn' : 'en' };
+const setting_choices = { graphics: ['auto', 'low', 'medium', 'high'], effects: ['on', 'off'], shake: ['on', 'off'], hand: ['right', 'left'], rules: ['winner', 'endless', 'weekly'], language: ['en', 'bn'] };
 try {
   const saved = JSON.parse(localStorage.getItem('last_circle_settings')) || {};
   if (bot_levels[saved.level]) settings.level = saved.level;
@@ -650,19 +651,57 @@ const plaster_texture = paint_texture(256, (u, v) => 0.5 + (layers(u, v, 8, 5) -
 const cloth_texture = paint_texture(256, (u, v) => 0.5 + 0.09 * Math.sin(u * 251.3) * Math.sin(v * 251.3) + (layers(u, v, 8, 4) - 0.5) * 0.7);
 
 const world_time = { value: 0 };
+const puddle_map = paint_texture(128, (u, v) => layers(u, v, 6, 3));
 
-// Lays a texture over a model from three sides, so it needs no unwrapping, and uses it for small bumps too.
-function surface_material(texture, scale, strength, bump, shininess = 6, outside = true) {
-  const material = new THREE.MeshPhongMaterial({ vertexColors: true, shininess, specular: 0x1a1a1a });
+// ---- Values that many materials share: how wet it is, the colours of the air for reflections, the light of the lamps, and the mirror picture ----
+const small_picture = (() => { const texture = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, THREE.RGBAFormat); texture.needsUpdate = true; return texture; })();
+const lamp_size = 256, lamp_data = new Uint8Array(lamp_size * lamp_size * 4), lamp_map = new THREE.DataTexture(lamp_data, lamp_size, lamp_size, THREE.RGBAFormat), lamp_reach = half_size + 4;
+lamp_map.magFilter = lamp_map.minFilter = THREE.LinearFilter;
+const shine = {
+  wet: { value: 0 }, air_low: { value: new THREE.Color() }, air_high: { value: new THREE.Color() }, eye_at: { value: new THREE.Vector3() },
+  lamp_map: { value: lamp_map }, lamp_power: { value: 0 },
+  mirror: { value: small_picture }, mirror_matrix: { value: new THREE.Matrix4() }, mirror_on: { value: 0 }, mirror_height: { value: 0 }
+};
+// The lamps and windows light up what is around them. This light is painted into one small picture of the map, so a hundred lamps cost as little as one.
+const lamp_code = `
+  uniform sampler2D lamp_map; uniform float lamp_power;
+  vec3 lamp_light(vec3 at) {
+    vec4 lamp = texture2D(lamp_map, at.xz / ${(lamp_reach * 2).toFixed(1)} + 0.5);
+    return lamp.rgb * lamp.rgb * lamp_power * (1.0 - smoothstep(0.3, 3.2, at.y - (lamp.a * 80.0 - 30.0)));
+  }`;
+// What a shiny surface shows: the mirror picture where there is one, and the colours of the air everywhere else. These are finished screen colours.
+const mirror_code = `
+  uniform sampler2D mirror; uniform mat4 mirror_matrix; uniform float mirror_on; uniform float mirror_height; uniform vec3 air_low; uniform vec3 air_high; uniform vec3 eye_at;
+  vec3 mirrored(vec3 at, vec2 push, float up, float smear) {
+    vec3 air = mix(air_low, air_high, smoothstep(0.0, 0.7, up));
+    float level = mirror_on * (1.0 - smoothstep(0.35, 1.5, abs(at.y - mirror_height)));
+    if (level <= 0.0) return air;
+    vec4 place = mirror_matrix * vec4(at.x, mirror_height, at.z, 1.0);
+    vec2 spot = place.xy / place.w + push;
+    vec3 seen = texture2D(mirror, spot).rgb * 0.4 + texture2D(mirror, spot + vec2(0.0, smear)).rgb * 0.2 + texture2D(mirror, spot - vec2(0.0, smear)).rgb * 0.2
+      + texture2D(mirror, spot + vec2(0.0, smear * 2.2)).rgb * 0.1 + texture2D(mirror, spot - vec2(0.0, smear * 2.2)).rgb * 0.1;
+    return mix(air, seen, level);
+  }`;
+// Light from the sky and the ground around a surface, for materials that follow the rules of real light.
+const air_code = `
+  vec3 bounce = inverseTransformDirection(reflect(-geometry.viewDir, normal), viewMatrix);
+  vec3 around = mix(air_low, air_high, smoothstep(0.0, 0.7, bounce.y)) * smoothstep(-0.45, 0.12, bounce.y);
+  float edge = pow(1.0 - saturate(dot(normal, geometry.viewDir)), 5.0), smooth_part = (1.0 - roughnessFactor) * (1.0 - roughnessFactor);
+  reflectedLight.indirectSpecular += pow(around, vec3(2.2)) * (material.specularColor + (1.0 - material.specularColor) * edge) * smooth_part * 1.4;`;
+
+// Lays a texture over a model from three sides, so it needs no unwrapping. The same texture gives the small bumps, the hollows, and how rough each spot is.
+function surface_material(texture, scale, strength, bump, roughness = 0.9, outside = true) {
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness, metalness: 0 });
   const size = new THREE.Vector3(...scale);
   material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, { detail_map: { value: texture }, detail_scale: { value: size }, detail_strength: { value: strength }, detail_bump: { value: bump }, snow_cover: outside ? snow_cover : { value: 0 } });
+    Object.assign(shader.uniforms, { detail_map: { value: texture }, detail_scale: { value: size }, detail_strength: { value: strength }, detail_bump: { value: bump }, snow_cover: outside ? snow_cover : { value: 0 }, wet: shine.wet, air_low: shine.air_low, air_high: shine.air_high, lamp_map: shine.lamp_map, lamp_power: shine.lamp_power });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 detail_at; varying vec3 detail_side;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\ndetail_at = position; detail_side = normal;');
+      .replace('#include <common>', '#include <common>\nvarying vec3 detail_at; varying vec3 detail_side; varying vec3 world_at;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\ndetail_at = position; detail_side = normal; world_at = (modelMatrix * vec4(position, 1.0)).xyz;');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying vec3 detail_at; varying vec3 detail_side;
+        varying vec3 detail_at; varying vec3 detail_side; varying vec3 world_at;
+        uniform float wet; uniform vec3 air_low; uniform vec3 air_high; ${lamp_code}
         uniform sampler2D detail_map; uniform vec3 detail_scale; uniform float detail_strength; uniform float detail_bump; uniform float snow_cover;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 side = pow(abs(normalize(detail_side)), vec3(4.0));
@@ -670,7 +709,12 @@ function surface_material(texture, scale, strength, bump, shininess = 6, outside
         vec3 spot = detail_at * detail_scale;
         float detail = texture2D(detail_map, spot.zy).r * side.x + texture2D(detail_map, spot.xz).r * side.y + texture2D(detail_map, spot.xy).r * side.z;
         diffuseColor.rgb *= mix(1.0, detail * 2.0, detail_strength);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.76, 0.82), snow_cover * smoothstep(0.42, 0.72, normalize(detail_side).y + (detail - 0.5) * 0.3));`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.76, 0.82), snow_cover * smoothstep(0.42, 0.72, normalize(detail_side).y + (detail - 0.5) * 0.3));
+        diffuseColor.rgb *= 1.0 - wet * 0.22;`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = clamp((roughnessFactor + (0.5 - detail) * 0.5 * detail_strength) * (1.0 - wet * (0.3 + 0.3 * max(0.0, normalize(detail_side).y))), 0.18, 1.0);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * lamp_light(world_at) * ${outside ? '0.55' : '0.9'};`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${air_code}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         vec3 across = dFdx(-vViewPosition), down = dFdy(-vViewPosition);
         vec3 r1 = cross(down, normal), r2 = cross(normal, across);
@@ -709,7 +753,7 @@ function add_in_squares(geometry, material, change = () => {}) {
 
 // Joins many coloured shapes into one geometry, so detailed models stay fast to draw.
 // A colour can be a list, which paints a camouflage pattern.
-const model_material = surface_material(cloth_texture, [2.2, 2.2, 2.2], 0.6, 0.012, 14, false);
+const model_material = surface_material(cloth_texture, [2.2, 2.2, 2.2], 0.6, 0.012, 0.72, false);
 const house_material = surface_material(plaster_texture, [0.3, 0.3, 0.3], 0.55, 0.05);
 const rock_material = surface_material(rock_texture, [0.3, 0.3, 0.3], 0.9, 0.16);
 const wood_material = surface_material(bark_texture, [0.45, 0.45, 0.45], 0.5, 0.04);
@@ -2427,15 +2471,52 @@ function ground_picture() {
   return ground_pictures[plan.kind] = { map, average };
 }
 
-const ground_material = new THREE.MeshLambertMaterial({ map: broad_leaves.map, vertexColors: true });
+// Rain leaves the roads wet, with puddles that show what is around them. Phones leave the small bumps out.
+const ground_material = new THREE[is_phone ? 'MeshLambertMaterial' : 'MeshStandardMaterial']({ map: broad_leaves.map, vertexColors: true });
 ground_material.onBeforeCompile = shader => {
-  shader.uniforms.paint_map = { value: ground_paint };
-  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 flat_place;')
-    .replace('#include <begin_vertex>', '#include <begin_vertex>\nflat_place = position.xz;');
-  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 flat_place; uniform sampler2D paint_map;')
+  Object.assign(shader.uniforms, shine, { paint_map: { value: ground_paint }, grass_map: { value: grass_map }, puddle_map: { value: puddle_map }, world_time });
+  shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 flat_place; varying vec3 world_at;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nflat_place = position.xz; world_at = position;');
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 flat_place; varying vec3 world_at; uniform sampler2D paint_map; uniform sampler2D grass_map; uniform sampler2D puddle_map; uniform float wet; uniform float world_time;
+      ${lamp_code} ${mirror_code}
+      // Rings where drops fall.
+      vec2 drop_ring(vec2 p) {
+        vec2 cell = floor(p), in_cell = fract(p) - 0.5;
+        float luck = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453), age = fract(world_time * 0.9 + luck);
+        vec2 way = in_cell - (vec2(luck, fract(luck * 7.31)) - 0.5) * 0.5;
+        float far = length(way), ring = far - age * 0.42;
+        return way / max(far, 0.01) * sin(ring * 40.0) * smoothstep(0.09, 0.0, abs(ring)) * (1.0 - age);
+      }`)
     .replace('#include <color_fragment>', `#include <color_fragment>
       float outside = smoothstep(${(half_size - 2).toFixed(1)}, ${(half_size + 3).toFixed(1)}, max(abs(flat_place.x), abs(flat_place.y)));
-      diffuseColor.rgb *= mix(texture2D(paint_map, flat_place / ${(paint_reach * 2).toFixed(1)} + 0.5).rgb * 5.0, vec3(1.0), outside);`);
+      diffuseColor.rgb *= mix(texture2D(paint_map, flat_place / ${(paint_reach * 2).toFixed(1)} + 0.5).rgb * 5.0, vec3(1.0), outside);
+      float puddle = 0.0, film = 0.0;
+      if (wet > 0.0) {
+        float bare = (1.0 - smoothstep(0.05, 0.4, texture2D(grass_map, flat_place / ${(land_reach * 2).toFixed(1)} + 0.5).r)) * (1.0 - outside);
+        vec3 slope = normalize(cross(dFdy(world_at), dFdx(world_at)));
+        float level = smoothstep(0.965, 0.995, abs(slope.y));
+        puddle = wet * bare * level * smoothstep(0.49, 0.57, texture2D(puddle_map, flat_place * 0.023).r);
+        film = wet * bare * (0.45 + 0.55 * level);
+        diffuseColor.rgb *= 1.0 - 0.14 * wet - 0.2 * film - 0.24 * puddle;
+      }`)
+    .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      float grain = dot(texture2D(map, vUv * 1.3, 1.0).rgb, vec3(0.33));
+      roughnessFactor = mix(0.96, 0.35, max(film * 0.7, puddle));`)
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      vec3 across = dFdx(-vViewPosition), down = dFdy(-vViewPosition), r1 = cross(down, normal), r2 = cross(normal, across);
+      float area = dot(across, r1), high = 0.05 * (1.0 - puddle) / (1.0 + 0.02 * dot(vViewPosition, vViewPosition));
+      normal = normalize(abs(area) * normal - high * sign(area) * (dFdx(grain) * r1 + dFdy(grain) * r2));`)
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * lamp_light(world_at);')
+    .replace('#include <fog_fragment>', `
+      if (film > 0.0) {
+        vec3 to_eye = normalize(eye_at - world_at);
+        float slant = pow(1.0 - clamp(to_eye.y, 0.0, 1.0), 4.0);
+        vec2 push = (drop_ring(flat_place * 1.5) + drop_ring(flat_place * 2.3 + 7.0) * 0.6) * 0.012 * puddle;
+        vec3 seen = mirrored(world_at, push, to_eye.y, mix(0.03, 0.004, puddle)) + pow(lamp_light(world_at), vec3(0.6)) * 0.12;
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, seen, clamp(puddle * (0.3 + 0.6 * slant) + (film - puddle) * slant * 0.5, 0.0, 0.92));
+      }
+      #include <fog_fragment>`);
 };
 
 function make_ground() {
@@ -2545,12 +2626,12 @@ function make_grass() {
   const material = new THREE.MeshLambertMaterial();
   material.userData.center = { value: new THREE.Vector2() };
   material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, { world_time, grass_map: { value: grass_map }, center: material.userData.center, grass_low: grass_colors.low, grass_high: grass_colors.high, grass_dry: grass_colors.dry });
+    Object.assign(shader.uniforms, { world_time, lamp_map: shine.lamp_map, lamp_power: shine.lamp_power, grass_map: { value: grass_map }, center: material.userData.center, grass_low: grass_colors.low, grass_high: grass_colors.high, grass_dry: grass_colors.dry });
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec2 spot; attribute vec4 look;
         uniform float world_time; uniform vec2 center; uniform sampler2D grass_map;
-        varying vec2 blade;`)
+        varying vec2 blade; varying vec3 lamp_here; ${lamp_code}`)
       .replace('#include <begin_vertex>', `
         const float size = ${grass_size.toFixed(1)};
         vec2 place = mod(spot - center + size * 0.5, size) - size * 0.5 + center;
@@ -2563,13 +2644,14 @@ function make_grass() {
         vec2 facing = vec2(cos(look.x), sin(look.x));
         vec3 transformed = vec3(0.0, soil.g + tip * tall - 0.02, 0.0);
         transformed.xz = place + facing * position.x * 0.024 * min(1.0, grow * 3.0) + (vec2(-facing.y, facing.x) * look.z + vec2(wind * 0.5, wind * 0.3)) * tip * tip * tall;
-        blade = vec2(tip, look.w);`);
+        blade = vec2(tip, look.w); lamp_here = lamp_light(vec3(place.x, soil.g, place.y));`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 blade; uniform vec3 grass_low; uniform vec3 grass_high; uniform vec3 grass_dry;')
+      .replace('#include <common>', '#include <common>\nvarying vec2 blade; varying vec3 lamp_here; uniform vec3 grass_low; uniform vec3 grass_high; uniform vec3 grass_dry;')
       .replace('#include <color_fragment>', `
         vec3 green = mix(grass_low, grass_high, blade.y);
         green = mix(green, grass_dry, smoothstep(0.88, 1.0, blade.y));
-        diffuseColor.rgb = green * mix(0.3, 1.15, blade.x);`);
+        diffuseColor.rgb = green * mix(0.3, 1.15, blade.x);`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * lamp_here;');
   };
   const mesh = shape(geometry, material, 0, 0, 0, scene);
   mesh.castShadow = false;
@@ -2594,15 +2676,23 @@ const weathers = {
   fog: { light: 0.42, soft: 1, haze: 1, clouds: 0.4, sight: 27, fog: [3, 58] }
 };
 
+// The mood of the finished picture. "shade" is added to dark parts and "tone" colours the bright ones. "rich" is how strong colours are, "punch" the contrast.
+const moods = {
+  morning: { shade: [0.004, 0.008, 0.03], tone: [1.05, 1, 0.93], rich: 1.12, punch: 1.05, bloom: 0.55, rays: 0.5, lamps: 0 },
+  noon: { shade: [0, 0.004, 0.016], tone: [1.02, 1, 0.97], rich: 1.12, punch: 1.06, bloom: 0.5, rays: 0.24, lamps: 0 },
+  sunset: { shade: [0.024, 0.002, 0.04], tone: [1.08, 0.98, 0.86], rich: 1.16, punch: 1.06, bloom: 0.8, rays: 0.62, lamps: 0.8 },
+  night: { shade: [0, 0.008, 0.034], tone: [1.05, 1, 0.92], rich: 1.08, punch: 1.05, bloom: 1.05, rays: 0.24, lamps: 1.5 }
+};
 const shadow_right = new THREE.Vector3(), shadow_up = new THREE.Vector3();
 const color_parts = hex => new THREE.Color(hex).toArray();
 // How everything looks at one time of day and in one kind of weather.
 function sky_look(time_name, weather_name) {
-  const time = times[time_name], weather = weathers[weather_name];
+  const time = times[time_name], weather = weathers[weather_name], mood = moods[time_name];
   // Bad weather makes the sky grey. Dust in the desert is brown.
   const grey = time.low.reduce((sum, value) => sum + value, 0) / 3, tone = biome.flat_roofs ? [1.08, 0.93, 0.72] : [0.97, 1, 1.03];
   const veil = time.low.map((value, i) => (value * 0.35 + grey * 0.65) * tone[i] * (weather_name === 'rain' ? 0.76 : 0.92)), blend = color => color.map((value, i) => value + (veil[i] - value) * weather.haze);
   return {
+    ...mood, rich: mood.rich * (1 - weather.haze * 0.1), rays: mood.rays * (1 - weather.haze), beams: (time_name === 'night' ? 0.2 : 0.12) + weather.haze * 0.3,
     sun: color_parts(time.light), above: color_parts(time.sky_light), below: color_parts(biome.white ? 0x8a8f99 : time.ground_light),
     low: blend(time.low), middle: blend(time.middle), high: blend(time.high), glow: time.glow.map(value => value * (1 - weather.haze * 0.9)),
     cloud: time.cloud.map((value, i) => value + (veil[i] - value) * weather.haze * 0.8),
@@ -2633,6 +2723,10 @@ function paint_sky(from, to, part) {
   scene.fog.color.setRGB(...low);
   scene.background.copy(scene.fog.color);
   view_limit = sky_now.sight;
+  shine.air_low.value.setRGB(...low);
+  shine.air_high.value.setRGB(...middle);
+  shine.lamp_power.value = sky_now.lamps;
+  shine.wet.value = plan.weather === 'rain' ? 1 : 0;
 }
 function set_sky() {
   sun_direction.set(...times[plan.time].sun).normalize();
@@ -2725,9 +2819,16 @@ const snowfall = (() => {
 const water = (() => {
   const material = new THREE.MeshPhongMaterial({ color: real_color(0x4a5c46), specular: 0x8a9488, shininess: 90, transparent: true, opacity: 0.8, depthWrite: false });
   material.onBeforeCompile = shader => {
-    shader.uniforms.world_time = world_time;
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 wave_at;').replace('#include <begin_vertex>', '#include <begin_vertex>\nwave_at = position.xz;');
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 wave_at; uniform float world_time;')
+    Object.assign(shader.uniforms, shine, { world_time });
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 wave_at; varying vec3 world_at;').replace('#include <begin_vertex>', '#include <begin_vertex>\nwave_at = position.xz; world_at = (modelMatrix * vec4(position, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 wave_at; varying vec3 world_at; uniform float world_time; ${mirror_code}`)
+      .replace('#include <fog_fragment>', `
+        vec3 to_eye = normalize(eye_at - world_at);
+        float slant = pow(1.0 - clamp(to_eye.y, 0.0, 1.0), 3.0);
+        vec3 seen = mirrored(world_at, wave * vec2(0.22, 0.4) / (1.0 + 0.05 * length(eye_at - world_at)), to_eye.y, 0.004);
+        float part = 0.22 + 0.68 * slant;
+        gl_FragColor = vec4(mix(gl_FragColor.rgb, seen, part), mix(gl_FragColor.a, 1.0, part));
+        #include <fog_fragment>`)
       .replace('#include <normal_fragment_maps>', `
         vec2 wave = vec2(sin(wave_at.x * 2.1 + world_time * 1.1 + sin(wave_at.y * 1.3)), sin(wave_at.y * 1.9 - world_time * 0.9 + sin(wave_at.x * 1.7))) * 0.05
           + vec2(sin(wave_at.y * 5.3 + world_time * 1.7), sin(wave_at.x * 4.7 - world_time * 1.4)) * 0.03;
@@ -2754,13 +2855,349 @@ const glow_material = (() => {
   ctx.fillRect(0, 0, 64, 64);
   return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
 })();
+const lamp_spots = [];
 function add_glow(x, y, z, size) {
+  lamp_spots.push({ x, y, z });
   const glow = new THREE.Sprite(glow_material);
   glow.position.set(x, y, z);
   glow.scale.setScalar(size);
   world_group.add(glow);
 }
 const light_material = new THREE.MeshBasicMaterial({ vertexColors: true });
+
+// ---- Light effects ----
+// Whatever shines by itself is also in this layer. It is drawn a second time on black, and that picture is blurred and added as a glow.
+const glow_layer = 1;
+sun_light.layers.enable(glow_layer);
+sky_light.layers.enable(glow_layer);
+
+// Paints the light of all lamps and lit windows into the lamp map. Colours add up, and the last number is the height of the light.
+function paint_lamps(windows) {
+  const size = lamp_size, sum = new Float32Array(size * size * 4), lights = lamp_spots.map(o => ({ ...o, r: 1, g: 0.62, b: 0.28, reach: 10, power: 1 }));
+  if (windows) {
+    const { position, color } = windows.attributes, seen = new Set();
+    for (let i = 0; i < position.count; i += 6) {
+      const x = position.getX(i), y = position.getY(i), z = position.getZ(i), key = [x, y, z].map(value => Math.round(value / 1.6)).join();
+      if (seen.has(key) || lamp_spots.some(o => Math.hypot(o.x - x, o.y - y, o.z - z) < 1)) continue;
+      seen.add(key);
+      lights.push({ x, y, z, r: color.getX(i), g: color.getY(i), b: color.getZ(i), reach: 5, power: 0.1 });
+    }
+  }
+  lights.forEach(({ x, y, z, r, g, b, reach, power }) => {
+    const cell = lamp_reach * 2 / size, from = n => Math.max(1, Math.floor((n - reach + lamp_reach) / cell)), to = n => Math.min(size - 2, Math.ceil((n + reach + lamp_reach) / cell));
+    for (let j = from(z); j <= to(z); j++) for (let i = from(x); i <= to(x); i++) {
+      const far = Math.hypot((i + 0.5) * cell - lamp_reach - x, (j + 0.5) * cell - lamp_reach - z) / reach;
+      if (far >= 1) continue;
+      const strong = (1 - far) ** 1.5 * power, at = (j * size + i) * 4;
+      sum[at] += r * strong; sum[at + 1] += g * strong; sum[at + 2] += b * strong;
+      sum[at + 3] = Math.max(sum[at + 3], y + 30);
+    }
+  });
+  // The shader squares the colour, so faint light keeps enough steps.
+  for (let i = 0; i < sum.length; i += 4) {
+    for (let k = 0; k < 3; k++) lamp_data[i + k] = Math.min(255, Math.sqrt(sum[i + k]) * 255);
+    lamp_data[i + 3] = Math.min(255, sum[i + 3] / 80 * 255);
+  }
+  lamp_map.needsUpdate = true;
+}
+
+// A soft beam under every street lamp. In fog and rain there is more to see of it.
+const beam_shape = new THREE.CylinderGeometry(0.1, 1.9, 2.7, 20, 1, true).translate(0, -1.35, 0), beam_power = { value: 0.2 };
+beam_shape.userData.shared = true;
+beam_shape.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 400);
+const beam_material = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { power: beam_power, haze: { value: 100 } },
+  vertexShader: `varying float down; varying float facing; varying float away;
+    void main() {
+      vec4 at = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+      down = -position.y / 2.7;
+      vec3 side = normalize(mat3(modelViewMatrix) * mat3(instanceMatrix) * normal);
+      facing = abs(dot(side, normalize(-at.xyz)));
+      away = -at.z;
+      gl_Position = projectionMatrix * at;
+    }`,
+  fragmentShader: `varying float down; varying float facing; varying float away; uniform float power; uniform float haze;
+    void main() {
+      float strong = power * pow(facing, 2.2) * (1.0 - down) * (1.0 - down * 0.4) * smoothstep(0.8, 4.0, away) * (1.0 - smoothstep(haze * 0.5, haze, away));
+      gl_FragColor = vec4(vec3(1.0, 0.74, 0.42) * strong, 1.0);
+    }`
+});
+function add_beams() {
+  if (!lamp_spots.length) return;
+  const beams = new THREE.InstancedMesh(beam_shape, beam_material, lamp_spots.length), at = new THREE.Matrix4();
+  lamp_spots.forEach(({ x, y, z }, i) => beams.setMatrixAt(i, at.makeTranslation(x, y, z)));
+  beams.frustumCulled = false;
+  beams.renderOrder = 4;
+  world_group.add(beams);
+}
+
+// Pebbles on bare ground and fallen leaves in the grass. Like the grass, they fill a square that follows the player, and the graphics card places them.
+const small_center = { value: new THREE.Vector2() }, small_size = 44;
+function make_small_things(shape_of, count, { flat, grass_from, grass_to, big }) {
+  const geometry = new THREE.InstancedBufferGeometry(), spots = [], looks = [];
+  geometry.index = shape_of.index;
+  Object.entries(shape_of.attributes).forEach(([name, values]) => geometry.setAttribute(name, values));
+  for (let i = 0; i < count; i++) {
+    spots.push(Math.random() * small_size, Math.random() * small_size);
+    looks.push(Math.random() * 6.28, big * (0.35 + Math.random() ** 3), Math.random(), Math.random());
+  }
+  geometry.setAttribute('spot', new THREE.InstancedBufferAttribute(new Float32Array(spots), 2));
+  geometry.setAttribute('look', new THREE.InstancedBufferAttribute(new Float32Array(looks), 4));
+  geometry.instanceCount = count;
+  const material = new THREE.MeshLambertMaterial({ side: flat ? THREE.DoubleSide : THREE.FrontSide }), first = { value: new THREE.Color() }, second = { value: new THREE.Color() };
+  material.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, { grass_map: { value: grass_map }, center: small_center, first, second, lamp_map: shine.lamp_map, lamp_power: shine.lamp_power });
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+        attribute vec2 spot; attribute vec4 look; uniform vec2 center; uniform sampler2D grass_map; varying float mixed; varying vec3 lamp_here; ${lamp_code}
+        mat3 turned(float a) { return mat3(cos(a), 0.0, -sin(a), 0.0, 1.0, 0.0, sin(a), 0.0, cos(a)); }`)
+      .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = turned(look.x) * normal;')
+      .replace('#include <begin_vertex>', `
+        const float size = ${small_size.toFixed(1)};
+        vec2 place = mod(spot - center + size * 0.5, size) - size * 0.5 + center;
+        vec2 soil = texture2D(grass_map, place / ${(land_reach * 2).toFixed(1)} + 0.5).rg;
+        float here = smoothstep(${grass_from.toFixed(2)}, ${grass_to.toFixed(2)}, soil.r) * (1.0 - smoothstep(0.6, 1.0, length(place - center) / (size * 0.5))) * step(max(abs(place.x), abs(place.y)), ${(half_size - 1).toFixed(1)});
+        here *= step(look.w, 0.35 + 0.65 * here);
+        vec3 transformed = turned(look.x) * (position * look.y * here) + vec3(place.x, soil.g + ${flat ? '0.03 + look.z * 0.05' : '0.0'}, place.y);
+        mixed = look.z; lamp_here = lamp_light(transformed);`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float mixed; varying vec3 lamp_here; uniform vec3 first; uniform vec3 second;')
+      .replace('#include <color_fragment>', 'diffuseColor.rgb = mix(first, second, mixed);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * lamp_here;');
+  };
+  const mesh = shape(geometry, material, 0, 0, 0, scene);
+  mesh.castShadow = mesh.frustumCulled = false;
+  return { mesh, first: first.value, second: second.value };
+}
+const pebbles = make_small_things(new THREE.IcosahedronGeometry(1, 0).scale(1, 0.6, 0.85), 1500, { grass_from: 0.35, grass_to: 0.05, big: 0.075 });
+const fallen = make_small_things(new THREE.PlaneGeometry(1, 0.6, 2, 1).rotateX(-1.35), 1700, { flat: true, grass_from: 0.15, grass_to: 0.6, big: 0.13 });
+const leaf_colors = { autumn: [0xc9601c, 0xd9a02c], farmland: [0x7d7a34, 0x9a7434], swamp: [0x5a5a2c, 0x6e5a30], desert: [0x9a7b4a, 0xb08c58], snow: [0x6a5a48, 0x857358] };
+function color_small_things() {
+  const [light, dark] = leaf_colors[plan.kind] || leaf_colors.farmland;
+  fallen.first.copy(real_color(light));
+  fallen.second.copy(real_color(dark));
+  pebbles.first.copy(real_color(biome.rocks[0]));
+  pebbles.second.copy(real_color(biome.rocks[1] ?? biome.rocks[0]));
+}
+
+// Fireflies on a dry night. They only decorate, and are too small to hide or show anybody.
+const flies = (() => {
+  const geometry = new THREE.BufferGeometry(), places = Array.from({ length: 170 }, () => [Math.random() * 46, Math.random(), Math.random() * 46]);
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(places.flat(), 3));
+  const points = new THREE.Points(geometry, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { world_time, center: small_center, grass_map: { value: grass_map } },
+    vertexShader: `uniform float world_time; uniform vec2 center; uniform sampler2D grass_map; varying float light;
+      void main() {
+        float own = position.x * 7.3 + position.z * 3.1;
+        vec2 at = mod(position.xz + vec2(sin(world_time * 0.37 + own), cos(world_time * 0.29 + own * 1.7)) * 1.6 - center + 23.0, 46.0) - 23.0 + center;
+        vec2 soil = texture2D(grass_map, at / ${(land_reach * 2).toFixed(1)} + 0.5).rg;
+        vec4 place = viewMatrix * vec4(at.x, soil.g + 0.35 + position.y * 1.7 + sin(world_time * 0.8 + own) * 0.25, at.y, 1.0);
+        light = pow(max(0.0, sin(world_time * (0.9 + position.y) + own)), 3.0) * smoothstep(0.05, 0.3, soil.r) * (1.0 - smoothstep(14.0, 22.0, length(at - center)));
+        gl_PointSize = clamp(34.0 / -place.z, 1.5, 7.0);
+        gl_Position = projectionMatrix * place;
+      }`,
+    fragmentShader: 'varying float light; void main() { gl_FragColor = vec4(vec3(0.82, 1.0, 0.36) * light * smoothstep(0.5, 0.1, length(gl_PointCoord - 0.5)), 1.0); }'
+  }));
+  points.frustumCulled = false;
+  points.renderOrder = 4;
+  points.layers.enable(glow_layer);
+  scene.add(points);
+  return points;
+})();
+function move_small_things(focus) {
+  if (focus) small_center.value.set(focus.x + Math.sin(yaw) * 12, focus.z + Math.cos(yaw) * 12);
+  pebbles.mesh.visible = fallen.mesh.visible = !!focus && quality > 0;
+  flies.visible = !!focus && plan.time === 'night' && ['farmland', 'swamp', 'autumn'].includes(plan.kind) && ['clear', 'fog'].includes(plan.weather);
+  beam_power.value = sky_now.beams;
+  beam_material.uniforms.haze.value = scene.fog.far;
+}
+
+// 2: everything. 1: no mirror and no sunbeams. 0: only the plain picture.
+let fancy = 2;
+const has_effects = () => settings.effects === 'on' && fancy > 0;
+const pictures = { ready: false, width: 0, height: 0 };
+const screen_picture = (width, height) => {
+  const texture = new THREE.DataTexture(new Uint8Array(width * height * 3), width, height, THREE.RGBFormat);
+  texture.magFilter = texture.minFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  renderer.initTexture(texture);
+  texture.image = { data: null, width, height };
+  return texture;
+};
+// All the extra pictures have the size of the screen or a part of it, so they are made again when that changes.
+function fit_pictures() {
+  const { x: width, y: height } = renderer.getDrawingBufferSize(new THREE.Vector2()), wanted = has_effects() ? 1 + (fancy > 1) : 0;
+  if (pictures.width === width && pictures.height === height && pictures.made === wanted) return;
+  ['plain', 'lights', 'sun', 'small', 'small_2', 'wide', 'wide_2', 'rays', 'mirror'].forEach(name => { pictures[name]?.dispose(); pictures[name] = null; });
+  Object.assign(pictures, { width, height, made: wanted });
+  shine.mirror.value = small_picture;
+  shine.mirror_on.value = 0;
+  if (!wanted) return;
+  const target = (part, more) => new THREE.WebGLRenderTarget(Math.max(2, Math.round(width / part)), Math.max(2, Math.round(height / part)), { depthBuffer: false, stencilBuffer: false, ...more });
+  pictures.plain = screen_picture(width, height);
+  pictures.lights = screen_picture(width, height);
+  [pictures.small, pictures.small_2, pictures.wide, pictures.wide_2] = [target(4), target(4), target(14), target(14)];
+  if (wanted < 2) return;
+  pictures.sun = screen_picture(width, height);
+  pictures.rays = target(4);
+  // It has the same kind of colours as the screen, so no material has to be made twice.
+  pictures.mirror = target(2, { depthBuffer: true, encoding: THREE.sRGBEncoding });
+}
+function keep_screen(texture) {
+  const gl = renderer.getContext();
+  renderer.state.bindTexture(gl.TEXTURE_2D, renderer.properties.get(texture).__webglTexture);
+  gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, pictures.width, pictures.height);
+  renderer.state.unbindTexture();
+}
+
+// One triangle over the whole screen, for working on finished pictures.
+const flat_scene = new THREE.Scene(), flat_camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), flat_shape = new THREE.BufferGeometry();
+flat_shape.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+const flat_mesh = new THREE.Mesh(flat_shape);
+flat_mesh.frustumCulled = false;
+flat_scene.add(flat_mesh);
+const flat_material = (uniforms, fragment) => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: Object.fromEntries(Object.entries(uniforms).map(([name, value]) => [name, { value }])),
+  vertexShader: 'varying vec2 at; void main() { at = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: `varying vec2 at; ${fragment}` });
+const blur_material = flat_material({ picture: null, step_by: new THREE.Vector2() }, `uniform sampler2D picture; uniform vec2 step_by;
+  void main() {
+    vec3 sum = texture2D(picture, at).rgb * 0.227;
+    sum += (texture2D(picture, at + step_by * 1.385).rgb + texture2D(picture, at - step_by * 1.385).rgb) * 0.316;
+    sum += (texture2D(picture, at + step_by * 3.231).rgb + texture2D(picture, at - step_by * 3.231).rgb) * 0.0705;
+    gl_FragColor = vec4(sum, 1.0);
+  }`);
+// Smears the part of the sun that can be seen away from it. Whatever stands in front of the sun cuts dark lanes into the light.
+const ray_material = flat_material({ picture: null, sun_at: new THREE.Vector2() }, `uniform sampler2D picture; uniform vec2 sun_at;
+  void main() {
+    vec2 way = (sun_at - at) / 26.0, spot = at + way * fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+    float sum = 0.0, strong = 1.0;
+    for (int i = 0; i < 26; i++) { sum += texture2D(picture, spot).r * strong; spot += way; strong *= 0.955; }
+    gl_FragColor = vec4(vec3(sum / 13.0), 1.0);
+  }`);
+const last_material = flat_material({ plain: null, small: null, wide: null, rays: null, bloom: 0, ray_power: 0, ray_color: new THREE.Color(), shade: new THREE.Color(), tone: new THREE.Color(1, 1, 1), rich: 1, punch: 1 }, `
+  uniform sampler2D plain; uniform sampler2D small; uniform sampler2D wide; uniform sampler2D rays; uniform float bloom; uniform float ray_power; uniform vec3 ray_color;
+  uniform vec3 shade; uniform vec3 tone; uniform float rich; uniform float punch;
+  void main() {
+    vec3 color = texture2D(plain, at).rgb;
+    vec3 light = (texture2D(small, at).rgb * 0.62 + texture2D(wide, at).rgb * 0.75) * bloom;
+    if (ray_power > 0.0) light += ray_color * texture2D(rays, at).r * ray_power;
+    color = 1.0 - (1.0 - color) * (1.0 - clamp(light, 0.0, 1.0));
+    float bright = dot(color, vec3(0.2126, 0.7152, 0.0722));
+    color += shade * (1.0 - smoothstep(0.0, 0.5, bright));
+    color *= mix(vec3(1.0), tone, smoothstep(0.25, 0.95, bright));
+    color = mix(vec3(bright), color, rich);
+    color = (color - 0.42) * punch + 0.42;
+    color *= 1.0 - 0.2 * smoothstep(0.42, 0.95, length((at - 0.5) * vec2(1.05, 0.95)));
+    gl_FragColor = vec4(color + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0, 1.0);
+  }`);
+function flat_draw(material, target, uniforms = {}) {
+  Object.entries(uniforms).forEach(([name, value]) => { const uniform = material.uniforms[name]; if (value?.isColor || value?.isVector2) uniform.value.copy(value); else uniform.value = value; });
+  flat_mesh.material = material;
+  renderer.setRenderTarget(target);
+  renderer.render(flat_scene, flat_camera);
+  renderer.setRenderTarget(null);
+}
+const blur_step = new THREE.Vector2();
+function blur(from, between_picture, to) {
+  flat_draw(blur_material, between_picture, { picture: from, step_by: blur_step.set(1 / between_picture.width, 0) });
+  flat_draw(blur_material, to, { picture: between_picture.texture, step_by: blur_step.set(0, 1 / to.height) });
+}
+
+// ---- The mirror: the world once more, seen from below the water or below the wet road ----
+const mirror_camera = new THREE.PerspectiveCamera(), mirror_way = new THREE.Vector3(), mirror_plane = new THREE.Plane(), mirror_cut = new THREE.Vector4(), mirror_corner = new THREE.Vector4();
+const half_and_half = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+let mirror_level = null;
+function draw_mirror() {
+  const focus = me || death_view, on_water = water.visible && Math.abs(camera.position.y - water_height) < 14;
+  shine.mirror_on.value = 0;
+  shine.mirror.value = small_picture;
+  if (!pictures.mirror || !focus || !(on_water || shine.wet.value)) return;
+  const wanted = on_water ? water_height : [2, 7, 13].reduce((sum, far) => sum + land(camera.position.x + Math.sin(yaw) * far, camera.position.z + Math.cos(yaw) * far) / 3, 0);
+  mirror_level = mirror_level === null || on_water || Math.abs(mirror_level - wanted) > 3 ? wanted : mirror_level + (wanted - mirror_level) * 0.12;
+  if (camera.position.y < mirror_level + 0.25) return;
+  camera.updateMatrixWorld();
+  camera.getWorldDirection(mirror_way);
+  mirror_camera.fov = camera.fov;
+  mirror_camera.aspect = camera.aspect;
+  mirror_camera.near = 0.1;
+  mirror_camera.far = 120;
+  mirror_camera.updateProjectionMatrix();
+  mirror_camera.position.set(camera.position.x, 2 * mirror_level - camera.position.y, camera.position.z);
+  mirror_camera.up.set(0, 1, 0).applyQuaternion(camera.quaternion);
+  mirror_camera.up.y *= -1;
+  mirror_camera.lookAt(mirror_camera.position.x + mirror_way.x, mirror_camera.position.y - mirror_way.y, mirror_camera.position.z + mirror_way.z);
+  mirror_camera.updateMatrixWorld();
+  shine.mirror_matrix.value.copy(half_and_half).multiply(mirror_camera.projectionMatrix).multiply(mirror_camera.matrixWorldInverse);
+  // Nothing below the mirror may show up in it, so the near end of the view lies exactly on the mirror.
+  mirror_plane.normal.set(0, 1, 0);
+  mirror_plane.constant = -mirror_level - 0.02;
+  mirror_plane.applyMatrix4(mirror_camera.matrixWorldInverse);
+  mirror_cut.set(mirror_plane.normal.x, mirror_plane.normal.y, mirror_plane.normal.z, mirror_plane.constant);
+  const lens = mirror_camera.projectionMatrix.elements;
+  mirror_corner.set((Math.sign(mirror_cut.x) + lens[8]) / lens[0], (Math.sign(mirror_cut.y) + lens[9]) / lens[5], -1, (1 + lens[10]) / lens[14]);
+  mirror_cut.multiplyScalar(2 / mirror_cut.dot(mirror_corner));
+  [lens[2], lens[6], lens[10], lens[14]] = [mirror_cut.x, mirror_cut.y, mirror_cut.z + 1, mirror_cut.w];
+  // Small things and the water itself don't have to be in it.
+  const hidden = [water, grass, prints, rain, snowfall, pebbles.mesh, fallen.mesh, flies].filter(part => part.visible);
+  hidden.forEach(part => part.visible = false);
+  renderer.shadowMap.autoUpdate = false;
+  renderer.setRenderTarget(pictures.mirror);
+  renderer.render(scene, mirror_camera);
+  renderer.setRenderTarget(null);
+  renderer.shadowMap.autoUpdate = true;
+  hidden.forEach(part => part.visible = true);
+  shine.mirror.value = pictures.mirror.texture;
+  shine.mirror_on.value = 1;
+  shine.mirror_height.value = mirror_level;
+}
+
+// The sun or the moon by itself, as far away as possible, so that everything hides it.
+const sun_scene = new THREE.Scene(), sun_disc = new THREE.Mesh(new THREE.CircleGeometry(17, 24), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, depthWrite: false }));
+sun_disc.frustumCulled = false;
+sun_scene.add(sun_disc);
+const sun_at = new THREE.Vector3(), black = new THREE.Color(0), no_vector = new THREE.Vector2(), ray_color = new THREE.Color(), shade_color = new THREE.Color(), tone_color = new THREE.Color();
+
+// The whole picture. The normal drawing stays on the screen with its smooth edges, is kept as a picture, and comes back together with the light.
+function draw_picture() {
+  fit_pictures();
+  draw_mirror();
+  renderer.render(scene, camera);
+  if (!has_effects()) return;
+  keep_screen(pictures.plain);
+  // Only what shines, on black. The depth of the first drawing is still there, so walls hide the lamps behind them.
+  const { background } = scene, fog_color = scene.fog.color;
+  const [r, g, b] = fog_color.toArray();
+  scene.background = null;
+  fog_color.setRGB(0, 0, 0);
+  renderer.setClearColor(black, 1);
+  renderer.autoClearDepth = renderer.autoClearStencil = renderer.shadowMap.autoUpdate = scene.autoUpdate = false;
+  camera.layers.set(glow_layer);
+  renderer.render(scene, camera);
+  camera.layers.set(0);
+  scene.background = background;
+  fog_color.setRGB(r, g, b);
+  scene.autoUpdate = renderer.shadowMap.autoUpdate = true;
+  keep_screen(pictures.lights);
+  // Sunbeams only when the sun is in front of the camera.
+  camera.getWorldDirection(sun_at);
+  const ahead = sun_at.dot(sun_direction), in_view = fancy > 1 && sky_now.rays > 0.02 ? Math.max(0, Math.min(1, (ahead - 0.15) * 2.5)) : 0;
+  if (in_view) {
+    sun_disc.position.copy(camera.position).addScaledVector(sun_direction, 400);
+    sun_disc.lookAt(camera.position);
+    renderer.render(sun_scene, camera);
+    keep_screen(pictures.sun);
+    sun_at.copy(sun_disc.position).project(camera);
+  }
+  renderer.autoClear = false;
+  blur(pictures.lights, pictures.small_2, pictures.small);
+  blur(pictures.small.texture, pictures.wide_2, pictures.wide);
+  if (in_view) flat_draw(ray_material, pictures.rays, { picture: pictures.sun, sun_at: no_vector.set(sun_at.x * 0.5 + 0.5, sun_at.y * 0.5 + 0.5) });
+  const { bloom, rays, rich, punch, shade, tone, glow } = sky_now;
+  flat_draw(last_material, null, {
+    plain: pictures.plain, small: pictures.small.texture, wide: pictures.wide.texture, rays: pictures.rays?.texture || null, bloom, ray_power: rays * in_view,
+    ray_color: ray_color.setRGB(...glow), shade: shade_color.setRGB(...shade), tone: tone_color.setRGB(...tone), rich, punch
+  });
+  renderer.autoClear = renderer.autoClearDepth = renderer.autoClearStencil = true;
+}
 
 // ---- Footprints in the snow. They stay for 20 seconds. ----
 const most_prints = 1600, print_time = 20000, print_times = new Float64Array(most_prints);
@@ -2810,6 +3247,8 @@ function draw_world(time) {
   snowfall.visible = !!focus && plan.weather === 'snow';
   weather_eye.value.copy(camera.position);
   weather_light.value = sky_now.drops;
+  shine.eye_at.value.copy(camera.position);
+  move_small_things(focus);
   turning.forEach(({ mesh, speed }) => mesh.rotation.z = world_time.value * speed);
   fade_prints();
   hide_in_fog(time, focus);
@@ -2842,6 +3281,7 @@ function set_quality(level) {
     sun_light.shadow.map = null;
   }
   renderer.setPixelRatio(level < 0 ? 0.75 : 1);
+  fit_pictures();
   thin_trees();
   slow_time = slow_frames = 0;
 }
@@ -2857,7 +3297,9 @@ let graphics_now = null;
 function use_graphics() {
   if (graphics_now === settings.graphics) return;
   graphics_now = settings.graphics;
-  set_quality(start_quality());
+  const level = start_quality();
+  fancy = settings.graphics === 'low' ? 0 : level > 1 ? 2 : 1;
+  set_quality(level);
 }
 // Automatic: goes one level down while the game runs at less than 50 pictures a second, or 30 on a phone.
 function adapt_quality(time) {
@@ -2866,7 +3308,10 @@ function adapt_quality(time) {
   if (!me || settings.graphics !== 'auto' || quality < 0 || taken > 400) return;
   slow_time += taken;
   if (++slow_frames < 150) return;
-  if (slow_time / slow_frames > (is_phone ? 32 : 20)) set_quality(quality - 1);
+  if (slow_time / slow_frames > (is_phone ? 32 : 20)) {
+    // The light effects go first, because the game plays the same without them.
+    if (settings.effects === 'on' && fancy > (quality > 1 ? 1 : 0)) { fancy--; slow_time = slow_frames = 0; } else set_quality(quality - 1);
+  }
   slow_time = slow_frames = 0;
 }
 
@@ -3121,6 +3566,7 @@ function add_tracer(p, end) {
   let tracer = tracers.find(old => old.life <= 0);
   if (!tracer) {
     tracer = { mesh: new THREE.Mesh(cube, tracer_material), life: 0 };
+    tracer.mesh.layers.enable(glow_layer);
     scene.add(tracer.mesh);
     tracers.push(tracer);
   }
@@ -3564,6 +4010,8 @@ function blow_up(g, list) {
 function make_blast() {
   const see_through = (color, more) => new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, toneMapped: false, ...more });
   const fire_ball = new THREE.Mesh(ball, see_through(0xffa030, { blending: THREE.AdditiveBlending })), ring = new THREE.Mesh(blast_ring, see_through(0xffe2a8, { side: THREE.DoubleSide }));
+  fire_ball.layers.enable(glow_layer);
+  ring.layers.enable(glow_layer);
   const cloud = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow_material.map, color: 0x4a4038, transparent: true, depthWrite: false })), blast = { parts: [fire_ball, ring, cloud], left: 0 };
   blast.parts.forEach(part => { part.visible = false; scene.add(part); });
   blasts.push(blast);
@@ -4631,7 +5079,7 @@ const people = looks.map(build_person), village_people = villagers.map(build_per
 
 // Like the other surfaces, but it bends with the bones, and skin and leather shine more than cloth.
 const people_material = (() => {
-  const material = surface_material(cloth_texture, [2.1, 2.1, 2.1], 1, 0.0035, 26), change = material.onBeforeCompile;
+  const material = surface_material(cloth_texture, [2.1, 2.1, 2.1], 1, 0.0035, 0.78), change = material.onBeforeCompile;
   material.skinning = true;
   material.onBeforeCompile = shader => {
     change(shader);
@@ -4707,7 +5155,11 @@ const shotgun = (() => {
   return model.finish();
 })();
 const tool_models = [rifle, sniper_rifle, shotgun];
-const gold_material = new THREE.MeshPhongMaterial({ color: real_color(0xffb818), emissive: 0x3a2400, shininess: 70, specular: 0xffe9a0 });
+const gold_material = new THREE.MeshStandardMaterial({ color: real_color(0xffb818), emissive: 0x3a2400, metalness: 0.85, roughness: 0.28 });
+gold_material.onBeforeCompile = shader => {
+  Object.assign(shader.uniforms, { air_low: shine.air_low, air_high: shine.air_high });
+  shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 air_low; uniform vec3 air_high;').replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${air_code}`);
+};
 const smoke_bomb_model = (() => {
   const model = make_model();
   model.add(new THREE.CylinderGeometry(0.08, 0.08, 0.26, 12), 0xb9bfc4, [0, 0, 0]);
@@ -5072,6 +5524,7 @@ function make_mesh(type) {
   const group = make_body(people[type] || people[0]), color = (characters[type] || characters[0])[1];
   hold_tool(group, rifle);
   const flame = new THREE.Mesh(flash, flash_material);
+  flame.layers.enable(glow_layer);
   flame.position.set(0, 0.005, 1.4);
   group.userData.tool.add(flame);
   const canvas = document.createElement('canvas');
@@ -6357,6 +6810,7 @@ const bangla = {
   'Low': 'কম',
   'Medium': 'মাঝারি',
   'High': 'বেশি',
+  'Light effects': 'আলোর ইফেক্ট',
   'Screen shake': 'পর্দা কাঁপা',
   'On': 'চালু',
   'Off': 'বন্ধ',
@@ -7285,7 +7739,10 @@ const build_steps = [
   }],
   ['Putting it together', () => {
     add_in_squares(village_plain.finish(), house_material);
-    if (village_light.count()) shape(village_light.finish(), light_material, 0, 0, 0).castShadow = false;
+    const lights = village_light.count() ? shape(village_light.finish(), light_material, 0, 0, 0) : null;
+    if (lights) { lights.castShadow = false; lights.layers.enable(glow_layer); }
+    paint_lamps(lights?.geometry);
+    add_beams();
     village_wood = village_plain = village_light = corn_cards = bush_cards = reed_cards = null;
   }],
   ['Making roads', () => { sort_obstacles(); find_open_squares(); make_roads(); }],
@@ -7293,7 +7750,7 @@ const build_steps = [
   ['Painting the ground', make_ground],
   ['Growing grass', () => { add_flowers(); fill_grass(); }],
   ['Drawing the map', paint_map],
-  ['Calling the villagers', () => { add_civilians(); set_sky(); }]
+  ['Calling the villagers', () => { add_civilians(); set_sky(); color_small_things(); }]
 ];
 
 // Takes everything of the last map away, also from the memory of the graphics card.
@@ -7305,6 +7762,7 @@ function clear_world() {
   world_group.clear();
   [obstacles, plants, houses, sites, clear_places, ruins, jobs, roads, turning, doors].forEach(list => list.length = 0);
   tree_models = {};
+  lamp_spots.length = 0;
   clear_prints();
   last_noise = null;
   danger = { x: 0, z: 0, time: -1e9 };
@@ -7437,7 +7895,7 @@ function game_loop(time) {
   show_state();
   show_way_back();
   if (!room && (frozen() || gap > 250 || (!me && !death_view))) hold_clock(gap);
-  if (frozen()) return renderer.render(scene, camera);
+  if (frozen()) return draw_picture();
   meet_others();
   read_host();
   const list = all_players();
@@ -7534,7 +7992,7 @@ function game_loop(time) {
   sync(time);
   adapt_quality(time);
   draw_world(time);
-  renderer.render(scene, camera);
+  draw_picture();
 }
 
 characters.forEach(([name], i) => {
