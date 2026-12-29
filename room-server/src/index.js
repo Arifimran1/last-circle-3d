@@ -10,7 +10,7 @@ const finds = 15, chicken = 6, find_back = 90000, chicken_back = 600000;
 // and how close together two players have to be out to share the win.
 // Whoever is out can come back into the match until "rejoin_time". After that, being out is final, so the end of a match still counts.
 const join_time = 120000, come_back = 10000, same_moment = 600, rejoin_time = 300000;
-const server_version = 6; // The game page reads it to know what this server can do. The address of the server shows it too.
+const server_version = 7; // The game page reads it to know what this server can do. The address of the server shows it too.
 
 function origin_allowed(request, env) {
   const allowed = String(env.ALLOWED_ORIGINS || '').split(',').map(text => text.trim().replace(/\/$/, '')).filter(Boolean);
@@ -199,6 +199,16 @@ function clean_hits(hits) {
   return clean;
 }
 
+// Who made the last hit on somebody, and who took out whom. A page knows this only for its own hits, so it tells the others.
+const an_id = id => typeof id === 'string' && /^[a-z0-9_]{3,24}$/.test(id), a_way = how => Number.isInteger(how) && how >= 0 && how <= 6;
+function clean_by(by) {
+  const clean = {};
+  if (by && typeof by === 'object') Object.entries(by).slice(0, 40).forEach(([id, told]) => { if (an_id(id) && Array.isArray(told) && an_id(told[0]) && a_way(told[1])) clean[id] = [told[0], told[1], told[2] ? 1 : 0]; });
+  return clean;
+}
+const clean_log = log => Array.isArray(log) ? log.slice(-30).filter(line => Array.isArray(line) && Number.isInteger(line[0]) && an_id(line[1]) && (line[2] === '' || an_id(line[2])) && a_way(line[3]))
+  .map(([n, victim, by, how, head]) => [number(n, 1e12), victim, by, how, head ? 1 : 0]) : [];
+
 export class Room extends DurableObject {
   people = new Map(); // One for each connection: who they are and the last thing they sent.
   left = new Map(); // The hits of people who left. Without them, everyone they hurt would be healthy again.
@@ -352,7 +362,7 @@ export class Room extends DurableObject {
     try { socket.serializeAttachment({ peer, joined, ...(this.out.has(peer) && { out: this.match.id }) }); } catch (error) {}
   }
 
-  update(socket, person, { m, player, bots, hits, seen }) {
+  update(socket, person, { m, player, bots, hits, seen, by, log }) {
     // Anything about an older match is not used.
     const here = !!this.match && m === this.match.id, circle = this.circle();
     person.seen = seen !== false;
@@ -367,6 +377,11 @@ export class Room extends DurableObject {
       if (next) person.starting = 0;
     }
     if (here && hits && (!circle || this.match.entered.includes(person.peer))) person.news.hits = person.hits = clean_hits(hits);
+    // These are only passed on. Whoever comes later doesn't need them.
+    if (here && (!circle || this.match.entered.includes(person.peer))) {
+      if (by) person.news.by = clean_by(by);
+      if (log) person.news.log = clean_log(log);
+    }
     this.choose_host();
     if (here && bots && person.peer === this.host) {
       person.bots = clean_bots(bots);

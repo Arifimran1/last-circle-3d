@@ -170,6 +170,29 @@ input,button{font:bold 15px monospace;padding:9px;border-radius:4px;border:2px s
 .touch.turned #turn{display:flex}
 .touch #menu,.touch #settings_box,.touch #board_box,.touch #progress_box{max-height:96vh;max-height:96dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #outside{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;box-shadow:inset 0 0 16vmin rgba(255,50,30,.75)}
+/* Low life, a hit, where it came from, who took you out, and the list of who took out whom. */
+#hurt_screen,#hit_screen{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 36%,rgba(175,0,0,.38) 72%,rgba(130,0,0,.85) 100%)}
+#hurt_screen{transition:opacity .25s}
+#hurt_screen.beat{animation:beat .9s ease-in-out infinite alternate}
+@keyframes beat{from{filter:none}to{filter:brightness(1.7)}}
+#hit_from{position:fixed;left:50%;top:50%;width:min(330px,62vmin);height:min(330px,62vmin);transform:translate(-50%,-50%);z-index:1;pointer-events:none}
+#hit_from svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;overflow:visible;fill:#ff3b2a;stroke:#fff;stroke-width:2.5;stroke-linejoin:round;filter:drop-shadow(0 0 2px #000)}
+#killed{display:none;position:fixed;left:50%;top:20%;transform:translateX(-50%);z-index:2;width:max-content;max-width:92vw;text-align:center;font-weight:bold;color:#fff;pointer-events:none;text-shadow:0 2px 0 rgba(0,0,0,.6),0 0 12px #000}
+#killed b{display:block;font-size:clamp(24px,4.6vw,46px);overflow-wrap:anywhere}
+#killed span{font-size:clamp(14px,2vw,20px)}
+#killed span+span::before{content:'\00b7';margin:0 .5em}
+#feed{position:fixed;right:10px;top:154px;z-index:1;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;font-size:13px}
+.fall{display:flex;align-items:center;gap:7px;padding:3px 8px;border-radius:4px;background:rgba(12,16,12,.62);color:#c3cabb;white-space:nowrap}
+.fall span{max-width:13ch;overflow:hidden;text-overflow:ellipsis}
+.fall .real{color:#ffd23c;font-weight:bold}
+.fall .own{color:#1f2a1d;background:#ffd23c;border-radius:2px;padding:0 4px;font-weight:bold}
+.fall svg{width:22px;height:12px;flex:none;fill:#fff}
+.fall.head svg{fill:#ff6a4a}
+.touch #feed{right:64px;top:8px;font-size:11px;gap:3px}
+.touch .fall{padding:2px 6px;gap:5px}
+.touch #killed{top:15%}
+@media(max-width:760px){.touch #feed{right:8px;top:62px}}
+#card #card_killer{margin:0 0 10px;font-size:15px;font-weight:bold}
 #win{display:none;position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);z-index:2;white-space:nowrap;font-weight:bold;font-size:clamp(38px,9vw,96px);color:#ffd23c;pointer-events:none;text-shadow:0 4px 0 rgba(0,0,0,.6),0 0 22px rgba(0,0,0,.6)}
 #watch{display:none;position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;max-width:96vw;padding:6px 12px;box-sizing:border-box;background:rgba(12,16,12,.75);border-radius:6px;color:#fff;font-weight:bold;text-align:center}
 #watch button{min-height:44px}
@@ -203,6 +226,10 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
 <body>
 <div id="scope"></div>
 <div id="outside"></div>
+<div id="hurt_screen"></div><div id="hit_screen"></div>
+<div id="hit_from" aria-hidden="true"></div>
+<div id="killed" role="status"></div>
+<div id="feed"></div>
 <div id="win"></div>
 <div id="aim">+</div>
 <svg id="hit_mark" viewBox="0 0 44 44" aria-hidden="true"><path d="M8 8l8 8M36 8l-8 8M8 36l8-8M36 36l-8-8"/></svg>
@@ -234,7 +261,7 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
   <button id="language_button" lang="bn">বাংলা</button>
   <h2 id="message">Last Circle 3D</h2>
   <p id="news" aria-live="polite"></p>
-  <div id="card"><h3 id="card_title"></h3><p id="card_place"></p><dl></dl><p id="card_points"></p><p id="card_rank"></p><p id="card_dare"></p><p id="card_back"></p><div id="card_more"><button id="challenge_button">Challenge a friend</button><button id="watch_button">Watch the others</button></div></div>
+  <div id="card"><h3 id="card_title"></h3><p id="card_place"></p><p id="card_killer"></p><dl></dl><p id="card_points"></p><p id="card_rank"></p><p id="card_dare"></p><p id="card_back"></p><div id="card_more"><button id="challenge_button">Challenge a friend</button><button id="watch_button">Watch the others</button></div></div>
   <div id="dare"><p id="dare_text"></p><button id="dare_stop">Play something else</button></div>
   <p id="map_line"></p>
   <input id="player_name" maxlength="12" placeholder="Your name">
@@ -257,6 +284,7 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
   <p>Your headshots kill at once, but a shotgun has no headshots. A kill drops ammo: pick it up within 15 seconds. Snipers lie on roofs with stairs and at front doors, and shotguns lie at front doors. On the small map, snipers are blue and shotguns are orange.</p>
   <p>Nobody can see through smoke, not even bots. The player with the most kills has a bounty: a gold star on the small map shows where they are, and the reward is three times as much ammo. A golden chicken hides on every map. Listen for it!</p>
   <p>To heal, hide where no enemy can see you: behind walls and stones, standing in the corn, or sitting in a bush. The villagers are only working there, so nobody can hurt them.</p>
+  <p>A red arc around the middle shows where a shot came from. The list at the top right shows who took out whom: real players are yellow, bots are grey.</p>
   <p>Red barrels explode when you shoot them. The blast hurts everyone close by, and you too. Three new missions come every day. They give points, and with points and badges you unlock hats.</p>
   </details>
   <p id="home_link"><a href="./">About the game</a></p>
@@ -2942,7 +2970,7 @@ function all_players() {
 // Everything a bot remembers. Auto play gives the player one of these too.
 const new_brain = () => ({
   state: 'roam', state_time: 0, goal: null, way: null, way_goal: null, target_id: null, sees: false, last_seen: null,
-  look_again: Math.random() * 0.25, old_health: 100, hit_by: null, escape_again: 0, reaction: 0, aim_error: 0.2,
+  look_again: Math.random() * 0.25, old_health: 100, hit_by: null, angry_id: null, angry_until: 0, escape_again: 0, reaction: 0, aim_error: 0.2,
   shot_wait: 0, shots_left: 3, plan: null, post: null, post_wait: 0, ammo: magazine, reloading: 0, target_speed: 0, target_at: null, side: Math.random() < 0.5 ? 1 : -1, stuck_time: 0, pause: 0, pace: 1,
   // Every bot has its own character: when it runs away, how far it stays from enemies, and if it sits down to aim.
   fear: 35 + Math.random() * 30, distance: 9 + Math.random() * 11, sits: Math.random() < 0.5
@@ -2950,7 +2978,7 @@ const new_brain = () => ({
 
 function make_bot(i, generation) {
   return {
-    ...spawn(), ...new_brain(), slot: i, generation, id: `bot_${i}_${generation}`, name: `Bot ${i + 1}`, type: i % 4,
+    ...spawn(), ...new_brain(), slot: i, generation, id: `bot_${i}_${generation}`, name: bot_name(i), type: i % 4,
     angle: Math.random() * 6.28, pitch: 0, aim_angle: 0, low: 0, calm: 0, kills: 0, last_life: 100, healing: false, hidden: false
   };
 }
@@ -3034,7 +3062,7 @@ function fire(shooter, damage, list, range = 45) {
   } else if (bots_rest && is_bot(shooter.id)) damage *= 0.4;
   else if (headshot) damage = victim.health + 1;
   if (only_heads(shooter) && !headshot) return;
-  victim.hit_by = shooter.id;
+  blame(victim, shooter.id, shooter === me ? me.weapon : 0, headshot);
   hits[victim.id] = (hits[victim.id] || 0) + damage;
   if (is_bot(shooter.id) && victim.health <= damage) shooter.kills++;
   if (shooter !== me) return;
@@ -3065,7 +3093,7 @@ function fire_shotgun(kind, list) {
   let killed = false;
   stats.hit++;
   hurt.forEach((damage, victim) => {
-    victim.hit_by = me.id;
+    blame(victim, me.id, 2);
     hits[victim.id] = (hits[victim.id] || 0) + damage;
     hit_times[victim.id] = last_time;
     if (victim.health > damage) return;
@@ -3224,6 +3252,133 @@ function flash_text(where, text) {
   line.animate?.([{ opacity: 0, transform: 'translateX(-50%) scale(1.9)' }, { opacity: 1, transform: 'translateX(-50%) scale(1)', offset: 0.14 }, { opacity: 1, transform: 'translateX(-50%) scale(1)', offset: 0.75 }, { opacity: 0, transform: 'translateX(-50%) scale(1)' }], 1300);
 }
 
+// ---- Who hit whom: marks that show where a shot came from, a red screen, and the list of who took out whom ----
+// Every page only counts its own hits, so it also tells the others who made them. "how" is a weapon (0 to 2) or one of these.
+const by_grenade = 3, by_barrel = 4, by_circle = 5, no_idea = 6, told_time = 6000;
+const ways = ['Rifle', 'Sniper', 'Shotgun', 'Grenade', 'Red barrel', 'Circle', ''];
+const bot_names = ['Rafi', 'Nabila', 'Tanvir', 'Mitu', 'Sohan', 'Emma', 'Farid', 'Riya', 'Leo', 'Jahid', 'Tania', 'Lucas', 'Nayeem', 'Maya', 'Omar', 'Shuvo', 'Sofia', 'Anik', 'Yuki', 'Ruma', 'Diego', 'Hasan', 'Elena', 'Kenji',
+  'Priya', 'Noah', 'Mahin', 'Hana', 'Ivan', 'Zara', 'Ravi', 'Chloe', 'Kofi', 'Labib', 'Mia', 'Marco', 'Amara', 'Felix', 'Sadia', 'Oscar'];
+// Everyone in a match sees the same names, and no name comes twice: the step and the number of names have no common divisor.
+const bot_name = slot => { const code = match?.code || 0; return bot_names[(code + slot * [3, 7, 9, 11, 13, 17][code % 6]) % bot_names.length]; };
+const known_names = {}, name_of = id => is_bot(id) ? bot_name(Number(id.split('_')[1])) : known_names[id] || 'Player';
+// Bots have names like people, so wherever it matters the game says that it is a bot.
+const full_name = id => is_bot(id) ? `${name_of(id)} (bot)` : name_of(id);
+const blames = {}, own_blames = {}, peer_hits = {}, log_seen = {}, own_log = [];
+let log_count = Math.floor(Date.now() / 100), killer = null, last_blast = null;
+
+function blame(victim, by, how, head = false) {
+  victim.hit_by = by;
+  own_blames[victim.id] = blames[victim.id] = { by, how, head, at: last_time };
+  if (victim === me) feel_shot(by, how);
+}
+// An older page or server doesn't say who it was. Then it is a bot that is shooting this way, or the player there.
+function guess_shooter(p, list) {
+  const bot = p.peer === host_peer() && list.filter(b => is_bot(b.id) && b.shooting && Math.abs(turn_between(b.angle, Math.atan2(me.x - b.x, me.z - b.z))) < 0.5).sort((a, b) => flat_distance(a, me) - flat_distance(b, me))[0];
+  return bot ? bot.id : p.presence.player?.id || null;
+}
+function read_blames(list) {
+  list.forEach(p => { if (!is_bot(p.id)) known_names[p.id] = p.name; });
+  peers.forEach(p => {
+    if (p.sameTab || !in_my_match(p)) return;
+    const { hits: theirs, by, log } = p.presence;
+    new Set([...Object.keys(by || {}), ...(me ? [me.id] : [])]).forEach(id => {
+      const now = Number(theirs?.[id]) || 0, key = `${p.peer} ${id}`, more = now > (peer_hits[key] || 0) + 0.5;
+      peer_hits[key] = now;
+      if (!more) return;
+      const told = by?.[id], own = id === me?.id;
+      if (!told && !own) return;
+      blames[id] = { by: told ? told[0] : guess_shooter(p, list), how: told ? told[1] : no_idea, head: !!told?.[2], at: last_time };
+      if (own) feel_shot(blames[id].by, blames[id].how);
+    });
+    (log || []).forEach(([n, victim, by_id, how, head]) => {
+      if (n <= (log_seen[p.peer] || 0)) return;
+      log_seen[p.peer] = n;
+      add_fall(victim, by_id, how, head);
+    });
+  });
+}
+const recent_blames = () => Object.fromEntries(Object.entries(own_blames).filter(([id, { by, at }]) => last_time - at < told_time && !(is_bot(id) && is_bot(by))).map(([id, { by, how, head }]) => [id, [by, how, head ? 1 : 0]]));
+const recent_log = () => own_log.filter(({ at }) => last_time - at < told_time).map(({ line }) => line);
+function forget_blames() {
+  [blames, own_blames, peer_hits].forEach(all => Object.keys(all).forEach(id => delete all[id]));
+  own_log.length = 0;
+  killer = null;
+  $('#feed').empty();
+  falls.length = 0;
+}
+
+// What took the last bit of life. Outside of the circle it was the circle, unless there was a shot just now.
+function last_blow(p) {
+  const last = blames[p.id];
+  return outside(p) && !(last && last_time - last.at < 1500) ? { by: null, how: by_circle } : last || { by: null, how: no_idea };
+}
+// The page of a player says when that player is out, and the page that moves the bots says it for the bots.
+function log_fall(id, { by, how, head }) {
+  const line = [++log_count, id, by || '', how, head ? 1 : 0];
+  while (own_log.length > 25) own_log.shift();
+  own_log.push({ line, at: last_time });
+  add_fall(id, by, how, head);
+}
+
+const falls = [], fall_time = 6;
+const gun_icon = '<path d="M0 3h15V1.500h1.500V3H22v2h-7l-1 1.500h-3L10 10H7l1-3.500H5L3.500 11H0z"/>', blast_icon = '<path d="M11 0l1.600 3.300L16 1.500l-.8 3.500 3.800.8L16 7.800l2 3-4-.6L11 12l-3-1.800-4 .6 2-3-3-2 3.800-.8L6 1.500l3.400 1.800z"/>', ring_icon = '<path d="M11 0a6 6 0 1 0 .01 0zm0 2.200a3.800 3.800 0 1 1-.01 0z"/>';
+const way_icons = [gun_icon, gun_icon, gun_icon, blast_icon, blast_icon, ring_icon, gun_icon];
+function add_fall(victim, by, how, head) {
+  const who = id => $('<span>').addClass(is_bot(id) ? 'bot' : id.startsWith(`${my_peer()}_`) ? 'own' : 'real').text(name_of(id));
+  const line = $('<div class="fall">').toggleClass('head', !!head).append(by && by !== victim ? who(by) : '', `<svg viewBox="0 0 22 12">${way_icons[how] || gun_icon}</svg>`, who(victim));
+  $('#feed').append(line);
+  falls.push({ line, left: fall_time, real: !is_bot(victim) || (!!by && !is_bot(by)) });
+  // When there is no more room, lines about bots only go first.
+  while (falls.length > (by_touch ? 3 : 5)) { const at = Math.max(0, falls.slice(0, -1).findIndex(fall => !fall.real)); falls.splice(at, 1)[0].line.remove(); }
+}
+
+// Red arcs around the middle of the screen. Each belongs to one attacker, and turns with the camera.
+const hit_from = Array.from({ length: 4 }, () => {
+  const mark = $('<svg viewBox="-100 -100 200 200"><path d="M-37-79A87 87 0 0 1 37-79L33-71A78 78 0 0 0-33-71z"/><path d="M-8-83L0-97 8-83z"/></svg>')[0];
+  $('#hit_from').append(mark);
+  return { mark, by: null, x: 0, z: 0, left: 0 };
+});
+function feel_shot(by, how) {
+  const calm = settings.shake === 'off', red = $('#hit_screen')[0];
+  red.getAnimations?.().forEach(old => old.cancel());
+  red.animate?.([{ opacity: calm ? 0.3 : 0.6 }, { opacity: 0 }], calm ? 500 : 380);
+  const bomb = how === by_grenade || how === by_barrel, from = bomb ? last_blast && last_time - last_blast.time < 1500 && last_blast : by && (meshes[by]?.position || all_players().find(p => p.id === by));
+  if (!from) return;
+  const key = bomb ? 'bomb' : by, mark = hit_from.find(o => o.by === key) || hit_from.reduce((a, b) => a.left <= b.left ? a : b);
+  Object.assign(mark, { by: key, x: from.x, z: from.z, left: 1.6 });
+}
+
+let shown_red = '';
+function draw_hits(dt) {
+  hit_from.forEach(o => {
+    if (o.left <= 0) return;
+    o.left = me ? o.left - dt : 0;
+    o.mark.style.opacity = Math.max(0, Math.min(1, o.left / 0.5));
+    if (me) o.mark.style.transform = `rotate(${turn_between(Math.atan2(o.x - me.x, o.z - me.z), yaw).toFixed(3)}rad)`;
+  });
+  for (let i = falls.length - 1; i >= 0; i--) {
+    const fall = falls[i];
+    if ((fall.left -= dt) <= 0) { fall.line.remove(); falls.splice(i, 1); } else if (fall.left < 0.6) fall.line.css('opacity', fall.left / 0.6);
+  }
+  // The screen turns red below 40% of the life, and more and more so. Right after being out it stays red for a moment.
+  const out = !me && !!death_view && !watching() && !!killer, low = me && !victory ? Math.max(0, 1 - me.health / (player_life * 0.4)) : 0;
+  const red = `${out ? 0.8 : low ? (0.35 + low * 0.6).toFixed(2) : 0}|${low > 0.4 && settings.shake !== 'off'}|${out}`;
+  if (red === shown_red) return;
+  shown_red = red;
+  const [strength, beat] = red.split('|');
+  $('#hurt_screen').css('opacity', strength).toggleClass('beat', beat === 'true');
+  $('#killed').toggle(out);
+}
+
+// Says who it was, with which weapon and from how far away, and turns the camera that way.
+function show_killer({ by, how, head }) {
+  const own = by === me.id, place = !own && by && (meshes[by]?.position || all_players().find(p => p.id === by));
+  const title = how === by_circle ? 'The circle got you' : own ? 'Your own explosion got you' : by ? `Killed by ${full_name(by)}` : 'You were eliminated';
+  const more = own || !by ? [] : [ways[how], head && 'Headshot', place && `${Math.round(flat_distance(place, me))} m away`].filter(Boolean);
+  killer = { id: own ? null : by, turn: place ? Math.atan2(place.x - me.x, place.z - me.z) : null, title: by && !own ? title : how === by_circle ? '' : own ? title : '', more };
+  $('#killed').empty().append($('<b>').text(title), more.map(text => $('<span>').text(text)));
+}
+
 // ---- What the player did in this life ----
 const level_names = Object.keys(bot_levels);
 const new_stats = () => ({ fired: 0, hit: 0, heads: 0, head_kills: 0, blasts: 0, streak: 0, best: 0, last_kill: -1e9, time: 0, chicken: false, points: 0, missions: 0, rank: rank_now(), auto, friends: play_mode === 'friends' && !!room, level: 2, circle: with_circle(), daily: play_mode === 'daily' ? match.code_of_day : null, won: false, place: 0 });
@@ -3377,7 +3532,7 @@ function blow_up(g, list) {
   g.mesh.visible = false;
   start_blast(g);
   play_sound('boom', g, { volume: 1.3, reach: 160 });
-  danger = { x: g.x, z: g.z, time: last_time };
+  danger = last_blast = { x: g.x, z: g.z, time: last_time };
   last_noise = { x: g.x, z: g.z, id: g.id };
   sound.quiet_until = last_time + 5000;
   add_shake(1.1 - flat_distance(g, listener()) / 32);
@@ -3391,7 +3546,7 @@ function blow_up(g, list) {
     // A bot can hit a barrel too. Then the level counts, as it does for its shots.
     if (is_bot(g.id) && !is_bot(p.id)) hurt *= is_safe(p) ? 0 : bot_level().damage / bot_damage;
     if (hurt < 1) return;
-    p.hit_by = g.id;
+    blame(p, g.id, g.barrel ? by_barrel : by_grenade);
     hits[p.id] = (hits[p.id] || 0) + hurt;
     if (p === me || !mine) return;
     hit = true;
@@ -3620,7 +3775,7 @@ function check_end(list, dt) {
   if ((end_wait += dt) < (room?.decides?.() && !match.bots_only ? 3 : watching() ? 1.2 : 0)) return;
   match.over = true;
   if (me && left[0] === me) return win_match();
-  if (watching()) stop_watching(left[0] ? `${left[0].name} won the match` : 'Nobody was left');
+  if (watching()) stop_watching(left[0] ? `${full_name(left[0].id)} won the match` : 'Nobody was left');
 }
 // The winner puts the rifle away and dances, while the camera goes around.
 function show_winner(dt) {
@@ -3715,7 +3870,7 @@ function watch_others(list, dt) {
     const { x, y, z } = meshes[p.id]?.position || p;
     Object.assign(death_view, { x, y: y || 0, z, low: p.low });
     yaw += turn_between(yaw, p.angle) * Math.min(1, dt * 4);
-    watched_name = p.name;
+    watched_name = is_bot(p.id) ? full_name(p.id) : p.name;
   }
   place_camera(death_view, -0.16);
   const text = `${watched_name} | ${count_alive(list)} left | ${circle_text()}`;
@@ -3905,7 +4060,7 @@ function update_bounty(list) {
   const holder = alive.find(p => p.id === bounty && p.kills === most) || alive.filter(p => p.kills === most).sort((a, b) => a.id < b.id ? -1 : 1)[0] || null;
   if (holder && holder.id !== bounty && me && !victory) {
     if (holder === me) { show_note('There is a bounty on you! Everyone sees you on the map', 3500); play_sound('horn', me, { volume: 0.35, rate: 1.8 }); }
-    else show_note(`Bounty on ${holder.name}: ${holder.kills} kills`, 2500);
+    else show_note(`Bounty on ${is_bot(holder.id) ? full_name(holder.id) : holder.name}: ${holder.kills} kills`, 2500);
   }
   bounty = holder?.id || null;
   crown ||= loose_mesh(crown_model);
@@ -5014,10 +5169,10 @@ function update_deaths(dt) {
   }
 }
 
-// Bots have no name. Life only shows for a moment after you hit someone.
+// Life only shows for a moment after you hit someone. The name of a bot shows together with it, and when that bot took you out. Real players always have their name.
 function draw_label(mesh, p) {
   const { label, canvas } = mesh.userData;
-  const name = bots.includes(p) ? '' : String(p.name).slice(0, 12), show_life = last_time - hit_times[p.id] < 2500;
+  const show_life = last_time - hit_times[p.id] < 2500, name = is_bot(p.id) && !show_life && killer?.id !== p.id ? '' : String(p.name).slice(0, 12);
   label.visible = p !== me && (!!name || show_life);
   const text = `${name}|${show_life ? Math.ceil(p.health) : ''}`;
   if (!label.visible || mesh.userData.text === text) return;
@@ -5639,8 +5794,11 @@ const against = (bot, id) => is_bot(bot.id) && id && !is_bot(id) ? bot_level() :
 function look_around(bot, list) {
   const known = bot.target_id, level = bot_level();
   // A real player is left alone at first, is not noticed from far away, and never has too many bots after them.
-  const may_attack = p => !is_bot(bot.id) || (is_bot(p.id) && (!bots_rest || flat_distance(p, bot) < 5)) || (!is_bot(p.id) && (!is_safe(p) && (p.id === known || flat_distance(p, bot) < level.sight)
-    && ((p.id === known && bot.sees) || bots.filter(other => other !== bot && other.sees && other.target_id === p.id).length < level.group)));
+  // Bots that are out of the match, or run away, don't count for that. A bot always fights back, and never ignores somebody right next to it.
+  const attacks = (other, p) => other !== bot && other.sees && other.target_id === p.id && other.health > 0 && other.state !== 'escape' && other.state !== 'hide' && list.includes(other);
+  const has_reason = p => (bot.angry_id === p.id && last_time < bot.angry_until) || flat_distance(p, bot) < 8;
+  const may_attack = p => !is_bot(bot.id) || (is_bot(p.id) && (!bots_rest || flat_distance(p, bot) < 5)) || (!is_bot(p.id) && !is_safe(p) && (has_reason(p)
+    || ((p.id === known || flat_distance(p, bot) < level.sight) && ((p.id === known && bot.sees) || bots.filter(other => attacks(other, p)).length < level.group))));
   const found = list
     .filter(p => p !== bot && p.health > 0 && flat_distance(p, bot) < 45 && may_attack(p))
     .map(p => ({ p, score: flat_distance(p, bot) - (p.id === known ? 9 : 0) + p.health * 0.04 }))
@@ -5660,10 +5818,11 @@ function feel_hit(bot, list) {
   bot.old_health = bot.health;
   if (!hurt) return;
   const others = list.filter(p => p !== bot && p.health > 0).sort((a, b) => flat_distance(a, bot) - flat_distance(b, bot));
-  // Shots from players on other computers don't say who fired, so the bot suspects the nearest one it can see.
-  const attacker = others.find(p => p.id === bot.hit_by) || others.find(p => !bots.includes(p) && can_see(p, bot)) || others[0];
+  // An older page doesn't say who fired. Then the bot suspects the nearest player it can see.
+  const last = blames[bot.id], attacker = others.find(p => p.id === bot.hit_by) || (last && last_time - last.at < 500 && others.find(p => p.id === last.by)) || others.find(p => !bots.includes(p) && can_see(p, bot)) || others[0];
   bot.hit_by = null;
   if (!attacker) return;
+  if (!is_bot(attacker.id)) { bot.angry_id = attacker.id; bot.angry_until = last_time + 8000; }
   const surprised = !bot.sees, target = list.find(p => p.id === bot.target_id);
   if (surprised || !target || flat_distance(attacker, bot) < flat_distance(target, bot)) {
     bot.target_id = attacker.id;
@@ -5904,6 +6063,7 @@ function update_bots(list, dt) {
   searched = false;
   bots.forEach(bot => {
     if (!list.includes(bot)) return;
+    if (bot.health <= 0) log_fall(bot.id, last_blow(bot));
     if (bot.health <= 0 && with_circle()) return bot.generation = 1;
     if (bot.health <= 0) return Object.assign(bot, make_bot(bot.slot, bot.generation + 1));
     bot.shooting = false;
@@ -5992,7 +6152,8 @@ function sync(time) {
     match: match && { id: match.id, code: match.code, age: round(match_age()) },
     player: me && { id: me.id, name: me.name, type: me.type, x: fine(me.x), y: fine(me.y), z: fine(me.z), angle: fine(me.angle), pitch: fine(me.pitch), low: round(me.low), shooting: me.shooting, weapon: me.weapon === 1 ? 1 : 0, gun: me.weapon, shots: me.shots, kills, thrown: just(me.thrown, me.thrown_at), smoke: just(me.smoke, me.smoke_at), emote: just(me.emote, me.emote_at), ...(me.gold && { gold: true }), ...(me.hat && { hat: me.hat }) },
     bots: is_host ? bots.map(b => [fine(b.x), fine(b.z), fine(b.angle), b.generation, round(b.low), fine(b.pitch), last_time - b.last_shot < 300 ? 1 : 0, b.kills]) : null,
-    hits: Object.fromEntries(Object.entries(hits).filter(([, value]) => value).map(([id, value]) => [id, fine(value)]))
+    hits: Object.fromEntries(Object.entries(hits).filter(([, value]) => value).map(([id, value]) => [id, fine(value)])),
+    by: recent_blames(), log: recent_log()
   }).catch(() => {});
 }
 
@@ -6238,6 +6399,11 @@ const bangla = {
   'Fog is coming': 'কুয়াশা আসছে',
   'You can see far again': 'আবার দূরে দেখা যাচ্ছে',
   'HEADSHOT!': 'হেডশট!',
+  'Headshot': 'হেডশট',
+  'Grenade': 'গ্রেনেড',
+  'Red barrel': 'লাল ব্যারেল',
+  'Your own explosion got you': 'নিজের বিস্ফোরণেই তুমি শেষ',
+  'A red arc around the middle shows where a shot came from. The list at the top right shows who took out whom: real players are yellow, bots are grey.': 'মাঝখানের চারপাশে লাল দাগ দেখায় গুলি কোন দিক থেকে এসেছে। ওপরে ডানের তালিকায় দেখা যায় কে কাকে মেরেছে: আসল খেলোয়াড় হলুদ, বট ধূসর।',
   'Find a sniper on a roof or at a front door': 'ছাদে বা বাড়ির দরজায় স্নাইপার খোঁজো',
   'Find a shotgun at a front door': 'বাড়ির দরজায় শটগান খোঁজো',
   'Find a sniper or a shotgun at the houses': 'বাড়ির কাছে স্নাইপার বা শটগান খোঁজো',
@@ -6354,9 +6520,12 @@ const bangla_lines = [
   [/^Mission done: (.+)$/, (all, text) => `মিশন শেষ: ${say(text)}`],
   [/^Badge: (.+)$/, (all, text) => `ব্যাজ: ${say(text)}`],
   [/^Rank: (.+)$/, (all, text) => `র‍্যাঙ্ক: ${say(text)}`],
-  [/^Bot (\d+)$/, 'বট $1'],
-  [/^Bot (\d+) won the match$/, 'বট $1 ম্যাচ জিতেছে'],
-  [/^Bounty on Bot (\d+): (\d+) kills$/, 'বট $1-এর মাথার দাম: $2 কিল'],
+  [/^Killed by (.+) \(bot\)$/, '$1 (বট) তোমাকে মেরেছে'],
+  [/^Killed by (.+)$/, '$1 তোমাকে মেরেছে'],
+  [/^(\d+) m away$/, '$1 মিটার দূর থেকে'],
+  [/^(\S+) \(bot\)$/, '$1 (বট)'],
+  [/^(.+) \(bot\) won the match$/, '$1 (বট) ম্যাচ জিতেছে'],
+  [/^Bounty on (.+) \(bot\): (\d+) kills$/, '$1 (বট)-এর মাথার দাম: $2 কিল'],
   [/^Alive (\d+)$/, 'বেঁচে আছে $1'],
   [/^Kills (\d+)$/, 'কিল $1'],
   [/^Headshots (\d+)$/, 'হেডশট $1'],
@@ -6416,7 +6585,7 @@ function say(text) {
 // Remembers the English text of every piece, so the language can be changed at any time.
 const english = new WeakMap();
 function say_node(node) {
-  if (/^(SCRIPT|STYLE)$/.test(node.parentNode?.nodeName) || node.parentNode?.closest?.('#board tbody, #language_button, .choice[data-set=language]')) return;
+  if (/^(SCRIPT|STYLE)$/.test(node.parentNode?.nodeName) || node.parentNode?.closest?.('#board tbody, #feed, #language_button, .choice[data-set=language]')) return;
   const old = english.get(node), from = old && old.to === node.data ? old.from : node.data, to = say(from);
   if (to !== from) english.set(node, { from, to });
   if (node.data !== to) node.data = to;
@@ -6596,8 +6765,11 @@ function end_game() {
     stats.place = stats.won ? 1 : count_alive(all_players().filter(p => p !== me)) + 1;
     stats.won = stats.place === 1;
     stats.total = Math.max(total_players, room?.entered?.() || 0);
-    stats.by_circle = !stats.won && outside(me);
   }
+  const blow = !stats.won && me.health <= 0 ? last_blow(me) : null;
+  if (stats.circle) stats.by_circle = blow ? blow.how === by_circle : !stats.won && outside(me);
+  killer = null;
+  if (blow) { log_fall(me.id, blow); show_killer(blow); }
   if (stats.won) deed('win');
   // Only once in a match, or coming back again and again would be the easiest way to get points.
   if (stats.circle && stats.place <= 10 && top_in !== match.id) { top_in = match.id; deed('top'); }
@@ -6637,6 +6809,8 @@ function show_card() {
   $('#card dl').empty().append([['Kills', kills], ['Headshots', stats.heads], ['Accuracy', stats.fired ? `${Math.min(100, Math.round(stats.hit / stats.fired * 100))}%` : '-'], ['Time alive', clock(stats.time)], ['Best streak', stats.best]]
     .map(([name, value]) => $('<div>').append($('<dt>').text(name), $('<dd>').text(value))));
   $('#card_place').text(stats.circle ? `Place ${stats.place} of ${stats.total}` : '');
+  $('#card_killer').empty();
+  if (killer?.title) $('#card_killer').append([killer.title, ...killer.more].map((text, i) => [i ? ' \u00b7 ' : '', $('<span>').text(text)]).flat());
   $('#card_rank').text('');
   const rank = rank_now();
   $('#card_points').text(stats.auto ? '' : `${rank > stats.rank ? 'New rank! | ' : ''}+${stats.points} points | ${ranks[rank][1]}${stats.missions ? ` | Missions done: ${stats.missions}` : ''}`);
@@ -7217,6 +7391,7 @@ function new_match(running, code, mode = 'endless', rule = null) {
   finds.forEach(o => o.free_at = 0);
   smokes.forEach(smoke => { smoke.left = 0; smoke.mesh.visible = false; });
   bounty = null;
+  forget_blames();
   Object.keys(meshes).forEach(id => { remove_mesh(meshes[id]); delete meshes[id]; });
   bots = Array.from({ length: total_players }, (_, i) => make_bot(i, 0));
 }
@@ -7268,6 +7443,7 @@ function game_loop(time) {
   const list = all_players();
   const hosting = !host_peer() || host_peer() === my_peer();
   count_safe_time(list, dt);
+  read_blames(list);
   update_circle(dt, list, hosting);
   update_event();
   if (hosting && (me || death_view)) update_bots(list, dt);
@@ -7287,6 +7463,7 @@ function game_loop(time) {
   } else if (watching()) {
     watch_others(list, dt);
   } else if (death_view) {
+    if (killer && killer.turn !== null) yaw += turn_between(yaw, killer.turn) * Math.min(1, dt * 5);
     place_camera(death_view, -0.35);
     if ((death_view.left -= dt) <= 0) show_end_menu();
   } else {
@@ -7349,6 +7526,7 @@ function game_loop(time) {
   if (hud !== shown_hud) $('#hud').text(shown_hud = hud);
   if (quality > 0) build_more(me ? 3 : 14);
   draw_life();
+  draw_hits(dt);
   draw_ammo();
   // On slow computers and phones the small map is drawn less often.
   if (quality > 0 || ++map_turn % 3 === 0 || !me) draw_map(list);
@@ -7645,7 +7823,7 @@ function open_room(name) {
     begin(message) {
       set_taken(message.taken);
       keep_match(message);
-      Object.values(others).forEach(other => Object.assign(other, { player: null, bots: null, hits: {}, match: server_match }));
+      Object.values(others).forEach(other => Object.assign(other, { player: null, bots: null, hits: {}, by: null, log: null, match: server_match }));
       got.again();
       show_peers();
     },
@@ -7712,7 +7890,7 @@ function open_room(name) {
     }),
     async presence(now) {
       const message = { t: 'p', m: now.match?.id, seen: !document.hidden };
-      ['player', 'bots', 'hits'].forEach(part => {
+      ['player', 'bots', 'hits', 'by', 'log'].forEach(part => {
         const text = JSON.stringify(now[part] ?? null);
         if (sent[part] === text) return;
         sent[part] = text;

@@ -14,6 +14,7 @@ A 3D battle royale shooter that runs in the browser, on computers and phones. Up
 - **Come back after being out:** with other people, "Play again" puts a player back in the same match during the first five minutes
 - **Map of the day** with its own leaderboard
 - **Rifle, sniper, shotgun, grenades, smoke bombs** and barrels that explode
+- **Clear hits:** arcs show where a shot came from, the screen turns red at low life, and a list shows who took out whom
 - **Daily missions, ranks, badges and hats**
 - **Touch controls** for phones and tablets
 - **English and Bangla**
