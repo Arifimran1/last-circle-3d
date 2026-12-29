@@ -281,7 +281,8 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
   <p class="for_keys">WASD or the arrow keys to move. Hold Shift to run. Mouse to turn and aim. Space to jump. Click or F to shoot. R to reload. Hold the right mouse button to look through the sniper's scope. Tap Ctrl or C to sit, and tap again to stand.</p>
   <p class="for_keys">G throws a grenade and E a smoke bomb. Q, the mouse wheel or 1, 2 and 3 change the weapon. T, Y and U: wave, laugh and dance. P turns auto play on or off. M turns the sound on or off. Esc opens the settings.</p>
   <p class="for_touch">Left thumb: move, and push all the way to run. Right thumb: drag to turn and aim. You can also turn while you hold Shoot.</p>
-  <p>Your headshots kill at once, but a shotgun has no headshots. A kill drops ammo: pick it up within 15 seconds. Snipers lie on roofs with stairs and at front doors, and shotguns lie at front doors. On the small map, snipers are blue and shotguns are orange.</p>
+  <p>Your headshots kill at once, but a shotgun has no headshots. A kill drops ammo: pick it up within 15 seconds. Snipers lie on roofs with stairs, watchtowers, high hills and at front doors. Shotguns lie in houses and in a tunnel. On the small map, snipers are blue and shotguns are orange.</p>
+  <p>Every house is open: go in and shoot through the windows. Tunnels lead through the hills. On a watchtower or a high hill with a red cloth, jump to ride the zipline, and jump again to let go. You can't shoot while you ride, but everyone can shoot at you.</p>
   <p>Nobody can see through smoke, not even bots. The player with the most kills has a bounty: a gold star on the small map shows where they are, and the reward is three times as much ammo. A golden chicken hides on every map. Listen for it!</p>
   <p>To heal, hide where no enemy can see you: behind walls and stones, standing in the corn, or sitting in a bush. The villagers are only working there, so nobody can hurt them.</p>
   <p>A red arc around the middle shows where a shot came from. The list at the top right shows who took out whom: real players are yellow, bots are grey.</p>
@@ -338,7 +339,7 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 const characters = [['Soldier', 0x3f6b35], ['Ninja', 0x222222], ['Medic', 0xeeeeee], ['Raider', 0xc0392b]];
-const total_players = 28, half_size = 90, jump_speed = 8, gravity = 22, walk_speed = 9, run_speed = 15, sit_speed = 4.5, death_time = 2;
+const total_players = 28, half_size = 120, jump_speed = 8, gravity = 22, walk_speed = 9, run_speed = 15, sit_speed = 4.5, death_time = 2;
 const gun_height = 1.8, step_height = 0.45, start_pitch = -0.12;
 const magazine = 24, reload_time = 2.2, bot_damage = 9;
 // What real players carry. "wait" is the time between two shots. Bots have the rifle and never run out of ammo.
@@ -357,11 +358,11 @@ const bounty_from = 3; // From this many kills on, the player with the most kill
 const heal_wait = 4, heal_speed = 10;
 // The circle of a match with one winner. It closes between these seconds of the match, until it has this size.
 // "hurt" is the life that is lost in a second outside of it. In the end nothing is left of it, so every match ends.
-const circle_start = 130, circle_steps = [
-  { from: 60, to: 95, size: 62, hurt: 2 },
-  { from: 150, to: 185, size: 40, hurt: 3 },
-  { from: 235, to: 265, size: 24, hurt: 5 },
-  { from: 310, to: 335, size: 12, hurt: 8 },
+const circle_start = 172, circle_steps = [
+  { from: 60, to: 100, size: 84, hurt: 2 },
+  { from: 150, to: 188, size: 52, hurt: 3 },
+  { from: 235, to: 267, size: 29, hurt: 5 },
+  { from: 310, to: 335, size: 13, hurt: 8 },
   { from: 375, to: 395, size: 5, hurt: 12 },
   { from: 420, to: 440, size: 0, hurt: 16 }
 ];
@@ -526,7 +527,7 @@ const biomes = {
     ground: { base: '#c9a268', soil: [30, 8, 42, 10, 48, 14], grass: [36, 8, 44, 12, 58, 14], soil_part: 0.4 },
     paint: { road: 0xdcc190, soil: 0xcda56c, lush: 0xb99a5e, meadow: 0xcfa76d, wood: 0xc2945a, rock: 0xb5714a },
     grass: { grow: 0.16, tall: 1.1, low: [0.3, 0.23, 0.1], high: [0.5, 0.4, 0.2], dry: [0.6, 0.5, 0.28] },
-    trees: [30, 42], kinds: { cactus: 6, palm: 3, dead: 1 }, stones: [42, 60], bushes: [9, 16], corn: [0, 0], reeds: [0, 0], ruins: [5, 9], hay: [2, 6], flowers: 0, woods: 0,
+    reed_tint: [2.3, 1.25, 1], trees: [30, 42], kinds: { cactus: 6, palm: 3, dead: 1 }, stones: [42, 60], bushes: [9, 16], corn: [0, 0], reeds: [0, 0], ruins: [5, 9], hay: [2, 6], flowers: 0, woods: 0,
     tints: { broad: [[3.4, 1, 2.6]], pine: [[6, 2.1, 1.3], [7, 2.2, 1.2]], bush: [[3.6, 1.05, 2.8], [3, 1.1, 2]] }, rocks: [0xb9835a, 0xa86f48, 0xc99b6c], moss: 0x8f5c3a, mossy: 0.7,
     walls: [0xd9a873, 0xe3bd8c, 0xc98f62, 0xead0a4, 0xd1a07c], roofs: [0xb0683f, 0x9c5a38], houses: { flat: 6, cottage: 2, corner: 2.5, tall: 2.5, barn: 0.7 },
     map: { ground: [196, 162, 104], road: '#e6d2a4', bush: '#94804a', tree: '#5e7a3a', stone: '#9a6a48' }, birds: 0.15, insects: 0.8
@@ -537,7 +538,7 @@ const biomes = {
     ground: { base: '#dfe5ec', soil: [212, 10, 18, 8, 80, 8], grass: [208, 14, 24, 12, 88, 7], soil_part: 0.3 },
     paint: { road: 0x9d958c, soil: 0xc9d0d9, lush: 0xd3dae3, meadow: 0xd6dde6, wood: 0xc3cedb, rock: 0x7c848f },
     grass: { grow: 0.13, tall: 0.8, low: [0.35, 0.33, 0.24], high: [0.6, 0.58, 0.48], dry: [0.7, 0.7, 0.66] },
-    trees: [48, 80], kinds: { pine: 8, dead: 2 }, stones: [24, 46], bushes: [16, 28], corn: [0, 0], reeds: [0, 0], ruins: [3, 7], hay: [3, 7], flowers: 0, woods: 14,
+    reed_tint: [2.1, 1.3, 1.9], trees: [48, 80], kinds: { pine: 8, dead: 2 }, stones: [24, 46], bushes: [16, 28], corn: [0, 0], reeds: [0, 0], ruins: [3, 7], hay: [3, 7], flowers: 0, woods: 14,
     tints: { broad: [[1, 0.8, 1]], pine: [[1, 1, 1.1]], bush: [[1.3, 0.75, 1.6]] }, rocks: [0x7f868e, 0x6d747d, 0x8e9196], moss: 0x69707a, mossy: 0.5,
     walls: [0x8a5f3e, 0xb98d62, 0xc9c3b8, 0x7c4636, 0xa9b4bd], roofs: [0x5a4236, 0x4b5058, 0x6b3a30], houses: { flat: 1, cottage: 4, corner: 3, tall: 3, barn: 2 },
     map: { ground: [206, 214, 224], road: '#a39c92', bush: '#7c9182', tree: '#456a52', stone: '#868d95' }, birds: 0.25, insects: 0
@@ -548,7 +549,7 @@ const biomes = {
     ground: { base: '#5d5226', soil: [22, 16, 48, 14, 26, 16], grass: [44, 26, 36, 16, 20, 18], soil_part: 0.42 },
     paint: { road: 0xa98a5e, soil: 0x7d5c34, lush: 0x6d6631, meadow: 0x746834, wood: 0x6b5229, rock: 0x918e88 },
     grass: { grow: 0.75, tall: 0.9, low: [0.24, 0.21, 0.05], high: [0.38, 0.32, 0.1], dry: [0.55, 0.3, 0.1] },
-    trees: [72, 90], kinds: { broad: 8, pine: 1.6, dead: 0.6 }, stones: [20, 36], bushes: [36, 52], corn: [0, 3], reeds: [0, 0], ruins: [4, 9], hay: [8, 14], flowers: 120, woods: 15,
+    reed_tint: [2, 1.05, 0.7], trees: [72, 90], kinds: { broad: 8, pine: 1.6, dead: 0.6 }, stones: [20, 36], bushes: [36, 52], corn: [0, 3], reeds: [0, 0], ruins: [4, 9], hay: [8, 14], flowers: 120, woods: 15,
     tints: { broad: [[5.2, 0.5, 0.3], [3.6, 0.2, 0.3], [6, 1.25, 0.5], [4.4, 0.8, 0.35], [2.4, 1, 0.5]], pine: [[1.2, 1, 0.8]], bush: [[3.2, 0.6, 0.4], [1.8, 0.9, 0.5], [4, 0.45, 0.4]] }, rocks: [0x86847e, 0x74777a, 0x958c7c], moss: 0x66602e, mossy: 1.1,
     walls: [0xcdb58c, 0xb9a588, 0xa8583e, 0xd9cdb2, 0x8b9a94], roofs: [0x5f4636, 0x7a4632, 0x4f4c4a], houses: { flat: 2, cottage: 4, corner: 3, tall: 2.5, barn: 2 },
     map: { ground: [128, 112, 56], road: '#c9a873', bush: '#8a5a26', tree: '#b4622a', stone: '#a3a099' }, birds: 0.6, insects: 0.5
@@ -580,7 +581,7 @@ function plan_map(code) {
   start_seed(code);
   const kind = pick(Object.keys(biomes)), biome = biomes[kind], layout = pick(Object.keys(layout_titles));
   const landmarks = shuffle(Object.keys(landmark_titles)).slice(0, between(3, 4));
-  const houses = between(...{ central: [10, 18], rivals: [10, 16], scattered: [8, 14], street: [10, 16], fort: [8, 12] }[layout]);
+  const houses = between(...{ central: [13, 20], rivals: [14, 20], scattered: [14, 20], street: [13, 19], fort: [11, 16] }[layout]);
   const time = pick_by_weight({ morning: 3, noon: 3, sunset: 2.5, night: 2 }), weather = pick_by_weight(biome.weather);
   return {
     code, kind, biome, layout, landmarks, houses, time, weather, lit: time === 'night' || time === 'sunset',
@@ -655,7 +656,7 @@ const puddle_map = paint_texture(128, (u, v) => layers(u, v, 6, 3));
 
 // ---- Values that many materials share: how wet it is, the colours of the air for reflections, the light of the lamps, and the mirror picture ----
 const small_picture = (() => { const texture = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, THREE.RGBAFormat); texture.needsUpdate = true; return texture; })();
-const lamp_size = 256, lamp_data = new Uint8Array(lamp_size * lamp_size * 4), lamp_map = new THREE.DataTexture(lamp_data, lamp_size, lamp_size, THREE.RGBAFormat), lamp_reach = half_size + 4;
+const lamp_size = 336, lamp_data = new Uint8Array(lamp_size * lamp_size * 4), lamp_map = new THREE.DataTexture(lamp_data, lamp_size, lamp_size, THREE.RGBAFormat), lamp_reach = half_size + 4;
 lamp_map.magFilter = lamp_map.minFilter = THREE.LinearFilter;
 const shine = {
   wet: { value: 0 }, air_low: { value: new THREE.Color() }, air_high: { value: new THREE.Color() }, eye_at: { value: new THREE.Vector3() },
@@ -732,12 +733,12 @@ function shape(geometry, material, x, y, z, parent = world_group) {
   return mesh;
 }
 
-// Adds a very large model as separate squares, so only the squares in view are drawn.
+// Adds a very large model as separate squares, so only the squares in view are drawn. Far outside of the arena the squares are larger.
 function add_in_squares(geometry, material, change = () => {}) {
   const points = geometry.attributes.position, index = geometry.index?.array, count = index ? index.length : points.count, squares = new Map();
   for (let i = 0; i < count; i += 3) {
     const corners = index ? [index[i], index[i + 1], index[i + 2]] : [i, i + 1, i + 2];
-    const key = `${Math.floor(points.getX(corners[0]) / 45)},${Math.floor(points.getZ(corners[0]) / 45)}`;
+    const x = points.getX(corners[0]), z = points.getZ(corners[0]), size = Math.max(Math.abs(x), Math.abs(z)) > half_size + 5 ? 180 : 45, key = `${size},${Math.floor(x / size)},${Math.floor(z / size)}`;
     if (!squares.has(key)) squares.set(key, []);
     squares.get(key).push(...corners);
   }
@@ -757,12 +758,14 @@ const model_material = surface_material(cloth_texture, [2.2, 2.2, 2.2], 0.6, 0.0
 const house_material = surface_material(plaster_texture, [0.3, 0.3, 0.3], 0.55, 0.05);
 const rock_material = surface_material(rock_texture, [0.3, 0.3, 0.3], 0.9, 0.16);
 const wood_material = surface_material(bark_texture, [0.45, 0.45, 0.45], 0.5, 0.04);
+const inside_material = surface_material(plaster_texture, [0.42, 0.42, 0.42], 0.34, 0.03, 0.88, false);
 const bark_material = surface_material(bark_texture, [0.9, 0.28, 0.9], 0.95, 0.09);
 const ball = new THREE.SphereGeometry(1, 16, 12), cube = new THREE.BoxGeometry(1, 1, 1);
 // Used by many meshes at once, so it is never thrown away with one of them.
 ball.userData.shared = cube.userData.shared = true;
 
-function make_model() {
+// "ends" is the shape of the round ends of branches. Trees use a rough one, because there are so many of them.
+function make_model(ends = ball) {
   const positions = [], normals = [], colors = [], holder = new THREE.Object3D(), tint = new THREE.Color(), base = new THREE.Matrix4();
   // Everything added after this stands at a new place, turned by an angle.
   function at(x, y, z, turn = 0) {
@@ -793,8 +796,8 @@ function make_model() {
   }
   function limb(color, from_radius, to_radius, from, to) {
     const start = new THREE.Vector3(...from), end = new THREE.Vector3(...to);
-    add(ball, color, from, [from_radius, from_radius, from_radius]);
-    add(ball, color, to, [to_radius, to_radius, to_radius]);
+    add(ends, color, from, [from_radius, from_radius, from_radius]);
+    add(ends, color, to, [to_radius, to_radius, to_radius]);
     holder.position.copy(start).add(end).multiplyScalar(0.5);
     holder.scale.set(1, 1, 1);
     holder.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), end.clone().sub(start).normalize());
@@ -831,14 +834,21 @@ const gap = (o, x, z) => o.box
   ? Math.max(Math.abs(x - o.x) - o.w / 2, Math.abs(z - o.z) - o.d / 2)
   : Math.hypot(x - o.x, z - o.z) - o.r;
 
-const blocked = (x, z, r) => obstacles.some(o => gap(o, x, z) < r);
+const blocked = (x, z, r) => near_obstacles(x, z).some(o => gap(o, x, z) < r);
 
-// Height of an obstacle's top next to a point. Stairs are a slope, everything else has one height.
+// Height of an obstacle's top next to a point. Stairs are a slope, the rock over a tunnel is as high as the hill, and everything else has one height.
 function top_at(o, x, z) {
+  if (o.rock) return hill_at(x, z);
   if (!o.slope) return o.base + o.h;
   const along = ((x - o.x) * o.slope.x + (z - o.z) * o.slope.z) / o.slope.length + 0.5;
-  return o.base + Math.max(0, Math.min(1, along)) * o.h;
+  return o.base + (o.rise_from || 0) + Math.max(0, Math.min(1, along)) * (o.h - (o.rise_from || 0));
 }
+
+// Height of the lowest part of something with open space under it: ceilings, the wall over a door, platforms and the roof of a tunnel. Most things stand on the ground.
+const low_at = (o, x, z) => o.room ? land(x, z) + o.room : o.thin ? top_at(o, x, z) - o.thin : o.low ?? -Infinity;
+const body_height = 2.15;
+// Everyone can walk under it.
+const overhead = (o, x, z) => (o.room || o.thin || o.low !== undefined) && low_at(o, x, z) - land(x, z) > body_height + 0.15;
 
 // ---- Where things stand: landmarks and houses are planned first, because the land is made level there ----
 const quarter_turn = quarter => ({ quarter, cos: [1, 0, -1, 0][quarter], sin: [0, 1, 0, -1][quarter] });
@@ -851,20 +861,20 @@ const river_distance = (x, z) => river ? Math.abs((river.along_x ? z : x) - rive
 const street_distance = (x, z) => street ? Math.abs((street.along_x ? z : x) - street.line) : 999;
 
 function plan_middle() {
-  const reach = plan.layout === 'fort' ? 10 : 22;
+  const reach = plan.layout === 'fort' ? 12 : 28;
   heart = { x: (seeded() - 0.5) * 2 * reach, z: (seeded() - 0.5) * 2 * reach };
   street = plan.layout === 'street' ? { along_x: seeded() < 0.5 } : null;
   if (street) street.line = street.along_x ? heart.z : heart.x;
   river = null;
   if (!plan.landmarks.includes('bridge')) return;
   const along_x = street ? street.along_x : seeded() < 0.5, from = along_x ? heart.z : heart.x, side = from > 0 ? -1 : 1;
-  river = { along_x, middle: from + side * (street || plan.layout === 'fort' ? 46 + seeded() * 8 : 34 + seeded() * 16), wave: (seeded() < 0.5 ? -1 : 1) * (4 + seeded() * 5), bridge: (along_x ? heart.x : heart.z) + (seeded() - 0.5) * 34, depth: 2.6 };
+  river = { along_x, middle: from + side * (street || plan.layout === 'fort' ? 52 + seeded() * 14 : 40 + seeded() * 24), wave: (seeded() < 0.5 ? -1 : 1) * (4 + seeded() * 5), bridge: (along_x ? heart.x : heart.z) + (seeded() - 0.5) * 34, depth: 2.6 };
   const place = along_x ? { x: river.bridge, z: river.middle } : { x: river.middle, z: river.bridge };
   sites.push({ kind: 'bridge', ...place, size: landmark_size.bridge, ...quarter_turn(along_x ? 0 : 1) });
 }
 
 function plan_site(kind) {
-  const size = landmark_size[kind], inner = { central: 46, rivals: 18, scattered: 18, street: 0, fort: 46 }[plan.layout];
+  const size = landmark_size[kind], inner = { central: 48, rivals: 20, scattered: 20, street: 0, fort: 46 }[plan.layout];
   for (let i = 0; i < 3000; i++) {
     const x = anywhere(size + 4), z = anywhere(size + 4), strict = i < 1500;
     if (far_from(x, z, heart) < (strict || plan.layout === 'fort' ? inner : 0) + size + (strict ? 0 : 10)) continue;
@@ -877,10 +887,10 @@ function plan_site(kind) {
 // Sizes of the five kinds of houses. A flat house has stairs to its roof.
 const house_sizes = {
   flat: () => ({ w: 8 + seeded() * 2, d: 10.2 + seeded() * 1.6, h: 3.8 + seeded() * 0.6 }),
-  cottage: () => ({ w: 6.4 + seeded(), d: 7 + seeded() * 1.2, h: 2.9 }),
-  corner: () => ({ w: 9 + seeded(), d: 10 + seeded() * 1.4, h: 3.2 }),
-  tall: () => ({ w: 7.6 + seeded() * 1.4, d: 8.6 + seeded() * 1.4, h: 6.2 }),
-  barn: () => ({ w: 6.8 + seeded() * 0.8, d: 14 + seeded() * 1.4, h: 3.9 })
+  cottage: () => ({ w: 6.6 + seeded(), d: 7.4 + seeded() * 1.2, h: 3.55 }),
+  corner: () => ({ w: 9.4 + seeded(), d: 11 + seeded() * 1.2, h: 3.65 }),
+  tall: () => ({ w: 8.2 + seeded() * 1.2, d: 9 + seeded() * 1.4, h: 6.4 }),
+  barn: () => ({ w: 7.2 + seeded() * 0.8, d: 14 + seeded() * 1.4, h: 4.1 })
 };
 function plan_house(villages) {
   const kind = pick_by_weight(biome.houses), size = house_sizes[kind](), space = street ? 20 : 23;
@@ -893,10 +903,14 @@ function plan_house(villages) {
       if (street.along_x) { z = away; turn = side > 0 ? 0 : 2; }
       else { x = away; turn = side > 0 ? 1 : 3; }
     }
-    if (strict && plan.layout === 'central' && far_from(x, z, heart) > 56) continue;
-    if (strict && plan.layout === 'rivals' && villages.every(village => far_from(x, z, village) > 33)) continue;
+    if (strict && plan.layout === 'central' && far_from(x, z, heart) > 60) continue;
+    if (strict && plan.layout === 'rivals' && villages.every(village => far_from(x, z, village) > 38)) continue;
     if (far_from(x, z, heart) < (plan.layout === 'fort' ? 38 : 16) || houses.some(o => far_from(x, z, o) < space)) continue;
     if (sites.some(o => far_from(x, z, o) < o.size + 12) || river_distance(x, z) < 17 || (!strict && street_distance(x, z) < 12)) continue;
+    if (mounds.some(o => far_from(x, z, o) < o.reach + 12)) continue;
+    // On half a unit, so that a bot fits through the middle of every door.
+    x = Math.floor(x) + 0.5;
+    z = Math.floor(z) + 0.5;
     const { cos, sin } = quarter_turn(turn);
     houses.push({ index: houses.length, kind, x, z, ...size, run: size.h * 1.7, turn, cos, sin });
     return;
@@ -906,9 +920,110 @@ function plan_places() {
   plan_middle();
   plan.landmarks.filter(kind => kind !== 'bridge').forEach(plan_site);
   if (plan.kind === 'snow') plan_site('pond');
-  const way = seeded() * 6.28, villages = [1, -1].map(side => ({ x: Math.max(-52, Math.min(52, heart.x + Math.sin(way) * 44 * side)), z: Math.max(-52, Math.min(52, heart.z + Math.cos(way) * 44 * side)) }));
+  plan_hills();
+  const way = seeded() * 6.28, villages = [1, -1].map(side => ({ x: Math.max(-74, Math.min(74, heart.x + Math.sin(way) * 62 * side)), z: Math.max(-74, Math.min(74, heart.z + Math.cos(way) * 62 * side)) }));
   for (let i = 0; i < plan.houses; i++) plan_house(villages);
+  plan_towers();
 }
+
+// ---- Large things between the villages: hills with rocks, hills with a tunnel, watchtowers, ditches and ziplines ----
+const mounds = [], tunnels = [], towers = [], ditches = [], cables = [];
+
+// A free round place, away from everything that is planned already.
+function wide_place(room, from_heart, more = () => true) {
+  for (let i = 0; i < 1600; i++) {
+    const x = Math.round(anywhere(room + 7)), z = Math.round(anywhere(room + 7));
+    if (far_from(x, z, heart) < room + from_heart || river_distance(x, z) < room + 7 || street_distance(x, z) < room + 3) continue;
+    if (sites.some(o => far_from(x, z, o) < o.size + room + 2) || mounds.some(o => far_from(x, z, o) < o.reach + room + 2) || houses.some(h => far_from(x, z, h) < room + 13)) continue;
+    if (towers.some(o => far_from(x, z, o) < room + 9) || ditches.some(o => far_from(x, z, o) < room + 11) || !more(x, z)) continue;
+    return { x, z };
+  }
+  return null;
+}
+
+function plan_hills() {
+  const from_heart = { central: 24, fort: 28 }[plan.layout] ?? 12;
+  for (let i = between(1, 2); i > 0; i--) {
+    const place = wide_place(23, from_heart), along_x = seeded() < 0.5, side = [0, 1, -1][Math.floor(seeded() * 3)], high = 11 + seeded() * 1.5;
+    if (!place) continue;
+    mounds.push({ ...place, along_x, long: 23, wide: 17, reach: 23, flat: 0.24, high });
+    tunnels.push({ ...place, along_x, long: 23, wide: 17, side });
+  }
+  for (let i = 0; i < 2; i++) {
+    const long = 17 + seeded() * 3, place = wide_place(Math.ceil(long), from_heart);
+    if (place) mounds.push({ ...place, along_x: true, long, wide: long * (0.85 + seeded() * 0.15), reach: long, flat: 0.3, high: 10.5 + seeded() * 3, rocky: true });
+  }
+}
+
+// Watchtowers stand beside the villages, and ditches lie in the open fields.
+function plan_towers() {
+  // The fort already stands on a large flat place.
+  const from_heart = plan.layout === 'fort' ? 38 : 9;
+  for (let i = between(2, 3); i > 0; i--) {
+    const place = wide_place(6, from_heart, (x, z) => houses.some(h => far_from(x, z, h) < 34)) || wide_place(6, from_heart);
+    if (place) towers.push({ x: place.x + 0.5, z: place.z + 0.5, high: 9.4, ...quarter_turn(Math.floor(seeded() * 4)) });
+  }
+  for (let i = biome.wet ? 0 : between(4, 6); i > 0; i--) {
+    const place = wide_place(8, from_heart + 3), turn = seeded() * 3.14;
+    if (place) ditches.push({ ...place, sin: Math.sin(turn), cos: Math.cos(turn), long: 5 + seeded() * 3, deep: 1.5 + seeded() * 0.3 });
+  }
+}
+
+function mound_height(o, x, z) {
+  const a = (o.along_x ? x - o.x : z - o.z) / o.long, b = (o.along_x ? z - o.z : x - o.x) / o.wide, far = Math.hypot(a, b);
+  if (far >= 1) return 0;
+  const bumps = land_noise(x + 40, z + 620, 7) - 0.5, slope = far * (1 - far) * 4;
+  return o.high * (1 - rise(o.flat, 1, far + bumps * slope * 0.22)) + bumps * slope * (o.rocky ? 2.4 : 1.2);
+}
+function ditch_depth(o, x, z) {
+  const a = Math.abs((x - o.x) * o.sin + (z - o.z) * o.cos), b = Math.abs((x - o.x) * o.cos - (z - o.z) * o.sin + Math.sin(a * 0.5) * 0.4);
+  return a > o.long + 3 || b > 3.6 ? 0 : o.deep * (1 - rise(0.9, 3.2, b)) * (1 - rise(o.long - 1, o.long + 2.5, a));
+}
+
+// ---- Tunnels: a cut through a hill with rock over it. "a" goes along the tunnel and "b" across it. ----
+// The land inside a tunnel is its floor. The top of the hill is remembered separately.
+const tunnel_wide = 2.5, tunnel_high = 4;
+const tunnel_point = (t, a, b) => t.along_x ? { x: t.x + a, z: t.z + b } : { x: t.x + b, z: t.z + a };
+const tunnel_place = (t, x, z) => t.along_x ? { a: x - t.x, b: z - t.z } : { a: z - t.z, b: x - t.x };
+function cut_tunnels() {
+  hill_grid.set(land_grid);
+  tunnels.splice(0).forEach(t => {
+    const high = (a, b) => { const p = tunnel_point(t, a, b); return hill_at(p.x, p.z); };
+    const dry = height => water_height === null ? height : Math.max(height, water_height + 0.35);
+    const ends = [dry(high(-t.long, 0)), dry(high(t.long, 0))], side_end = t.side && dry(high(0, t.side * t.wide));
+    t.floor = (a, b) => {
+      const main = ends[0] + (ends[1] - ends[0]) * (a / t.long + 1) / 2, out = b * t.side;
+      return t.side && out > 3 ? main + (side_end - main) * rise(3, t.wide, out) : main;
+    };
+    const covered = (a, b) => high(a, b) - t.floor(a, b) > tunnel_high + 0.9;
+    const row = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+    t.from = t.to = t.side_to = 0;
+    while (t.from > -t.long && row.every(b => covered(t.from - 1, b))) t.from--;
+    while (t.to < t.long && row.every(b => covered(t.to + 1, b))) t.to++;
+    while (t.side && t.side_to < t.wide && row.every(a => covered(a, t.side * (t.side_to + 1)))) t.side_to++;
+    // On a long slope there may be too little rock over it. Then the hill stays closed.
+    if (t.to - t.from < 11) return;
+    tunnels.push(t);
+    const dig = (a, b, left) => {
+      const { x, z } = tunnel_point(t, a, b), i = (z + land_reach) * land_row + x + land_reach, soft = rise(0, 3, left);
+      land_grid[i] = t.floor(a, b) * soft + hill_grid[i] * (1 - soft);
+    };
+    for (let a = -t.long; a <= t.long; a++) for (let b = -3; b <= 3; b++) dig(a, b, t.long - Math.abs(a));
+    if (t.side) for (let out = 4; out <= t.wide; out++) for (let a = -3; a <= 3; a++) dig(a, out * t.side, t.wide - out);
+  });
+}
+// True where the top of the hill is over a tunnel.
+const over_tunnel = (x, z) => tunnels.some(t => {
+  const { a, b } = tunnel_place(t, x, z), out = b * t.side;
+  return (a >= t.from && a <= t.to && Math.abs(b) <= 4) || (t.side && Math.abs(a) <= 4 && out > 0 && out <= t.side_to);
+});
+// True in a cut that has no rock over it, or right at an opening.
+const in_cut = (x, z) => tunnels.some(t => {
+  const { a, b } = tunnel_place(t, x, z), out = b * t.side;
+  return (Math.abs(b) < 4.8 && Math.abs(a) < t.long && (a < t.from + 0.9 || a > t.to - 0.9)) || (t.side && Math.abs(a) < 4.8 && out > t.side_to - 0.9 && out < t.wide);
+});
+// What is seen from above.
+const surface = (x, z) => tunnels.length && over_tunnel(x, z) ? hill_at(x, z) : land(x, z);
 
 // ---- The land: gentle rises and dips to play on, wooded hills around them, and mountains far away ----
 const land_lattice = new Float32Array(4096);
@@ -932,8 +1047,8 @@ function wild_land(x, z) {
   const hills = rise(half_size - 3, half_size + 34, edge) * (10 + 16 * land_noise(x + 300, z + 500, 27)) * (0.4 + 0.6 * biome.hills);
   const mountains = rise(half_size + 45, half_size + 190, edge) * (12 + 85 * land_noise(x + 700, z + 900, 64) ** 1.4 + 14 * land_noise(x + 50, z + 80, 21)) * biome.mountains;
   let height = rolling + hills + mountains;
-  if (plan.hills === 'valley') height += rise(12, 62, Math.abs(x * Math.sin(relief.turn) + z * Math.cos(relief.turn))) * 11 * biome.hills * inside;
-  if (plan.hills === 'big_hill') height += (1 - rise(6, 48, Math.hypot(x - relief.x, z - relief.z))) * 12 * (0.5 + 0.5 * biome.hills) * inside;
+  if (plan.hills === 'valley') height += rise(14, 80, Math.abs(x * Math.sin(relief.turn) + z * Math.cos(relief.turn))) * 11 * biome.hills * inside;
+  if (plan.hills === 'big_hill') height += (1 - rise(7, 60, Math.hypot(x - relief.x, z - relief.z))) * 13 * (0.5 + 0.5 * biome.hills) * inside;
   if (river) {
     const along = river.along_x ? x : z;
     height -= river.depth * (1 - rise(3.6, 8.6, river_distance(x, z))) * rise(2.9, 3.7, Math.abs(along - river.bridge)) * (1 - rise(half_size - 5, half_size + 12, edge));
@@ -957,31 +1072,36 @@ function make_land(x, z) {
     sum += share;
     height += share * place.height;
   });
-  height = near.length ? height / sum : height;
+  height = near.length ? height / (sum || 1) : height;
+  mounds.forEach(o => height += mound_height(o, x, z));
+  ditches.forEach(o => height -= ditch_depth(o, x, z));
   // Water is never deeper than the knees.
   return water_height === null ? height : Math.max(height, water_height - 0.5);
 }
 const land_reach = half_size + 12, land_row = land_reach * 2 + 1;
-const land_grid = new Float32Array(land_row * land_row);
+const land_grid = new Float32Array(land_row * land_row), hill_grid = new Float32Array(land_row * land_row);
+const hill_at = (x, z) => grid_value(hill_grid, x, z);
 
 function shape_land() {
   for (let i = 0; i < land_lattice.length; i++) land_lattice[i] = seeded();
-  relief = { roll: { flat: 3.4, rolling: 10, valley: 6.5, big_hill: 6 }[plan.hills] * biome.hills, x: heart.x + (seeded() - 0.5) * 70, z: heart.z + (seeded() - 0.5) * 70, turn: seeded() * 3.14 };
+  relief = { roll: { flat: 3.4, rolling: 10, valley: 6.5, big_hill: 6 }[plan.hills] * biome.hills, x: heart.x + (seeded() - 0.5) * 95, z: heart.z + (seeded() - 0.5) * 95, turn: seeded() * 3.14 };
   level_places.length = 0;
   level_places.push(plan.layout === 'fort' ? { ...heart, flat: 24, soft: 44, more: 7 } : { ...heart, flat: 5, soft: 12 });
   houses.forEach(h => level_places.push({ x: h.x, z: h.z, flat: 9.5, soft: 16 }));
+  towers.forEach(o => level_places.push({ x: o.x, z: o.z, flat: 6.5, soft: 11 }));
   sites.forEach(o => { if (o.kind !== 'bridge') level_places.push({ x: o.x, z: o.z, flat: o.size, soft: o.size + 8, more: { quarry: -3.6, pond: -0.9 }[o.kind] || 0 }); });
   water_height = null;
   level_places.forEach(place => place.height = wild_land(place.x, place.z) + (place.more || 0));
   if (biome.wet) {
     // The lowest part of a swamp is under water. Houses and landmarks stay dry.
     const heights = [];
-    for (let x = -84; x <= 84; x += 7) for (let z = -84; z <= 84; z += 7) heights.push(wild_land(x, z));
+    for (let x = -112; x <= 112; x += 8) for (let z = -112; z <= 112; z += 8) heights.push(wild_land(x, z));
     const level = heights.sort((a, b) => a - b)[Math.floor(heights.length * biome.wet)];
     level_places.forEach(place => place.height = Math.max(place.height, level + 0.45));
     water_height = level;
   }
   for (let i = 0; i < land_grid.length; i++) land_grid[i] = make_land(i % land_row - land_reach, Math.floor(i / land_row) - land_reach);
+  cut_tunnels();
 }
 
 // Reads a grid with one value per unit, and blends between its points.
@@ -1009,20 +1129,28 @@ function add_roof(put, x, z, w, d, y, high, color, wall, along_x = false) {
   });
 }
 
-// Tools for building one house: solid parts, painted blocks, doors and windows.
+// Tools for building one house: walls with openings, painted blocks, doors, windows and furniture.
+// Things inside have their own model, because no snow and no rain falls on them.
+const room_high = 3.4, door_high = 3.05, wall_thick = 0.4;
+let house_inside = null;
+const dim = (color, part) => new THREE.Color(color).multiplyScalar(part).getHex();
 function house_tools({ x, z, w, d, turn, cos, sin }) {
   const base = land(x, z), model = make_model();
   village_light.at(x, base, z, turn * Math.PI / 2);
-  const solid = (lx, lz, lw, ld, height, slope) => obstacles.push({
+  house_inside.at(x, base, z, turn * Math.PI / 2);
+  // "low" is where it starts, for parts that hang over an opening or a room.
+  const solid = (lx, lz, lw, ld, height, slope, low) => obstacles.push({
     box: true, house: true, base, x: x + lx * cos + lz * sin, z: z - lx * sin + lz * cos,
-    w: cos ? lw : ld, d: cos ? ld : lw, h: height, slope: slope && { x: sin, z: cos, length: ld }
+    w: cos ? lw : ld, d: cos ? ld : lw, h: height, slope: slope && { x: sin, z: cos, length: ld }, low: low ? base + low : undefined
   });
   const block = (color, lx, ly, lz, sx, sy, sz) => model.add(cube, color, [lx, ly, lz], [sx, sy, sz]);
+  const inside = (color, lx, ly, lz, sx, sy, sz, rotation) => house_inside.add(cube, color, [lx, ly, lz], [sx, sy, sz], rotation);
   // "face" is the wall that doors and windows sit on: along x at the front and back, along z at the left and right.
   const spot_on = (face, along, y, width, height, depth, out) => face === 'left' || face === 'right'
     ? [[(face === 'left' ? -1 : 1) * (w / 2 + out), y, along], [depth, height, width]]
     : [[along, y, (face === 'front' ? -1 : 1) * (d / 2 + out)], [width, height, depth]];
   const on_wall = (face, along, y, width, height, depth, color, out = 0) => model.add(cube, color, ...spot_on(face, along, y, width, height, depth, out));
+  // A window that is only painted on, for upper floors.
   const window_at = (face, along, y = 2.1, out = 0) => {
     on_wall(face, along, y, 1.5, 1.4, 0.16, white_trim, out);
     on_wall(face, along, y, 1.26, 1.16, 0.2, 0x2c4a60, out);
@@ -1032,12 +1160,51 @@ function house_tools({ x, z, w, d, turn, cos, sin }) {
     on_wall(face, along, y, 1.26, 0.07, 0.24, white_trim, out);
     on_wall(face, along, y - 0.74, 1.7, 0.1, 0.4, pale_stone, out);
   };
-  const door_at = (along = 0) => {
-    on_wall('front', along, 1.35, 1.6, 2.7, 0.18, white_trim);
-    on_wall('front', along, 1.3, 1.3, 2.5, 0.24, 0x6a4326);
-    on_wall('front', along, 1.85, 0.9, 0.8, 0.28, 0x7d5230);
-    on_wall('front', along, 0.75, 0.9, 0.8, 0.28, 0x7d5230);
-    on_wall('front', along + 0.5, 1.3, 0.1, 0.1, 0.4, 0xd4b04a);
+  // A wall with openings to walk, look and shoot through. It lies along x or along z, and "out" is the side of it that is outside.
+  const door = (at, wide = 2.2, high = door_high) => ({ at, wide, low: 0, high }), opening = at => ({ at, wide: 1.5, low: 1.2, high: 2.55 });
+  const wall = (along_x, line, from, to, out, color, inner, holes = [], height = room_high) => {
+    const put = (paint, a, b, low, high, off, thick) => {
+      const tool = off * out > 0 ? block : inside, middle = (a + b) / 2;
+      if (along_x) tool(paint, middle, (low + high) / 2, line + off, b - a, high - low, thick);
+      else tool(paint, line + off, (low + high) / 2, middle, thick, high - low, b - a);
+    };
+    const piece = (a, b, low, high) => {
+      if (b - a < 0.03 || high - low < 0.03) return;
+      if (along_x) solid((a + b) / 2, line, b - a, wall_thick, high, null, low);
+      else solid(line, (a + b) / 2, wall_thick, b - a, high, null, low);
+      put(color, a, b, low, high, out * 0.1, 0.2);
+      put(inner, a, b, low, high, -out * 0.1, 0.2);
+      if (!low && color !== inner) put(pale_stone, a, b, -0.5, 0.5, out * 0.13, 0.26);
+    };
+    let last = from;
+    [...holes].sort((a, b) => a.at - b.at).forEach(hole => {
+      const left = hole.at - hole.wide / 2, right = hole.at + hole.wide / 2;
+      piece(last, left, 0, height);
+      piece(left, right, 0, hole.low);
+      piece(left, right, hole.high, height);
+      last = right;
+      // The frame.
+      const bar = (a, b, low, high, thick = 0.5) => put(hole.low ? white_trim : dark_wood, a, b, low, high, out * 0.001, thick);
+      bar(left - 0.07, left + 0.03, hole.low, hole.high);
+      bar(right - 0.03, right + 0.07, hole.low, hole.high);
+      bar(left - 0.07, right + 0.07, hole.high - 0.05, hole.high + 0.1);
+      if (!hole.low) return;
+      put(pale_stone, left - 0.12, right + 0.12, hole.low - 0.08, hole.low + 0.03, out * 0.04, 0.62);
+      bar(hole.at - 0.025, hole.at + 0.025, hole.low, hole.high, 0.06);
+    });
+    piece(last, to, 0, height);
+  };
+  // Everything over the rooms is solid: the ceiling, upper floors and the roof.
+  const over = (color, lx, lz, lw, ld, height, solid_height = height, low = room_high) => {
+    solid(lx, lz, lw, ld, solid_height, null, low);
+    if (height > low) block(color, lx, (low + height) / 2, lz, lw, height - low, ld);
+    inside(0xb09a78, lx, low - 0.02, lz, lw - 0.5, 0.05, ld - 0.5);
+    for (let i = 1; i < 4; i++) inside(0x7a5c3e, lx, low - 0.12, lz - ld / 2 + ld * i / 4, lw - 0.6, 0.16, 0.2);
+  };
+  const floor = (color, lx, lz, lw, ld) => {
+    const boards = Math.round(lw / 0.8);
+    for (let i = 0; i < boards; i++) inside(dim(color, 0.86 + (i * 7 % 5) * 0.06), lx - lw / 2 + (i + 0.5) * lw / boards, 0.02, lz, lw / boards - 0.02, 0.08, ld);
+    inside(0x2a2119, lx, 0.005, lz, lw, 0.06, ld);
   };
   // Hot countries have flat roofs with a low wall around them.
   const cover = (lx, lz, lw, ld, y, high, roof, wall, along_x) => {
@@ -1048,33 +1215,107 @@ function house_tools({ x, z, w, d, turn, cos, sin }) {
       block(wall, lx, y + 0.25, lz + side * (ld / 2 - 0.12), lw + 0.04, 0.6, 0.26);
     });
   };
-  const walls = (color, lx, lz, lw, ld, height) => {
-    block(color, lx, height / 2, lz, lw, height, ld);
-    block(pale_stone, lx, 0, lz, lw + 0.12, 1, ld + 0.12);
+  // A lamp on the ceiling. In the evening it is on.
+  const lamp = (lx, lz, y = room_high) => {
+    inside(0x22262a, lx, y - 0.2, lz, 0.04, 0.4, 0.04);
+    inside(0x3c4245, lx, y - 0.4, lz, 0.5, 0.06, 0.5);
+    if (!plan.lit) return inside(0xd9cfae, lx, y - 0.47, lz, 0.2, 0.1, 0.2);
+    village_light.add(cube, 0xffd28a, [lx, y - 0.47, lz], [0.22, 0.12, 0.22]);
+    add_glow(x + lx * cos + lz * sin, base + y - 0.5, z - lx * sin + lz * cos, 2.6, 7);
   };
-  return { base, model, solid, block, on_wall, window_at, door_at, cover, walls };
+  return { base, model, solid, block, inside, on_wall, window_at, door, opening, wall, over, floor, cover, lamp };
 }
 
-// Every builder gets the house, its tools, and its colours.
+// Furniture to hide behind. Each piece stands with its back to a wall: "turn" 0 is long along z, 1 is long along x.
+const furniture = {
+  bed({ solid, inside }, x, z, turn) {
+    const size = (across, along) => turn ? [along, across] : [across, along], part = (color, a, b, y, across, along, high) => { const [sx, sz] = size(across, along); inside(color, x + (turn ? b : a), y, z + (turn ? a : b), sx, high, sz); };
+    solid(x, z, ...size(1.25, 2.2), 0.75);
+    part(0x5f4028, 0, 0, 0.25, 1.25, 2.2, 0.36);
+    part(0x5f4028, 0, 1.06, 0.6, 1.25, 0.08, 1);
+    part(0xc9c2b2, 0, 0, 0.5, 1.13, 2.02, 0.2);
+    part([0x8a3b35, 0x3d5a73, 0x55703f, 0x8d6a3a][Math.floor(seeded() * 4)], 0, -0.32, 0.57, 1.19, 1.42, 0.14);
+    part(0xd9d4c6, 0, 0.75, 0.64, 0.82, 0.42, 0.14);
+  },
+  wardrobe({ solid, inside }, x, z, turn) {
+    const [sx, sz] = turn ? [1.5, 0.7] : [0.7, 1.5];
+    solid(x, z, sx, sz, 2.35);
+    inside(0x5b3f28, x, 1.18, z, sx, 2.32, sz);
+    inside(0x73533a, x, 2.36, z, sx + 0.12, 0.1, sz + 0.12);
+    [-1, 1].forEach(side => { const a = side * 0.36; inside(0x6d4c32, x + (turn ? a : 0), 1.2, z + (turn ? 0 : a), turn ? 0.62 : sx + 0.05, 1.9, turn ? sz + 0.05 : 0.62); });
+  },
+  table({ solid, inside }, x, z, turn) {
+    const [sx, sz] = turn ? [1.7, 1] : [1, 1.7];
+    solid(x, z, sx, sz, 1);
+    inside(0x7a5636, x, 0.96, z, sx, 0.08, sz);
+    [-1, 1].forEach(a => [-1, 1].forEach(b => inside(0x5b3f28, x + a * (sx / 2 - 0.09), 0.48, z + b * (sz / 2 - 0.09), 0.1, 0.92, 0.1)));
+    inside(0xb8b2a4, x + 0.1, 1.02, z + 0.2, 0.3, 0.04, 0.3);
+    inside(0x5b7a86, x - 0.15, 1.12, z - 0.25, 0.16, 0.26, 0.16);
+  },
+  shelf({ solid, inside }, x, z, turn) {
+    const [sx, sz] = turn ? [1.9, 0.5] : [0.5, 1.9];
+    solid(x, z, sx, sz, 2.1);
+    inside(0x54391f, x, 1.05, z, sx * 0.92, 2.06, sz * 0.92);
+    for (let row = 0; row < 4; row++) {
+      inside(0x7a5636, x, 0.12 + row * 0.62, z, sx, 0.07, sz);
+      if (row < 3) for (let i = 0; i < 6; i++) { const a = (i - 2.5) * 0.28, high = 0.26 + (i * 5 + row * 3) % 4 * 0.06; inside([0x8a3b35, 0x3d5a73, 0xb08a3e, 0x55703f, 0xa79f8c][(i + row * 2) % 5], x + (turn ? a : 0), 0.16 + row * 0.62 + high / 2, z + (turn ? 0 : a), turn ? 0.2 : sx + 0.02, high, turn ? sz + 0.02 : 0.2); }
+    }
+  },
+  boxes({ solid, inside }, x, z) {
+    solid(x, z, 1.2, 1.2, 1.9);
+    [[1.15, 0.58, 0], [0.8, 1.55, 0.2]].forEach(([size, y, turn]) => {
+      inside(0x8f6c40, x, y, z, size, size, size, [0, turn, 0]);
+      [-1, 1].forEach(side => inside(0x65482a, x, y + side * size * 0.42, z, size + 0.05, 0.1, size + 0.05, [0, turn, 0]));
+    });
+  },
+  stove({ solid, inside }, x, z) {
+    solid(x, z, 1, 1, 1.2);
+    inside(0x35393b, x, 0.6, z, 0.95, 1.1, 0.95);
+    inside(0x24282a, x, 1.18, z, 1.05, 0.08, 1.05);
+    inside(0x24282a, x, 2.3, z, 0.2, 2.2, 0.2);
+  },
+  sofa({ solid, inside }, x, z, turn, back = 1) {
+    const [sx, sz] = turn ? [2.1, 0.95] : [0.95, 2.1], color = [0x6e3f3a, 0x44566a, 0x5d6440][Math.floor(seeded() * 3)];
+    solid(x, z, sx, sz, 0.95);
+    inside(dim(color, 0.85), x, 0.3, z, sx, 0.5, sz);
+    inside(color, x + (turn ? 0 : back * 0.36), 0.62, z + (turn ? back * 0.36 : 0), turn ? sx : 0.24, 0.72, turn ? 0.24 : sz);
+    [-1, 1].forEach(side => inside(color, x + (turn ? side * (sx / 2 - 0.1) : 0), 0.52, z + (turn ? 0 : side * (sz / 2 - 0.1)), turn ? 0.22 : sx, 0.42, turn ? sz : 0.22));
+  },
+  hay({ solid, inside }, x, z, turn, high = 2) {
+    const [sx, sz] = turn ? [2, 1.4] : [1.4, 2];
+    solid(x, z, sx, sz, high * 0.8);
+    for (let i = 0; i < high; i++) {
+      inside([0xb99440, 0xa88336, 0xc4a14c][i % 3], x, 0.4 + i * 0.8, z, sx - i * 0.1, 0.78, sz - i * 0.1, [0, i * 0.06, 0]);
+      [-0.3, 0.3].forEach(side => inside(0x7d5f25, x + (turn ? side * sx : 0), 0.4 + i * 0.8, z + (turn ? 0 : side * sz), turn ? 0.05 : sx - i * 0.1 + 0.03, 0.81, turn ? sz - i * 0.1 + 0.03 : 0.05, [0, i * 0.06, 0]));
+    }
+  }
+};
+
+// Every builder gets the house, its tools, and its colours. All of them have a door at the front and one at the back, and are open inside.
 const house_kinds = {
-  // A flat roof with a low wall around it, and stairs along one side.
-  flat({ w, d, h, run }, { solid, block, window_at, door_at, walls }, wall_color, roof_color) {
-    const landing = 2.4, stair_width = 2, wall = 0.3, low_wall = 0.6, side = w / 2 + stair_width / 2, start = -d / 2, top = start + run;
-    solid(0, 0, w, d, h);
-    walls(wall_color, 0, 0, w, d, h);
+  // A flat roof with a low wall around it, and stairs along one side. Two rooms.
+  flat({ w, d, h, run }, tools, wall_color, roof_color, inner) {
+    const { solid, block, wall, door, opening, over, floor, lamp } = tools, landing = 2.4, stair_width = 2, thick = 0.3, low_wall = 0.6, side = w / 2 + stair_width / 2, start = -d / 2, top = start + run, between_rooms = 1;
+    wall(true, -d / 2 + 0.2, -w / 2, w / 2, -1, wall_color, inner, [door(0), opening(-w / 3.1), opening(w / 3.1)]);
+    wall(true, d / 2 - 0.2, -w / 2, w / 2, 1, wall_color, inner, [door(1), opening(-w / 3.1)]);
+    wall(false, -w / 2 + 0.2, -d / 2 + 0.4, d / 2 - 0.4, -1, wall_color, inner, [opening(-d / 4), opening(d / 3.4)]);
+    wall(false, w / 2 - 0.2, -d / 2 + 0.4, d / 2 - 0.4, 1, wall_color, inner);
+    wall(true, between_rooms, -w / 2 + 0.4, w / 2 - 0.4, 1, inner, inner, [door(0, 2.4)]);
+    over(wall_color, 0, 0, w, d, h);
+    floor(0x7a5a3a, 0, 0, w - 0.6, d - 0.6);
     block(roof_color, 0, h - 0.08, 0, w + 0.1, 0.22, d + 0.1);
 
     const edge = (lx, lz, lw, ld) => {
-      solid(lx, lz, lw, ld, h + low_wall);
+      solid(lx, lz, lw, ld, h + low_wall, null, h - 0.1);
       block(wall_color, lx, h + low_wall / 2, lz, lw, low_wall, ld);
       block(white_trim, lx, h + low_wall, lz, lw + 0.08, 0.08, ld + 0.08);
     };
-    edge(-w / 2 + wall / 2, 0, wall, d);
-    edge(0, -d / 2 + wall / 2, w, wall);
-    edge(0, d / 2 - wall / 2, w, wall);
-    edge(w / 2 - wall / 2, start + run / 2, wall, run);
+    edge(-w / 2 + thick / 2, 0, thick, d);
+    edge(0, -d / 2 + thick / 2, w, thick);
+    edge(0, d / 2 - thick / 2, w, thick);
+    edge(w / 2 - thick / 2, start + run / 2, thick, run);
 
-    solid(-w / 2 + 1.6, d / 2 - 1.8, 1, 1, h + 1.9);
+    solid(-w / 2 + 1.6, d / 2 - 1.8, 1, 1, h + 1.9, null, h - 0.1);
     block(0x9c4f3a, -w / 2 + 1.6, h + 0.95, d / 2 - 1.8, 1, 1.9, 1);
     block(pale_stone, -w / 2 + 1.6, h + 1.9, d / 2 - 1.8, 1.2, 0.14, 1.2);
 
@@ -1089,84 +1330,113 @@ const house_kinds = {
     block(pale_stone, side, h / 2 - 0.01, top + landing / 2, stair_width, h - 0.02, landing);
     block(0xb5b1a7, side, h - 0.03, top + landing / 2, stair_width + 0.08, 0.07, landing + 0.04);
 
-    door_at();
-    [-w / 3.2, w / 3.2].forEach(along => { window_at('front', along); window_at('back', along); });
-    [-d / 3.3, 0, d / 3.3].forEach(along => window_at('left', along));
+    furniture.sofa(tools, -w / 2 + 0.95, -d / 4 + 0.9, 0, -1);
+    furniture.shelf(tools, w / 2 - 0.7, -1.2, 0);
+    furniture.table(tools, w / 2 - 1.4, -d / 2 + 1.9, 0);
+    furniture.bed(tools, -w / 2 + 1.1, d / 2 - 1.6, 0);
+    if (h > 4.05) furniture.boxes(tools, w / 2 - 1.05, d / 2 - 1.05); else furniture.stove(tools, w / 2 - 0.95, d / 2 - 0.95);
+    lamp(0, -d / 4);
   },
 
-  // Small, with a steep roof and a chimney.
-  cottage({ w, d, h }, { solid, block, on_wall, window_at, door_at, cover, walls }, wall_color, roof_color) {
-    solid(0, 0, w, d, h + 1);
-    walls(wall_color, 0, 0, w, d, h);
+  // Small, with a steep roof and a chimney. One room.
+  cottage({ w, d, h }, tools, wall_color, roof_color, inner) {
+    const { block, on_wall, wall, door, opening, over, floor, cover, lamp } = tools;
+    wall(true, -d / 2 + 0.2, -w / 2, w / 2, -1, wall_color, inner, [door(0), opening(-w / 2 + 1.25), opening(w / 2 - 1.25)].slice(0, w > 6.8 ? 3 : 1));
+    wall(true, d / 2 - 0.2, -w / 2, w / 2, 1, wall_color, inner, [door(1), opening(-w / 3.4)]);
+    [-1, 1].forEach(side => wall(false, side * (w / 2 - 0.2), -d / 2 + 0.4, d / 2 - 0.4, side, wall_color, inner, side < 0 ? [opening(-d / 4)] : [opening(-d / 4), opening(d / 4)]));
+    over(wall_color, 0, 0, w, d, h, h + 1);
+    floor(0x75543a, 0, 0, w - 0.6, d - 0.6);
     cover(0, 0, w, d, h, 2.7, roof_color, wall_color);
     block(0x8a5140, w / 4, h + 1.7, d / 5, 0.8, 3, 0.8);
     block(pale_stone, w / 4, h + 3.2, d / 5, 1, 0.14, 1);
     [-1, 1].forEach(side => on_wall('front', side * (w / 2 - 0.1), h / 2, 0.24, h, 0.12, dark_wood));
     on_wall('front', 0, h - 0.08, w, 0.22, 0.12, dark_wood);
-    door_at();
-    [-w / 3, w / 3].forEach(along => window_at('front', along, 1.75));
-    window_at('back', 0, 1.75);
-    ['left', 'right'].forEach(face => [-d / 4, d / 4].forEach(along => window_at(face, along, 1.75)));
+    furniture.bed(tools, -w / 2 + 1.1, d / 2 - 1.6, 0);
+    furniture.wardrobe(tools, -w / 2 + 1.2, 0.35, 1);
+    furniture.stove(tools, w / 2 - 0.95, 0);
+    lamp(0, -0.6);
   },
 
-  // Two parts in the shape of an L.
-  corner({ w, d, h }, { solid, block, on_wall, window_at, door_at, cover, walls }, wall_color, roof_color) {
-    const front = d * 0.5, back = d - front, wing = w * 0.52, wing_x = -w / 2 + wing / 2, wing_z = d / 2 - back / 2, front_z = -d / 2 + front / 2;
-    solid(0, front_z, w, front, h + 0.8);
-    solid(wing_x, wing_z, wing, back, h + 0.8);
-    walls(wall_color, 0, front_z, w, front, h);
-    walls(wall_color, wing_x, wing_z, wing, back, h);
+  // Two parts in the shape of an L, with a room in each.
+  corner({ w, d, h }, tools, wall_color, roof_color, inner) {
+    const { block, on_wall, wall, door, opening, over, floor, cover, lamp } = tools;
+    const front = d * 0.5, back = d - front, wing = w * 0.52, wing_x = -w / 2 + wing / 2, wing_z = d / 2 - back / 2, front_z = -d / 2 + front / 2, wing_end = -w / 2 + wing;
+    wall(true, -d / 2 + 0.2, -w / 2, w / 2, -1, wall_color, inner, [door(0), opening(-w / 3.1), opening(w / 3.1)]);
+    wall(false, -w / 2 + 0.2, -d / 2 + 0.4, d / 2 - 0.4, -1, wall_color, inner, [opening(-d / 4), opening(d / 4)]);
+    wall(false, w / 2 - 0.2, -d / 2 + 0.4, -0.4, 1, wall_color, inner, [opening(front_z)]);
+    wall(true, -0.2, wing_end - 0.4, w / 2, 1, wall_color, inner, [door(3)]);
+    wall(true, -0.2, -w / 2 + 0.4, wing_end - 0.4, 1, inner, inner, [door(-2, 2.4)]);
+    wall(false, wing_end - 0.2, 0, d / 2 - 0.4, 1, wall_color, inner, [opening(d / 4 + 0.4)]);
+    wall(true, d / 2 - 0.2, -w / 2, wing_end, 1, wall_color, inner, [opening(wing_x)]);
+    over(wall_color, 0, front_z, w, front, h, h + 0.8);
+    over(wall_color, wing_x, wing_z, wing, back, h, h + 0.8);
+    floor(0x6f5138, 0, front_z, w - 0.6, front - 0.4);
+    floor(0x7b5f45, wing_x, wing_z - 0.2, wing - 0.6, back);
     cover(0, front_z, w, front, h, 2.1, roof_color, wall_color, true);
     cover(wing_x, biome.flat_roofs ? wing_z : wing_z - front / 4, wing, biome.flat_roofs ? back : back + front / 2, h, 2, roof_color, wall_color);
     block(0x8a5140, w / 3, h + 1.3, front_z + 0.5, 0.8, 2.6, 0.8);
-    on_wall('front', 0, 2.95, 2.4, 0.14, 1.3, roof_color, 0.6);
-    [-1, 1].forEach(side => on_wall('front', side * 1.05, 1.45, 0.14, 2.9, 0.14, dark_wood, 1.1));
-    door_at();
-    [-w / 3, w / 3].forEach(along => window_at('front', along));
-    window_at('back', wing_x);
-    [-d / 4, d / 4].forEach(along => window_at('left', along));
-    window_at('right', front_z);
+    on_wall('front', 0, 3.3, 3.2, 0.14, 1.3, roof_color, 0.6);
+    [-1, 1].forEach(side => on_wall('front', side * 1.45, 1.6, 0.14, 3.3, 0.14, dark_wood, 1.1));
+    furniture.table(tools, w / 2 - 1.2, -d / 2 + 1.4, 0);
+    furniture.sofa(tools, -w / 2 + 0.95, front_z, 0, -1);
+    furniture.bed(tools, -w / 2 + 1.1, d / 2 - 1.6, 0);
+    furniture.shelf(tools, wing_end - 1.45, d / 2 - 0.7, 1);
+    lamp(0, front_z);
+    lamp(wing_x, wing_z);
   },
 
-  // Two floors with a balcony over the door.
-  tall({ w, d, h }, { solid, block, on_wall, window_at, door_at, cover, walls }, wall_color, roof_color) {
-    solid(0, 0, w, d, h + 0.6);
-    walls(wall_color, 0, 0, w, d, h);
+  // Two floors with a balcony over the door. Only the lower one is open.
+  tall({ w, d, h }, tools, wall_color, roof_color, inner) {
+    const { block, on_wall, window_at, wall, door, opening, over, floor, cover, lamp } = tools;
+    wall(true, -d / 2 + 0.2, -w / 2, w / 2, -1, wall_color, inner, [door(0), opening(-w / 3), opening(w / 3)]);
+    wall(true, d / 2 - 0.2, -w / 2, w / 2, 1, wall_color, inner, [door(1), opening(-w / 3)]);
+    [-1, 1].forEach(side => wall(false, side * (w / 2 - 0.2), -d / 2 + 0.4, d / 2 - 0.4, side, wall_color, inner, [opening(-d / 3.6), opening(d / 3.6)]));
+    over(wall_color, 0, 0, w, d, h, h + 0.6);
+    floor(0x7a5c40, 0, 0, w - 0.6, d - 0.6);
     cover(0, 0, w, d, h, 2.5, roof_color, wall_color, true);
-    ['front', 'back'].forEach(face => on_wall(face, 0, 3.15, w + 0.16, 0.24, 0.14, dark_wood));
-    ['left', 'right'].forEach(face => on_wall(face, 0, 3.15, d + 0.16, 0.24, 0.14, dark_wood));
-    on_wall('front', 0, 3.2, 3, 0.16, 1.2, dark_wood, 0.6);
-    on_wall('front', 0, 4.15, 3, 0.1, 0.1, dark_wood, 1.12);
-    for (let i = -3; i <= 3; i++) on_wall('front', i * 0.48, 3.7, 0.07, 0.95, 0.07, dark_wood, 1.12);
-    on_wall('front', 0, 4.35, 1.2, 2.2, 0.2, 0x6a4326);
+    ['front', 'back'].forEach(face => on_wall(face, 0, 3.35, w + 0.16, 0.24, 0.14, dark_wood));
+    ['left', 'right'].forEach(face => on_wall(face, 0, 3.35, d + 0.16, 0.24, 0.14, dark_wood));
+    on_wall('front', 0, 3.4, 3, 0.16, 1.2, dark_wood, 0.6);
+    on_wall('front', 0, 4.35, 3, 0.1, 0.1, dark_wood, 1.12);
+    for (let i = -3; i <= 3; i++) on_wall('front', i * 0.48, 3.9, 0.07, 0.95, 0.07, dark_wood, 1.12);
+    on_wall('front', 0, 4.55, 1.2, 2.2, 0.2, 0x6a4326);
     block(0x8a5140, w / 3.4, h + 1.8, 0.6, 0.9, 3, 0.9);
-    door_at();
-    [1.95, 4.7].forEach(y => {
-      [-w / 3, w / 3].forEach(along => { window_at('front', along, y); window_at('back', along, y); });
-      ['left', 'right'].forEach(face => [-d / 3.6, d / 3.6].forEach(along => window_at(face, along, y)));
-    });
+    [-w / 3, w / 3].forEach(along => { window_at('front', along, 4.9); window_at('back', along, 4.9); });
+    ['left', 'right'].forEach(face => [-d / 3.6, d / 3.6].forEach(along => window_at(face, along, 4.9)));
+    // Closed stairs to the upper floor, which also split the room.
+    const { solid, inside } = tools, long = w / 2 - 1.9;
+    solid(-w / 2 + 0.4 + long / 2, 0, long, 1.2, 3.35);
+    for (let i = 0; i < 6; i++) { const high = 3.2 * (i + 1) / 6; inside(i % 2 ? 0x6d4c32 : 0x7a5636, -1.6 - (i + 0.5) * long / 6 + 0.1, high / 2, 0, long / 6, high, 1.2); }
+    furniture.table(tools, w / 2 - 1.15, 0, 0);
+    furniture.wardrobe(tools, -w / 2 + 1.3, d / 2 - 0.85, 1);
+    furniture.shelf(tools, -w / 2 + 0.7, -d / 2 + 1.9, 0);
+    lamp(0, 0);
   },
 
-  // Long and low, with a row of posts.
-  barn({ w, d, h }, { solid, on_wall, window_at, door_at, cover, walls }, wall_color, roof_color) {
-    solid(0, 0, w, d, h + 1);
-    walls(wall_color, 0, 0, w, d, h);
+  // Long and low, with a row of posts. One large room with hay in it.
+  barn({ w, d, h }, tools, wall_color, roof_color, inner) {
+    const { on_wall, wall, door, opening, over, floor, cover, lamp } = tools, high = 3.9;
+    wall(true, -d / 2 + 0.2, -w / 2, w / 2, -1, wall_color, inner, [door(0, 2.4, 3.3)], high);
+    wall(true, d / 2 - 0.2, -w / 2, w / 2, 1, wall_color, inner, [door(1, 2.8, 3.4)], high);
+    [-1, 1].forEach(side => wall(false, side * (w / 2 - 0.2), -d / 2 + 0.4, d / 2 - 0.4, side, wall_color, inner, [-0.3, 0, 0.3].map(part => opening(part * d)), high));
+    over(wall_color, 0, 0, w, d, h, h + 1, high);
+    floor(0x6a5238, 0, 0, w - 0.6, d - 0.6);
     cover(0, 0, w, d, h, 2.5, roof_color, wall_color);
     ['left', 'right'].forEach(face => {
       for (let i = 0; i <= 5; i++) on_wall(face, -d / 2 + 0.15 + i * (d - 0.3) / 5, h / 2, 0.24, h, 0.16, dark_wood);
       on_wall(face, 0, h - 0.1, d, 0.24, 0.16, dark_wood);
-      [-0.3, -0.1, 0.1, 0.3].forEach(part => window_at(face, part * d, 2.3));
     });
-    on_wall('back', 0, 1.6, 3, 3.2, 0.18, white_trim);
-    on_wall('back', 0, 1.55, 2.7, 3, 0.24, 0x6a4326);
-    on_wall('back', 0, 1.55, 0.12, 3, 0.3, white_trim);
-    door_at();
+    furniture.hay(tools, -w / 2 + 1.15, -d / 5, 0, 3);
+    furniture.hay(tools, w / 2 - 1.1, d / 9, 0, 2);
+    furniture.hay(tools, -w / 2 + 1.15, d / 4, 0, 2);
+    furniture.boxes(tools, w / 2 - 1.05, -d / 3);
+    lamp(0, 0, high);
   }
 };
 
 function add_house(h) {
-  const tools = house_tools(h);
-  house_kinds[h.kind](h, tools, biome.walls[h.index % biome.walls.length], pick(biome.roofs));
+  const tools = house_tools(h), wall_color = biome.walls[h.index % biome.walls.length];
+  house_kinds[h.kind](h, tools, wall_color, pick(biome.roofs), dim([0xb9a88c, 0xa3a893, 0xb0988a, 0x9aa3a8][h.index % 4], 0.8));
   shape(tools.model.finish(), house_material, h.x, tools.base, h.z).rotation.y = h.turn * Math.PI / 2;
 }
 
@@ -1189,7 +1459,7 @@ function add_stone(area = null) {
   const base = Math.min(...[0, 1, 2, 3, 4, 5, 6, 7].map(i => land(x + Math.sin(i * 0.785) * r, z + Math.cos(i * 0.785) * r)));
   obstacles.push({ x, z, r, h, base, stone: true });
   const grey = real_color(pick(biome.rocks)), moss = real_color(biome.moss);
-  const geometry = new THREE.SphereGeometry(1, 40, 28), points = geometry.attributes.position, offset = seeded() * 50;
+  const geometry = new THREE.SphereGeometry(1, is_phone ? 22 : 36, is_phone ? 15 : 24), points = geometry.attributes.position, offset = seeded() * 50;
   geometry.rotateX(Math.PI / 2);
   const colors = [], tint = new THREE.Color();
   for (let i = 0; i < points.count; i++) {
@@ -1203,7 +1473,22 @@ function add_stone(area = null) {
   }
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geometry.computeVertexNormals();
-  shape(geometry, rock_material, x, base, z).rotation.y = seeded() * 6.28;
+  geometry.rotateY(seeded() * 6.28).translate(x, base, z);
+  stones.push({ geometry, base });
+}
+// All stones become one model. Their lower halves are under the ground, so they are left out.
+const stones = [];
+function join_stones() {
+  const lists = { position: [], normal: [], color: [] }, index = [];
+  stones.splice(0).forEach(({ geometry, base }) => {
+    const first = lists.position.length / 3, points = geometry.attributes.position, corners = geometry.index.array;
+    Object.entries(lists).forEach(([name, list]) => { for (const value of geometry.attributes[name].array) list.push(value); });
+    for (let i = 0; i < corners.length; i += 3) if ([0, 1, 2].some(k => points.getY(corners[i + k]) > base - 0.1)) index.push(first + corners[i], first + corners[i + 1], first + corners[i + 2]);
+  });
+  const geometry = new THREE.BufferGeometry();
+  Object.entries(lists).forEach(([name, list]) => geometry.setAttribute(name, new THREE.Float32BufferAttribute(list, 3)));
+  geometry.setIndex(index);
+  add_in_squares(geometry, rock_material);
 }
 
 function random_direction() {
@@ -1317,7 +1602,7 @@ const needles = leaf_material(ctx => {
 
 // Trees are painted into a kit. A kit holds one tree nearby, or a whole group of simpler ones on the hills.
 // Its tint changes the green of the leaves into the colours of the country.
-const make_kit = (tint = [1, 1, 1]) => ({ wood: make_model(), pine: make_cards(), broad: make_cards(), tint });
+const make_kit = (tint = [1, 1, 1]) => ({ wood: make_model(small_ball), pine: make_cards(), broad: make_cards(), tint });
 const kit_parts = kit => [[kit.wood, bark_material], [kit.pine, needles], [kit.broad, broad_leaves]].filter(([part]) => part.count()).map(([part, material]) => ({ geometry: part === kit.broad ? every_second_first(part.finish()) : part.finish(), material }));
 // Puts every second leaf card first, so half of them can be left out on slow computers. A card has 12 corners.
 function every_second_first(geometry) {
@@ -1476,7 +1761,7 @@ function make_trees() {
 function add_tree() {
   const kind = pick_by_weight(biome.kinds), { size, parts } = pick(tree_models[kind]), turn = seeded() * 6.28;
   const spot = free_place(size.r, size.crown || size.bare);
-  if (!spot) return;
+  if (!spot || near_cable(spot.x, spot.z, size.crown || size.bare, land(spot.x, spot.z) + (size.top || size.h))) return;
   const { x, z } = spot, base = land(x, z);
   obstacles.push({ x, z, base, ...size });
   place_parts(parts, x, base, z, true, turn);
@@ -1484,10 +1769,11 @@ function add_tree() {
 
 // Woods on the hills, in groups, so only the groups in view are drawn.
 function add_woods() {
-  for (let group = 0; group < biome.woods; group++) {
+  const woods = Math.round(biome.woods * 1.35);
+  for (let group = 0; group < woods; group++) {
     const tints = biome.tints.broad, kit = make_kit();
     for (let i = 0; i < 13; i++) {
-      const angle = (group + seeded()) / biome.woods * 6.283, away = half_size + 6 + seeded() ** 1.5 * 62;
+      const angle = (group + seeded()) / woods * 6.283, away = half_size + 6 + seeded() ** 1.5 * 62;
       const reach = away / edge_distance(Math.sin(angle), Math.cos(angle)), x = Math.sin(angle) * reach, z = Math.cos(angle) * reach;
       const at = new THREE.Vector3(x, land(x, z), z), crown = 2.6 + seeded() * 1.8, kind = pick_by_weight(biome.kinds);
       kit.tint = kind === 'broad' ? pick(tints) : biome.tints.pine[0];
@@ -1708,7 +1994,7 @@ function site_tools(site) {
   const { x, z, cos, sin, quarter } = site, angle = quarter * Math.PI / 2;
   const at = (lx, lz) => ({ x: x + lx * cos + lz * sin, z: z - lx * sin + lz * cos });
   return {
-    at, angle, wood: village_wood.add, plain: village_plain.add,
+    at, angle, quarter, cos, sin, wood: village_wood.add, plain: village_plain.add,
     stand: (lx = 0, lz = 0, turn = 0) => { const p = at(lx, lz); return stand(p.x, p.z, angle + turn); },
     solid: (lx, lz, w, d, h, more) => { const p = at(lx, lz); solid_box(p.x, p.z, w, d, h, quarter); Object.assign(obstacles[obstacles.length - 1], more); },
     pillar: (lx, lz, r, h, more) => { const p = at(lx, lz); solid_round(p.x, p.z, r, h); Object.assign(obstacles[obstacles.length - 1], more); },
@@ -1724,6 +2010,325 @@ function add_sandbags({ solid, stand, plain, hide }, lx, lz, count, along_x) {
   stand(lx, lz, along_x ? 0 : Math.PI / 2);
   for (let row = 0; row < 4; row++) for (let i = 0; i < count - row % 2; i++) plain(small_ball, [0x9c8a62, 0x8b7a55, 0xab9a70], [(i - (count - 1 - row % 2) / 2) * 0.62, 0.14 + row * 0.27, 0], [0.36, 0.19, 0.38]);
   hide(lx, lz + 1.4);
+}
+
+// ---- Building the tunnels ----
+// Inside, the light of the lamps and of the day at the openings is painted onto the rock.
+const tunnel_material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, map: rock_texture });
+const day_part = { morning: 0.8, noon: 0.95, sunset: 0.6, night: 0.1 };
+function build_tunnel(t) {
+  const main = (u, v) => tunnel_point(t, u, v), branch = (u, v) => tunnel_point(t, v, u * t.side);
+  const main_floor = u => t.floor(u, 0), branch_floor = u => t.floor(0, u * t.side);
+  // Solid rock: two walls all the way, and a roof where the hill is high enough.
+  const rock = (way, u0, u1, v0, v1, more) => {
+    const { x, z } = way((u0 + u1) / 2, (v0 + v1) / 2), along_x = (way === main) === t.along_x;
+    obstacles.push({ box: true, rock: true, x, z, w: along_x ? u1 - u0 : v1 - v0, d: along_x ? v1 - v0 : u1 - u0, base: land(x, z), h: 6, ...more });
+  };
+  [-1, 1].forEach(side => {
+    const parts = t.side === side ? [[-t.long, -tunnel_wide], [tunnel_wide, t.long]] : [[-t.long, t.long]];
+    parts.forEach(([a, b]) => rock(main, a, b, side > 0 ? tunnel_wide : -4.5, side > 0 ? 4.5 : -tunnel_wide));
+    if (t.side) rock(branch, tunnel_wide, t.wide, side > 0 ? tunnel_wide : -4.5, side > 0 ? 4.5 : -tunnel_wide);
+  });
+  rock(main, t.from, t.to, -2.6, 2.6, { room: tunnel_high });
+  if (t.side) rock(branch, 2.6, t.side_to, -2.6, 2.6, { room: tunnel_high });
+
+  const lamps = [], mouths = [main(t.from, 0), main(t.to, 0), ...(t.side ? [branch(t.side_to, 0)] : [])];
+  const frame = (way, floor, u, lamp) => {
+    const at = (v, y) => { const { x, z } = way(u, v); return [x, floor(u) + y, z]; };
+    village_wood.at(0, 0, 0);
+    [-1, 1].forEach(side => village_wood.beam(0x5a4128, at(side * 2.46, -0.3), at(side * 2.38, 3.95), 0.3));
+    village_wood.beam(0x664a2e, at(-2.6, 3.95), at(2.6, 3.95), 0.32);
+    if (!lamp) return;
+    const [x, y, z] = at(0, 3.5);
+    village_plain.at(0, 0, 0);
+    village_plain.beam(0x2c2f31, [x, y, z], [x, y + 0.4, z], 0.05);
+    village_light.at(0, 0, 0);
+    village_light.add(small_ball, 0xffc46a, [x, y, z], [0.14, 0.18, 0.14]);
+    add_glow(x, y, z, 3.4, 8);
+    lamps.push({ x, y, z });
+  };
+  const rows = (from, to, step) => Array.from({ length: Math.max(1, Math.round((to - from) / step)) + 1 }, (_, i, ) => from + (to - from) * i / Math.max(1, Math.round((to - from) / step)));
+  rows(t.from + 0.3, t.to - 0.3, 6.5).forEach((u, i, all) => frame(main, main_floor, u, i % 2 === 1 || all.length < 4));
+  if (t.side) rows(7, t.side_to - 0.3, 6).forEach((u, i, all) => frame(branch, branch_floor, u, i === 0 || i === all.length - 2));
+
+  const day = day_part[plan.time] * (plan.weather === 'clear' ? 1 : 0.75), stone = real_color(pick(biome.rocks)), soil = biome.white ? [0.2, 0.17, 0.14] : [0.27, 0.2, 0.13];
+  const light_at = ({ x, y, z }, own, face = 1) => {
+    const sky = Math.max(...mouths.map(o => Math.exp(-far_from(x, z, o) / 3.2))) * day, lamp = lamps.reduce((sum, o) => sum + 1 / (1.2 + Math.hypot(x - o.x, y - o.y, z - o.z) ** 2 * 0.24), 0);
+    return own.map((part, k) => part * face * 2 * (0.075 + sky * 1.1 + lamp * [1.25, 0.8, 0.42][k]));
+  };
+  const positions = [], colors = [], uvs = [];
+  const put = (corner, own, face) => { positions.push(corner.x, corner.y, corner.z); colors.push(...light_at(corner, own, face)); uvs.push(corner.u, corner.v); };
+  const quad = (a, b, c, d, own, face) => [a, b, c, b, d, c].forEach(corner => put(corner, own, face));
+  const ring = [[-2.58, -0.1], [-2.68, 1.4], [-2.62, 2.75], [-2.3, 3.7], [-1.2, 4.18], [0, 4.3], [1.2, 4.18], [2.3, 3.7], [2.62, 2.75], [2.68, 1.4], [2.58, -0.1]];
+  const ring_at = (way, floor, u) => ring.map(([v, y], i) => {
+    const flat = way(u, v), bump = i && i < 10 ? land_noise(flat.x * 1.3 + y * 3.1 + 90, flat.z * 1.3 - y * 2.3 + 90, 1.6) * 0.32 : 0, long = Math.hypot(v, y - 1.8) || 1;
+    const out = 1 + bump / long, place = way(u, v * out);
+    return { x: place.x, y: floor(u) + 1.8 + (y - 1.8) * out, z: place.z, u: u * 0.32, v: i * 0.42 };
+  });
+  const stone_part = stone.toArray().map(value => value * 0.9);
+  const tube = (way, floor, list, open = () => false) => {
+    let last = null;
+    list.forEach(u => {
+      const now = ring_at(way, floor, u);
+      if (last) for (let i = 0; i < 10; i++) if (!open((u + last.at) / 2, i)) quad(last.points[i], now[i], last.points[i + 1], now[i + 1], stone_part, i > 2 && i < 7 ? 0.8 : 1);
+      // The floor.
+      for (let i = 0; last && i < 8; i++) {
+        const spot = (u, i) => { const v = (i / 8 - 0.5) * 5.9, { x, z } = way(u, v); return { x, y: land(x, z) + 0.05, z, u: u * 0.4, v: v * 0.4 }; };
+        quad(spot(last.at, i), spot(u, i), spot(last.at, i + 1), spot(u, i + 1), soil, 1);
+      }
+      last = { at: u, points: now };
+    });
+  };
+  const steps = [...new Set([...rows(t.from, t.to, 1), ...(t.side ? [-tunnel_wide, tunnel_wide] : [])])].sort((a, b) => a - b);
+  // Where the side tunnel begins, there is no wall.
+  tube(main, main_floor, steps, (u, i) => t.side && Math.abs(u) < tunnel_wide && (t.side > 0 ? i > 6 : i < 3));
+  if (t.side) tube(branch, branch_floor, rows(2.2, t.side_to, 1));
+  const inside = new THREE.BufferGeometry();
+  [['position', positions, 3], ['color', colors, 3], ['uv', uvs, 2]].forEach(([name, list, size]) => inside.setAttribute(name, new THREE.Float32BufferAttribute(list, size)));
+  shape(inside, tunnel_material, 0, 0, 0);
+
+  // Rock around the openings, and beside the way to them.
+  const outside = [], tints = [], tint = new THREE.Color();
+  const face = (a, b, c, d, towards) => {
+    const side = new THREE.Vector3().crossVectors(new THREE.Vector3(b.x - a.x, b.y - a.y, b.z - a.z), new THREE.Vector3(c.x - a.x, c.y - a.y, c.z - a.z));
+    const right = side.x * (towards.x - a.x) + side.y * (towards.y - a.y) + side.z * (towards.z - a.z) > 0;
+    (right ? [a, b, c, b, d, c] : [a, c, b, b, c, d]).forEach(corner => {
+      outside.push(corner.x, corner.y, corner.z);
+      const shade = 0.72 + land_noise(corner.x + 300, corner.z + 40 + corner.y, 2.3) * 0.5;
+      tint.copy(stone).multiplyScalar(shade);
+      tints.push(tint.r, tint.g, tint.b);
+    });
+  };
+  const top_of = (way, u, v) => { const { x, z } = way(u, v); return hill_at(x, z); };
+  const cut = (way, floor, from, to, mouth) => {
+    [-1, 1].forEach(side => {
+      let last = null;
+      rows(from, to, 1).forEach(u => {
+        const high = Math.max(0.05, top_of(way, u, side * 3.6) - floor(u)), now = [[2.55, -0.4], [2.6, high * 0.4], [2.8, high * 0.78], [3.2, high + 0.1], [4.5, null]].map(([v, y], i) => {
+          const bump = i === 1 || i === 2 ? land_noise(u * 1.7 + 50 + i * 9, side * 40 + v + 60, 1.5) * 0.4 : 0, { x, z } = way(u, side * (v + bump));
+          return { x, y: y === null ? hill_at(x, z) + 0.02 : floor(u) + y, z };
+        });
+        if (last) for (let i = 0; i < 4; i++) face(last[i], now[i], last[i + 1], now[i + 1], { ...way(u, 0), y: floor(u) + 30 });
+        last = now;
+      });
+    });
+    const points = ring_at(way, floor, mouth), front = mouth + Math.sign(to + from - 2 * mouth) * 6, looks = { ...way(front, 0), y: floor(mouth) + 2 };
+    const around = [[-4.6, 0], [-4.6, 1.6], [-4.6, 3.2], [-4.6, null], [-2.2, null], [0, null], [2.2, null], [4.6, null], [4.6, 3.2], [4.6, 1.6], [4.6, 0]].map(([v, y]) => {
+      const { x, z } = way(mouth, v), top = hill_at(x, z) + 0.1;
+      return { x, y: y === null ? top : Math.min(top, floor(mouth) + y), z };
+    });
+    for (let i = 0; i < 10; i++) face(points[i], points[i + 1], around[i], around[i + 1], looks);
+    // Cut stones in an arch around the opening.
+    village_plain.at(0, 0, 0);
+    for (let i = 0; i < 15; i++) {
+      const part = (i + 0.5) / 15 * Math.PI, v = -Math.cos(part) * 3.05, y = 0.6 + Math.sin(part) ** 0.6 * 4.05, { x, z } = way(mouth + Math.sign(front - mouth) * 0.12, v), turn = way === main === t.along_x ? Math.PI / 2 : 0;
+      village_plain.add(cube, [0x8d8a83, 0x7a7770, 0x99958b][i % 3], [x, floor(mouth) + y, z], [0.95, 0.72, 0.5], [0, turn, (turn ? -1 : 1) * (Math.PI / 2 - part) * 0.9]);
+    }
+  };
+  cut(main, main_floor, -t.long, t.from, t.from);
+  cut(main, main_floor, t.to, t.long, t.to);
+  if (t.side) cut(branch, branch_floor, t.side_to, t.wide, t.side_to);
+  const around = new THREE.BufferGeometry();
+  around.setAttribute('position', new THREE.Float32BufferAttribute(outside, 3));
+  around.setAttribute('color', new THREE.Float32BufferAttribute(tints, 3));
+  around.computeVertexNormals();
+  shape(around, rock_material, 0, 0, 0);
+  // Nothing grows in front of the openings.
+  [[main, -t.long, t.from], [main, t.to, t.long], ...(t.side ? [[branch, t.side_to, t.wide]] : [])].forEach(([way, from, to]) => rows(from, to, 2).forEach(u => clear_places.push({ ...way(u, 0), r: 2.6 })));
+  [main(-t.long - 2, 0), main(t.long + 2, 0), ...(t.side ? [branch(t.wide + 2, 0)] : [])].forEach(place => clear_places.push({ ...place, r: 3.5 }));
+}
+
+// A wooden tower with two flights of stairs, a rail to hide behind and a roof.
+function build_tower(o) {
+  const { solid, pillar, stand, wood, plain, at } = site_tools(o), base = land(o.x, o.z), { high, cos, sin } = o, half_way = 5.2, rail = 1.05;
+  const old_wood = [0x7d5a38, 0x6f4f30, 0x8a6540], platform = { low: base + high - 0.35, stairs: true };
+  solid(0, 0, 6, 6, high, platform);
+  // One slope along the side, a landing in the corner, and a second slope along the back.
+  solid(4, -0.2, 2, 6.4, half_way, { slope: { x: sin, z: cos, length: 6.4 }, thin: 0.5, stairs: true });
+  solid(4, 4, 2, 2, half_way, { low: base + half_way - 0.35, stairs: true });
+  solid(0.8, 4, 4.4, 2, high, { slope: { x: -cos, z: sin, length: 4.4 }, rise_from: half_way, thin: 0.5, stairs: true });
+  solid(-2.4, 4, 2, 2, high, platform);
+  [[0, -2.9, 6, 0.2], [-2.9, 0, 0.2, 6], [2.9, 0, 0.2, 6], [1.6, 2.9, 2.8, 0.2]].forEach(([x, z, w, d]) => solid(x, z, w, d, high + rail, { low: base + high }));
+  [[-2.8, -2.8], [2.8, -2.8], [2.8, 2.8], [-2.8, 2.8]].forEach(([x, z]) => pillar(x, z, 0.17, high + 3.8));
+  [[4.8, 4.8, half_way], [-3.2, 4.8, high]].forEach(([x, z, h]) => pillar(x, z, 0.15, h));
+  solid(0, 0, 6.6, 6.6, high + 4.2, { low: base + high + 3.7 });
+
+  stand();
+  for (let i = 0; i < 10; i++) wood(cube, old_wood[i % 3], [-2.7 + i * 0.6, high - 0.06, 0], [0.57, 0.12, 6]);
+  [-2.6, 0, 2.6].forEach(z => wood(cube, 0x5a4128, [0, high - 0.24, z], [6, 0.24, 0.24]));
+  [[-2.8, -2.8], [2.8, -2.8], [2.8, 2.8], [-2.8, 2.8]].forEach(([x, z]) => village_wood.beam(0x5a4128, [x, -0.6, z], [x, high + 3.8, z], 0.34));
+  [[4.8, 4.8, half_way], [-3.2, 4.8, high], [4.8, 3.2, half_way], [3.2, 4.8, half_way]].forEach(([x, z, h]) => village_wood.beam(0x5a4128, [x, -0.6, z], [x, h, z], 0.24));
+  // Crossed beams between the legs.
+  [[-1, -1, 1, -1], [-1, -1, -1, 1], [1, -1, 1, 1], [-1, 1, 1, 1]].forEach(([ax, az, bx, bz]) => [[0.2, 4.4], [4.6, 9]].forEach(([low, top]) => {
+    village_wood.beam(0x6a4c2f, [ax * 2.8, low, az * 2.8], [bx * 2.8, top, bz * 2.8], 0.13);
+    village_wood.beam(0x6a4c2f, [bx * 2.8, low, bz * 2.8], [ax * 2.8, top, az * 2.8], 0.13);
+  }));
+  // Rails made of planks.
+  const rails = (ax, az, bx, bz, y, parts) => {
+    for (let i = 0; i < parts; i++) {
+      const a = i / parts, b = (i + 0.94) / parts;
+      [0.22, 0.55, 0.88].forEach((up, k) => village_wood.beam(old_wood[(i + k) % 3], [ax + (bx - ax) * a, y + up, az + (bz - az) * a], [ax + (bx - ax) * b, y + up, az + (bz - az) * b], 0.07, 0.28));
+    }
+  };
+  rails(-2.9, -2.9, 2.9, -2.9, high, 3);
+  rails(-2.9, -2.9, -2.9, 2.9, high, 3);
+  rails(2.9, -2.9, 2.9, 2.9, high, 3);
+  rails(0.2, 2.9, 2.9, 2.9, high, 2);
+  const stairs = (from, to, across, steps) => {
+    const step = [0, 1, 2].map(k => (to[k] - from[k]) / steps);
+    for (let i = 0; i < steps; i++) wood(cube, old_wood[i % 3], [from[0] + step[0] * (i + 0.5), from[1] + step[1] * (i + 0.5) - 0.02, from[2] + step[2] * (i + 0.5)], across ? [Math.abs(step[0]) + 0.07, 0.12, 1.96] : [1.96, 0.12, Math.abs(step[2]) + 0.07]);
+    [-0.95, 0.95].forEach(side => village_wood.beam(0x5a4128, across ? [from[0], from[1] - 0.22, from[2] + side] : [from[0] + side, from[1] - 0.22, from[2]], across ? [to[0], to[1] - 0.22, to[2] + side] : [to[0] + side, to[1] - 0.22, to[2]], 0.12, 0.3));
+  };
+  stairs([4, 0, -3.4], [4, half_way, 3], false, 16);
+  stairs([3, half_way, 4], [-1.4, high, 4], true, 13);
+  wood(cube, old_wood[0], [4, half_way - 0.08, 4], [2, 0.16, 2]);
+  wood(cube, old_wood[1], [-2.4, high - 0.08, 4], [2, 0.16, 2]);
+  rails(4.9, 3.1, 4.9, 4.9, half_way, 1);
+  rails(-3.3, 3.1, -3.3, 4.9, high, 1);
+  // The roof and a flag.
+  plain(new THREE.ConeGeometry(4.9, 1.7, 4), pick(biome.roofs), [0, high + 4.6, 0], [1, 1, 1], [0, Math.PI / 4, 0]);
+  wood(cube, 0x5a4128, [0, high + 3.74, 0], [6.4, 0.14, 6.4]);
+  village_wood.beam(0x4a3827, [0, high + 5.2, 0], [0, high + 8, 0], 0.09);
+  plain(cube, 0xc23b2e, [0.62, high + 7.5, 0], [1.2, 0.75, 0.04]);
+  if (plan.lit) {
+    const { x, z } = at(0, 0);
+    village_light.add(small_ball, 0xffc46a, [0, high + 3.4, 0], [0.13, 0.17, 0.13]);
+    add_glow(x, base + high + 3.4, z, 3.6);
+  }
+}
+
+// ---- Ziplines: from a tower or a high hill down to a village ----
+const hang_height = 2.45, zip_speed = 22;
+// A spot on the cable: 0 is the top and 1 is the end. It hangs down a little in the middle.
+const cable_at = (c, part) => ({ x: c.ax + (c.bx - c.ax) * part, y: c.ay + (c.by - c.ay) * part - c.long * 0.05 * part * (1 - part), z: c.az + (c.bz - c.az) * part });
+function plan_cables() {
+  const starts = shuffle([...towers.map(o => ({ x: o.x, z: o.z, y: land(o.x, o.z) + o.high, out: 3.1 })), ...mounds.filter(o => o.rocky).map(o => ({ x: o.x, z: o.z, y: land(o.x, o.z), out: 0, pole: true }))]);
+  const goals = [heart, ...houses, ...sites.filter(o => !['bridge', 'pond'].includes(o.kind))], free = (x, z, r, low, top) => !obstacles.some(o => gap(o, x, z) < r && top_at(o, x, z) > low && low_at(o, x, z) < top);
+  starts.forEach(from => {
+    if (cables.length >= 3) return;
+    const list = [];
+    goals.forEach(goal => [0, 1, 2, 3, 4, 5].forEach(i => {
+      const away = goal === heart ? 9 : goal.size ? goal.size + 2 : 10, x = Math.floor(goal.x + Math.sin(i * 1.047) * away) + 0.5, z = Math.floor(goal.z + Math.cos(i * 1.047) * away) + 0.5, long = far_from(x, z, from);
+      if (long > 34 && long < 96 && Math.max(Math.abs(x), Math.abs(z)) < half_size - 8) list.push({ x, z, long });
+    }));
+    list.sort((a, b) => Math.abs(a.long - 62) - Math.abs(b.long - 62));
+    const found = list.slice(0, 60).find(to => {
+      const way = { x: (to.x - from.x) / to.long, z: (to.z - from.z) / to.long }, ground = land(to.x, to.z);
+      const c = { ax: from.x + way.x * from.out, ay: from.y + 2.95, az: from.z + way.z * from.out, bx: to.x, by: ground + 2.9, bz: to.z, pole: !!from.pole, start_y: from.y, long: to.long - from.out };
+      const steep = (c.ay - c.by) / c.long;
+      if (steep < 0.07 || steep > 0.42 || in_water(to.x, to.z) || !free(to.x, to.z, 1.7, ground, ground + 3)) return false;
+      if (cables.some(o => far_from(o.bx, o.bz, to) < 18)) return false;
+      for (let away = 2.5; away < c.long - 0.5; away += 0.8) {
+        const { x, y, z } = cable_at(c, away / c.long), feet = y - hang_height;
+        if (land(x, z) > feet - (away > c.long - 9 ? -0.3 : 0.25) || surface(x, z) > feet || (away > 4 && !free(x, z, 0.9, feet - 0.2, y + 0.3))) return false;
+      }
+      cables.push(c);
+      return true;
+    });
+    if (!found) return;
+    // The lower part stays free of trees and stones.
+    const c = cables[cables.length - 1];
+    for (let away = 3; away < c.long; away += 3) { const spot = cable_at(c, away / c.long); if (spot.y - hang_height - surface(spot.x, spot.z) < 4.5) clear_places.push({ x: spot.x, z: spot.z, r: 1.3 }); }
+    clear_places.push({ x: c.ax, z: c.az, r: 3 });
+  });
+}
+// Trees keep their leaves away from the cables.
+const near_cable = (x, z, r, top) => cables.some(c => {
+  const dx = c.bx - c.ax, dz = c.bz - c.az, part = Math.max(0, Math.min(1, ((x - c.ax) * dx + (z - c.az) * dz) / (dx * dx + dz * dz))), spot = cable_at(c, part);
+  return Math.hypot(x - spot.x, z - spot.z) < r + 0.9 && spot.y - hang_height < top;
+});
+function build_cable(c) {
+  const pole = (x, z, y, high) => {
+    village_wood.at(0, 0, 0);
+    const across = { x: (c.bz - c.az) / c.long, z: -(c.bx - c.ax) / c.long };
+    [-0.75, 0.75].forEach(side => {
+      village_wood.beam(0x4a3827, [x + across.x * side, y - 0.6, z + across.z * side], [x + across.x * side, y + high, z + across.z * side], 0.2);
+      obstacles.push({ x: x + across.x * side, z: z + across.z * side, r: 0.12, h: high, base: y, flat: true });
+    });
+    village_wood.beam(0x5a4128, [x - across.x, y + high, z - across.z], [x + across.x, y + high, z + across.z], 0.2);
+  };
+  if (c.pole) pole(c.ax, c.az, land(c.ax, c.az), 3.1);
+  pole(c.bx, c.bz, land(c.bx, c.bz), 3.1);
+  village_plain.at(0, 0, 0);
+  const parts = Math.ceil(c.long / 5), spot = part => { const { x, y, z } = cable_at(c, part); return [x, y, z]; };
+  for (let i = 0; i < parts; i++) village_plain.beam(0x24282b, spot(i / parts), spot((i + 1) / parts), 0.07);
+  // Red cloth marks the start.
+  const { x, y, z } = cable_at(c, 0);
+  village_plain.add(cube, 0xd8402f, [x, y - 0.35, z], [0.5, 0.5, 0.05], [0, Math.atan2(c.bx - c.ax, c.bz - c.az), 0]);
+}
+
+// ---- Things to hide behind and in, out in the fields ----
+// Wooden boxes, some of them on top of others.
+function add_boxes(area = null) {
+  const spot = free_place(2, 0, area);
+  if (!spot) return;
+  const quarter = Math.floor(seeded() * 4), tools = site_tools({ ...spot, ...quarter_turn(quarter) });
+  const box = (lx, lz, size, up, turn) => {
+    tools.stand(lx, lz, turn);
+    village_wood.add(cube, 0x9a7445, [0, up + size / 2 - 0.04, 0], [size * 0.94, size * 0.98, size * 0.94]);
+    [-1, 1].forEach(a => [-1, 1].forEach(b => {
+      village_wood.add(cube, 0x6e4f2c, [a * size * 0.46, up + size / 2 - 0.04, b * size * 0.46], [0.11, size, 0.11]);
+      village_wood.add(cube, 0x6e4f2c, [0, up + size * (0.5 + a * 0.45), b * size * 0.47], [size, 0.1, 0.09]);
+    }));
+  };
+  tools.solid(-0.7, 0, 1.4, 1.4, 2.5);
+  box(-0.7, 0, 1.4, 0, 0);
+  box(-0.7, 0, 1.1, 1.4, 0.15);
+  tools.solid(0.75, 0.15, 1.3, 1.3, 1.3);
+  box(0.75, 0.15, 1.3, 0, 0);
+  if (seeded() < 0.6) { tools.solid(-0.4, 1.35, 1.2, 1.1, 1.15); box(-0.4, 1.35, 1.12, 0, 0); }
+  tools.hide(0, -1.6);
+}
+
+// An old lorry without its wheels, or a car.
+function add_wreck(area = null) {
+  const spot = free_place(3, 0, area);
+  if (!spot) return;
+  const lorry = seeded() < 0.5, { solid, stand, plain, wood, hide } = site_tools({ ...spot, ...quarter_turn(Math.floor(seeded() * 4)) }), color = [0x8a4a32, 0x4f6470, 0x74764a, 0x9a8a5e][Math.floor(seeded() * 4)], rust = 0x6b3f26, dark = 0x22262a;
+  if (lorry) {
+    solid(0, -2.2, 2.2, 1.9, 2.3);
+    solid(0, 1, 2.3, 4.3, 1.9);
+    stand();
+    plain(cube, [color, color, rust], [0, 1.3, -2.1], [2.1, 1.7, 1.6]);
+    plain(cube, color, [0, 0.95, -3.05], [1.9, 0.9, 0.6]);
+    plain(cube, dark, [0, 1.65, -2.93], [1.8, 0.7, 0.06]);
+    [-1, 1].forEach(side => { plain(cube, dark, [side * 1.06, 1.65, -2.1], [0.05, 0.6, 1]); plain(round(0.17, 0.06, 12), 0xd8d4c4, [side * 0.65, 1, -3.37], [1, 1, 1], [Math.PI / 2, 0, 0]); });
+    wood(cube, 0x6e4f2c, [0, 0.75, 1], [2.3, 0.18, 4.3]);
+    [-1, 1].forEach(side => { for (let i = 0; i < 3; i++) wood(cube, [0x7d5a38, 0x6f4f30, 0x8a6540][i], [side * 1.12, 1.05 + i * 0.36, 1], [0.08, 0.33, 4.3]); });
+    for (let i = 0; i < 3; i++) wood(cube, [0x7d5a38, 0x6f4f30, 0x8a6540][i], [0, 1.05 + i * 0.36, 3.12], [2.3, 0.33, 0.08]);
+    plain(small_ball, [0xcfa94e, 0xb98f3a], [0, 1.2, 1], [1, 0.75, 1.9]);
+    [[-1, -2.3], [1, -2.3], [1, 2.2]].forEach(([x, z]) => plain(round(0.5, 0.3, 16), dark, [x * 1.02, 0.42, z], [1, 1, 1], [0, 0, Math.PI / 2]));
+  } else {
+    solid(0, 0, 2.05, 4.3, 1.15);
+    solid(0, 0.25, 1.8, 2.1, 1.8);
+    stand();
+    plain(cube, [color, color, rust], [0, 0.72, 0], [1.95, 0.72, 4.2], [0.02, 0, 0.03]);
+    plain(cube, dark, [0, 1.36, 0.25], [1.62, 0.62, 1.95]);
+    plain(cube, [color, rust], [0, 1.7, 0.25], [1.66, 0.1, 1.85]);
+    [-0.68, 1.18].forEach(z => [-1, 1].forEach(side => plain(cube, color, [side * 0.8, 1.36, z], [0.1, 0.66, 0.12])));
+    plain(cube, 0x9aa0a4, [0, 0.55, -2.12], [1.8, 0.18, 0.08]);
+    [-1, 1].forEach(side => plain(round(0.15, 0.06, 12), 0xd8d4c4, [side * 0.68, 0.85, -2.12], [1, 1, 1], [Math.PI / 2, 0, 0]));
+    [[-1, -1.35], [1, -1.35], [-1, 1.4]].forEach(([x, z]) => plain(round(0.36, 0.24, 16), dark, [x * 0.92, 0.32, z], [1, 1, 1], [0, 0, Math.PI / 2]));
+    plain(round(0.36, 0.24, 16), dark, [1.7, 0.1, 1.9], [1, 1, 1], [0.1, 0, 0]);
+  }
+  hide(1.9, 0);
+  hide(-1.9, 0.5);
+}
+
+// A long row of bushes. Whoever stands in it can't be seen, and shots go through.
+function add_hedge(cards, area = null) {
+  const long = 6 + Math.floor(seeded() * 4), along_x = seeded() < 0.5, spot = free_place(long / 2 + 0.6, 0, area), tint = pick(biome.tints.bush);
+  if (!spot) return;
+  const hedge = { box: true, corn: true, hedge: true, ...spot, w: along_x ? long : 1.8, d: along_x ? 1.8 : long, h: 2.45 }, color = new THREE.Color();
+  plants.push(hedge);
+  for (let i = 0; i < long * 62; i++) {
+    // Most leaves are on the outside.
+    const side = Math.random() * 3.1, a = (Math.random() - 0.5) * long, [b, y] = side < 1 ? [-0.92, Math.random()] : side < 2 ? [0.92, Math.random()] : side < 3 ? [Math.random() * 1.8 - 0.9, 1] : [Math.random() * 1.6 - 0.8, Math.random()];
+    const x = spot.x + (along_x ? a : b), z = spot.z + (along_x ? b : a), out = new THREE.Vector3(along_x ? 0 : b, y > 0.95 ? 1 : 0.25, along_x ? b : 0).normalize();
+    const facing = out.clone().add(random_direction().multiplyScalar(0.8)).normalize(), right = random_direction().cross(facing).normalize(), up = right.clone().cross(facing), size = 0.3 + Math.random() * 0.18;
+    const shade = (0.5 + y * 0.6) * (0.85 + Math.random() * 0.3), center = new THREE.Vector3(x, land(x, z) + 0.15 + y * 2.2, z);
+    cards.add(center, right.multiplyScalar(size), up.multiplyScalar(size), out.setY(out.y + 0.4).normalize(), color.setRGB(shade * tint[0], shade * tint[1], shade * 0.75 * tint[2]));
+  }
 }
 
 const landmark_builders = {
@@ -1906,17 +2511,30 @@ const landmark_builders = {
     if (plan.lit) village_light.add(small_ball, 0xff8a2c, [0, 0.2, 0], [0.32, 0.4, 0.32]);
   },
 
-  barn({ solid, pillar, stand, plain, wood, hide }) {
-    const color = 0x8e3a2c;
-    solid(-1.5, 0, 10, 17, 7.2, { house: true });
+  barn({ pillar, stand, plain, wood, hide, at, angle, quarter, cos, sin }) {
+    const color = 0x8e3a2c, middle = at(-1.5, 0), hall = { ...middle, w: 10, d: 17, turn: quarter, cos, sin }, tools = house_tools(hall), high = 5.8;
+    // A large hall with a gate at both ends.
+    [-1, 1].forEach(end => tools.wall(true, end * 8.3, -5, 5, end, color, 0x5f4433, [tools.door(0, 3.6, 4)], high));
+    [-1, 1].forEach(side => tools.wall(false, side * 4.8, -8.1, 8.1, side, color, 0x5f4433, [-5, 0, 5].map(tools.opening), high));
+    tools.over(color, 0, 0, 10, 17, 6, 7.2, high);
+    tools.floor(0x5d4832, 0, 0, 9.4, 16.4);
+    [[-3.6, -4.8, 3], [3.7, -1.8, 2], [-3.6, 1.6, 2], [3.6, 4.6, 3]].forEach(([x, z, count]) => furniture.hay(tools, x, z, 0, count));
+    furniture.boxes(tools, 3.6, -6.4);
+    furniture.boxes(tools, -3.6, 6.2);
+    [-4, 4].forEach(z => tools.lamp(0, z, high));
+    const model = tools.model.finish();
+    shape(model, wood_material, middle.x, tools.base, middle.z).rotation.y = angle;
     stand(-1.5, 0);
-    wood(cube, color, [0, 2.7, 0], [10, 6.6, 17]);
     add_roof(wood, 0, 0, 10, 17, 6, 3.6, 0x54474a, color);
     for (let i = 0; i <= 10; i++) [-1, 1].forEach(side => wood(cube, 0x7b3024, [side * 5.02, 2.9, -8.4 + i * 1.68], [0.06, 6.2, 0.1]));
     [-1, 1].forEach(end => {
-      wood(cube, white_trim, [0, 2.2, end * 8.53], [4.6, 4.6, 0.08]);
-      wood(cube, 0x7b3024, [0, 2.1, end * 8.56], [4.2, 4.3, 0.1]);
-      [-1, 1].forEach(side => village_wood.beam(white_trim, [side * 2.05, 0.1, end * 8.63], [-side * 2.05, 4.1, end * 8.63], 0.18, 0.05));
+      wood(cube, white_trim, [0, 4.15, end * 8.53], [4.2, 0.24, 0.1]);
+      [-1, 1].forEach(side => {
+        // The gate stands open.
+        wood(cube, white_trim, [side * 1.95, 2, end * 8.53], [0.24, 4.2, 0.1]);
+        wood(cube, 0x7b3024, [side * 3.15, 2, end * 8.58], [2, 3.9, 0.1]);
+        village_wood.beam(white_trim, [side * 2.25, 0.2, end * 8.65], [side * 4.05, 3.8, end * 8.65], 0.16, 0.05);
+      });
       wood(cube, white_trim, [0, 7.2, end * 8.53], [1.5, 1.4, 0.08]);
       plain(cube, 0x2b2320, [0, 7.2, end * 8.56], [1.2, 1.1, 0.08]);
       [-4.95, 4.95].forEach(x => wood(cube, white_trim, [x, 3, end * 8.47], [0.24, 6.1, 0.24]));
@@ -2116,15 +2734,15 @@ const reed_leaves = leaf_material(ctx => {
   }
 });
 
-function add_corn(cards, wide, deep, reeds) {
-  const spot = free_place(reeds ? 3.6 : 4.9);
+function add_corn(cards, wide, deep, reeds, area = null) {
+  const spot = free_place(reeds ? 3.6 : 4.9, 0, area);
   if (!spot) return;
-  const field = { box: true, corn: true, reeds, ...spot, w: wide, d: deep, h: 2.6 }, color = new THREE.Color();
+  const field = { box: true, corn: true, reeds, ...spot, w: wide, d: deep, h: 2.6 }, color = new THREE.Color(), tint = (reeds && biome.reed_tint) || [1, 1, 1];
   plants.push(field);
   for (let a = 0.3 - wide / 2; a <= wide / 2 - 0.2; a += 0.7) {
     for (let b = 0.3 - deep / 2; b <= deep / 2 - 0.2; b += 0.53) {
       const x = spot.x + a + Math.random() * 0.16, z = spot.z + b + Math.random() * 0.16, tall = 1.28 + Math.random() * 0.16, turn = Math.random() * 3.14, shade = 0.8 + Math.random() * 0.4;
-      [0, 1.57].forEach(more => cards.add(new THREE.Vector3(x, land(x, z) + tall - 0.05, z), new THREE.Vector3(Math.cos(turn + more), 0, Math.sin(turn + more)).multiplyScalar(0.62), new THREE.Vector3(0, tall, 0), new THREE.Vector3(Math.sin(turn) * 0.4, 0.9, Math.cos(turn) * 0.4), color.setRGB(shade * 1.05, shade, shade * 0.8)));
+      [0, 1.57].forEach(more => cards.add(new THREE.Vector3(x, land(x, z) + tall - 0.05, z), new THREE.Vector3(Math.cos(turn + more), 0, Math.sin(turn + more)).multiplyScalar(0.62), new THREE.Vector3(0, tall, 0), new THREE.Vector3(Math.sin(turn) * 0.4, 0.9, Math.cos(turn) * 0.4), color.setRGB(shade * 1.05 * tint[0], shade * tint[1], shade * 0.8 * tint[2])));
     }
   }
 }
@@ -2173,11 +2791,17 @@ function plants_hide(from, to, height, climb, range) {
 
 // Remembers which obstacles are near each part of the arena, so most checks only look at a few of them.
 const part_size = 4, part_row = Math.ceil((half_size + 16) / 2), no_obstacles = [];
-let parts = [];
+let parts = [], field_parts = [];
+const fields_near = (x, z) => field_parts[Math.floor(z / 8 + 20) * 40 + Math.floor(x / 8 + 20)] || no_obstacles;
 function sort_obstacles() {
-  parts = Array.from({ length: part_row * part_row }, (_, i) => {
-    const x = (i % part_row + 0.5 - part_row / 2) * part_size, z = (Math.floor(i / part_row) + 0.5 - part_row / 2) * part_size;
-    return obstacles.filter(o => gap(o, x, z) < 3.9 + (o.crown || 0));
+  field_parts = Array.from({ length: 1600 }, (_, i) => plants.filter(o => o.corn && gap(o, (i % 40 - 19.5) * 8, (Math.floor(i / 40) - 19.5) * 8) < 5));
+  parts = Array.from({ length: part_row * part_row }, () => []);
+  obstacles.forEach(o => {
+    const more = 3.9 + (o.crown || 0), wide = (o.box ? o.w / 2 : o.r) + more, deep = (o.box ? o.d / 2 : o.r) + more;
+    const part = n => Math.max(0, Math.min(part_row - 1, Math.floor(n / part_size + part_row / 2)));
+    for (let j = part(o.z - deep); j <= part(o.z + deep); j++) for (let i = part(o.x - wide); i <= part(o.x + wide); i++) {
+      if (gap(o, (i + 0.5 - part_row / 2) * part_size, (j + 0.5 - part_row / 2) * part_size) < more) parts[j * part_row + i].push(o);
+    }
   });
 }
 function near_obstacles(x, z) {
@@ -2262,11 +2886,19 @@ function nearest_open(point) {
   return best;
 }
 
+// Free spots in the rooms of a house, the ones furthest from the front door first.
+function find_rooms() {
+  houses.forEach(h => {
+    const spot = (lx, lz) => ({ x: h.x + lx * h.cos + lz * h.sin, z: h.z - lx * h.sin + lz * h.cos });
+    h.inside = [[1, h.d / 2 - 2], [-2, h.d / 2 - 2.6], [0, 0], [1, 2.5], [0, -h.d / 4], [0, -h.d / 2 + 1.6]].map(([lx, lz]) => spot(lx, lz)).filter(({ x, z }) => open_squares[square_at(x, z)] && ceiling_at(x, z, land(x, z)) < Infinity);
+  });
+}
+
 // Small spots shut in between things can't be reached, so they don't count as open. Nobody starts there or tries to go there.
 function find_open_squares() {
   for (let i = 0; i < open_squares.length; i++) {
     const { x, z } = point_at(i);
-    open_squares[i] = Math.max(Math.abs(x), Math.abs(z)) < half_size - 1 && !near_obstacles(x, z).some(o => gap(o, x, z) < 0.85) ? 1 : 0;
+    open_squares[i] = Math.max(Math.abs(x), Math.abs(z)) < half_size - 1 && !near_obstacles(x, z).some(o => gap(o, x, z) < 0.85 && !overhead(o, x, z)) ? 1 : 0;
     wet_squares[i] = in_water(x, z) ? 1 : 0;
   }
   // Starts from the middle. When that is a closed corner, it looks for the biggest open part instead.
@@ -2386,6 +3018,13 @@ function make_roads() {
   [...houses.map(h => door_of(h, 1.2)), ...sites.filter(o => !['bridge', 'pond'].includes(o.kind)).map(o => ({ x: o.x - o.sin * (o.size - 1), z: o.z - o.cos * (o.size - 1) }))]
     .sort((a, b) => far_from(a.x, a.z, heart) - far_from(b.x, b.z, heart))
     .forEach(door => add_road(door, { ...closest(door, roads.flat()) }));
+  // Paths to the towers, and through the tunnels.
+  [...towers.map(o => ({ x: o.x + 4 * o.cos - 5 * o.sin, z: o.z - 4 * o.sin - 5 * o.cos })), ...tunnels.flatMap(t => [-1, 1].map(side => tunnel_point(t, side * (t.long + 1), 0))), ...tunnels.filter(t => t.side).map(t => tunnel_point(t, 0, t.side * (t.wide + 1)))]
+    .forEach(place => add_road(place, { ...closest(place, roads.flat()) }));
+  tunnels.forEach(t => {
+    roads.push([tunnel_point(t, -t.long - 1, 0), tunnel_point(t, t.long + 1, 0)]);
+    if (t.side) roads.push([tunnel_point(t, 0, 0), tunnel_point(t, 0, t.side * (t.wide + 1))]);
+  });
   under_corn.forEach(i => open_squares[i] = 1);
   road_grid.fill(6);
   roads.forEach(road => road.slice(1).forEach((point, i) => mark_road(road[i], point)));
@@ -2405,35 +3044,40 @@ function mark_road(a, b) {
 const road_distance = (x, z) => Math.min(grid_value(road_grid, x, z), Math.max(0, far_from(x, z, heart) - 3.2) + 1);
 
 // 1 in the middle of a road, 0 beside it, with a rough edge.
-const road_at = (x, z) => 1 - rise(1.1, 2.3, road_distance(x, z) + (layers(x / 120 + 0.5, z / 120 + 0.5, 48, 2) - 0.5) * 2);
+const road_at = (x, z) => tunnels.length && over_tunnel(x, z) ? 0 : 1 - rise(1.1, 2.3, road_distance(x, z) + (layers(x / 120 + 0.5, z / 120 + 0.5, 48, 2) - 0.5) * 2);
 
 // How well grass grows at a spot, from 0 to 1. Nothing grows on roads or under houses and stones.
-function grass_at(x, z) {
-  let free = 1 - road_at(x, z);
+function grass_at(x, z, path = road_at(x, z)) {
+  if (path >= 1 || (tunnels.length && in_cut(x, z))) return 0;
+  let free = 1 - path;
   near_obstacles(x, z).forEach(o => {
-    if (o.person) return;
+    if (o.person || o.rock) return;
     const reach = o.house ? 1.3 : o.stone || o.box ? 0.35 : 0.7;
     free = Math.min(free, Math.max(0, (gap(o, x, z) + (o.stone ? 0.15 : 0)) / reach));
   });
-  plants.forEach(o => { if (o.corn) free = Math.min(free, Math.max(0, gap(o, x, z) / 0.7)); });
+  if (free <= 0) return 0;
+  fields_near(x, z).forEach(o => free = Math.min(free, Math.max(0, gap(o, x, z) / 0.7)));
   const patch = layers(x / 120 + 0.5, z / 120 + 0.5, 12, 3);
   return free * Math.min(1, Math.max(0.12, (patch - 0.3) * 7));
 }
 
 // Grass, roads and bare soil are painted once into a picture that covers the arena.
-const paint_size = 420, paint_reach = half_size + 4, grass_growth = new Float32Array(paint_size * paint_size);
+const paint_size = 512, paint_reach = half_size + 4, grass_growth = new Float32Array(paint_size * paint_size);
 const paint_data = new Uint8Array(paint_size * paint_size * 4), ground_paint = finish_texture(new THREE.DataTexture(paint_data, paint_size, paint_size, THREE.RGBAFormat));
 ground_paint.wrapS = ground_paint.wrapT = THREE.ClampToEdgeWrapping;
 // How much of the ground picture's own colour is needed to get a colour.
 const share_of = color => Array.isArray(color) ? color : real_color(color).toArray().map((value, i) => value / ground_picture().average[i]);
 function paint_ground() {
-  const [road_paint, soil_paint, lush_paint] = [biome.paint.road, biome.paint.soil, biome.paint.lush].map(share_of), data = paint_data;
+  const [road_paint, soil_paint, lush_paint, rock_paint] = [biome.paint.road, biome.paint.soil, biome.paint.lush, biome.paint.rock].map(share_of), data = paint_data;
   for (let i = 0; i < paint_size * paint_size; i++) {
     const x = ((i % paint_size + 0.5) / paint_size * 2 - 1) * paint_reach, z = ((Math.floor(i / paint_size) + 0.5) / paint_size * 2 - 1) * paint_reach;
-    const grow = grass_growth[i] = grass_at(x, z), shade = 0.75 + 0.5 * layers(x / 120 + 0.5, z / 120 + 0.5, 7, 3);
-    const worn = road_at(x, z) * (0.8 + 0.2 * noise(x * 1.7, z * 1.7, 256));
+    // The steep sides of the hills are bare rock.
+    const on_hill = mounds.some(o => Math.abs(x - o.x) < o.reach && Math.abs(z - o.z) < o.reach), y = on_hill ? hill_at(x, z) : 0;
+    const rock = on_hill ? rise(0.75, 1.25, Math.hypot(hill_at(x + 1, z) - y, hill_at(x, z + 1) - y) + (noise(x * 0.9, z * 0.9, 256) - 0.5) * 0.5) : 0;
+    const path = road_at(x, z), grow = grass_growth[i] = grass_at(x, z, path) * (1 - rock), shade = 0.75 + 0.5 * layers(x / 120 + 0.5, z / 120 + 0.5, 7, 3);
+    const worn = path * (0.8 + 0.2 * noise(x * 1.7, z * 1.7, 256));
     for (let k = 0; k < 3; k++) {
-      const meadow = soil_paint[k] + (lush_paint[k] - soil_paint[k]) * grow;
+      const soil = soil_paint[k] + (rock_paint[k] - soil_paint[k]) * rock * 0.85, meadow = soil + (lush_paint[k] - soil) * grow;
       data[i * 4 + k] = Math.min(255, (meadow + (road_paint[k] - meadow) * worn) * shade * 51);
     }
     data[i * 4 + 3] = 255;
@@ -2549,9 +3193,48 @@ function make_ground() {
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geometry.setIndex(index);
   geometry.computeVertexNormals();
+  // Beside a tunnel the light follows the hill, not the cut.
+  tunnels.forEach(t => {
+    for (let a = -t.long - 1; a <= t.long + 1; a++) for (let b = -t.wide; b <= t.wide; b++) {
+      if (Math.abs(b) < 4 && !(t.side && Math.abs(a) < 4)) continue;
+      const { x, z } = tunnel_point(t, a, b), i = lines.indexOf(z) * row + lines.indexOf(x);
+      geometry.attributes.normal.setXYZ(i, ...hill_side(x, z));
+    }
+  });
 
   ground_material.map = ground_picture().map;
   add_in_squares(geometry, ground_material, mesh => mesh.castShadow = false);
+  tunnels.forEach(draw_hilltop);
+}
+// Which way the top of a hill faces.
+function hill_side(x, z) {
+  const side = new THREE.Vector3(hill_at(x - 1, z) - hill_at(x + 1, z), 2, hill_at(x, z - 1) - hill_at(x, z + 1)).normalize();
+  return [side.x, side.y, side.z];
+}
+// The ground over a tunnel, with the same colours as the ground around it.
+function draw_hilltop(t) {
+  const positions = [], normals = [], uvs = [], colors = [], index = [], cells = new Map();
+  const corner = (a, b) => {
+    const key = `${a},${b}`;
+    if (cells.has(key)) return cells.get(key);
+    const { x, z } = tunnel_point(t, a, b);
+    positions.push(x, hill_at(x, z), z);
+    normals.push(...hill_side(x, z));
+    uvs.push(x / 4.6, z / 4.6);
+    colors.push(1, 1, 1);
+    cells.set(key, positions.length / 3 - 1);
+    return positions.length / 3 - 1;
+  };
+  const cell = (a, b) => {
+    const [i, j, k, l] = [corner(a, b), corner(a + 1, b), corner(a, b + 1), corner(a + 1, b + 1)];
+    if (t.along_x) index.push(i, k, j, j, k, l); else index.push(i, j, k, j, l, k);
+  };
+  for (let a = t.from; a < t.to; a++) for (let b = -4; b < 4; b++) cell(a, b);
+  if (t.side) for (let out = 4; out < t.side_to; out++) for (let a = -4; a < 4; a++) cell(a, t.side > 0 ? out : -out - 1);
+  const geometry = new THREE.BufferGeometry();
+  [['position', positions, 3], ['normal', normals, 3], ['uv', uvs, 2], ['color', colors, 3]].forEach(([name, list, size]) => geometry.setAttribute(name, new THREE.Float32BufferAttribute(list, size)));
+  geometry.setIndex(index);
+  shape(geometry, ground_material, 0, 0, 0);
 }
 
 // Wild flowers in the meadows.
@@ -2578,11 +3261,11 @@ const petals = leaf_material(ctx => {
   });
 function add_flowers() {
   const cards = make_cards(), up = new THREE.Vector3(0, 0.3, 0), bright = new THREE.Color(1, 1, 1);
-  for (let i = 0; i < biome.flowers; i++) {
+  for (let i = 0; i < biome.flowers * 1.7; i++) {
     const x = (Math.random() - 0.5) * (half_size - 4) * 2, z = (Math.random() - 0.5) * (half_size - 4) * 2;
     if (grass_at(x, z) < 0.7 || in_water(x, z)) continue;
     const angle = Math.random() * 3.14;
-    [0, 1.57].forEach(turn => cards.add(new THREE.Vector3(x, land(x, z) + 0.27, z), new THREE.Vector3(Math.cos(angle + turn), 0, Math.sin(angle + turn)).multiplyScalar(0.38), up, new THREE.Vector3(0, 1, 0), bright));
+    [0, 1.57].forEach(turn => cards.add(new THREE.Vector3(x, surface(x, z) + 0.27, z), new THREE.Vector3(Math.cos(angle + turn), 0, Math.sin(angle + turn)).multiplyScalar(0.38), up, new THREE.Vector3(0, 1, 0), bright));
   }
   if (cards.count()) shape(cards.finish(), petals, 0, 0, 0).castShadow = false;
 }
@@ -2590,7 +3273,7 @@ function add_flowers() {
 // Grass blades fill a square that follows the player. The graphics card places, bends and fades them.
 const grass_size = 50, most_blades = 42000;
 // Red says how well grass grows, green is the height of the ground.
-const grass_map_size = 400, grass_data = new Float32Array(grass_map_size * grass_map_size * 4), grass_map = new THREE.DataTexture(grass_data, grass_map_size, grass_map_size, THREE.RGBAFormat, THREE.FloatType);
+const grass_map_size = 512, grass_data = new Float32Array(grass_map_size * grass_map_size * 4), grass_map = new THREE.DataTexture(grass_data, grass_map_size, grass_map_size, THREE.RGBAFormat, THREE.FloatType);
 grass_map.magFilter = grass_map.minFilter = renderer.extensions.get('OES_texture_float_linear') ? THREE.LinearFilter : THREE.NearestFilter;
 const grass_colors = { low: { value: new THREE.Color() }, high: { value: new THREE.Color() }, dry: { value: new THREE.Color() } };
 function fill_grass() {
@@ -2602,7 +3285,7 @@ function fill_grass() {
     // Where little grass grows, it stands in small groups.
     const group = grow < 0.5 ? rise(0.52, 0.72, layers(x / 40 + 0.5, z / 40 + 0.5, 11, 2)) * grow * 4 : grow;
     grass_data[i * 4] = growth * group * tall * (in_water(x, z) ? 0.25 : 1);
-    grass_data[i * 4 + 1] = land(x, z);
+    grass_data[i * 4 + 1] = surface(x, z);
   }
   grass_map.needsUpdate = true;
   grass_colors.low.value.setRGB(...low);
@@ -2856,8 +3539,8 @@ const glow_material = (() => {
   return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas), blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
 })();
 const lamp_spots = [];
-function add_glow(x, y, z, size) {
-  lamp_spots.push({ x, y, z });
+function add_glow(x, y, z, size, reach = 10) {
+  lamp_spots.push({ x, y, z, reach });
   const glow = new THREE.Sprite(glow_material);
   glow.position.set(x, y, z);
   glow.scale.setScalar(size);
@@ -2873,7 +3556,7 @@ sky_light.layers.enable(glow_layer);
 
 // Paints the light of all lamps and lit windows into the lamp map. Colours add up, and the last number is the height of the light.
 function paint_lamps(windows) {
-  const size = lamp_size, sum = new Float32Array(size * size * 4), lights = lamp_spots.map(o => ({ ...o, r: 1, g: 0.62, b: 0.28, reach: 10, power: 1 }));
+  const size = lamp_size, sum = new Float32Array(size * size * 4), lights = lamp_spots.map(o => ({ r: 1, g: 0.62, b: 0.28, power: 1, ...o }));
   if (windows) {
     const { position, color } = windows.attributes, seen = new Set();
     for (let i = 0; i < position.count; i += 6) {
@@ -3243,8 +3926,10 @@ function draw_world(time) {
   // Seen from above, behind the menu, fog and rain would hide the whole map.
   scene.fog.near = focus ? sky_now.near : Math.max(sky_now.near, 60);
   scene.fog.far = focus ? sky_now.far : Math.max(sky_now.far, 330);
-  rain.visible = !!focus && plan.weather === 'rain';
-  snowfall.visible = !!focus && plan.weather === 'snow';
+  // Nothing falls inside houses and tunnels.
+  const under_roof = !!focus && ceiling_at(camera.position.x, camera.position.z, camera.position.y - 1.5) < Infinity;
+  rain.visible = !!focus && plan.weather === 'rain' && !under_roof;
+  snowfall.visible = !!focus && plan.weather === 'snow' && !under_roof;
   weather_eye.value.copy(camera.position);
   weather_light.value = sky_now.drops;
   shine.eye_at.value.copy(camera.position);
@@ -3347,14 +4032,26 @@ function spawn_away(area, list) {
   return Array.from({ length: 12 }, () => spawn(area)).reduce((best, place) => space(place) > space(best) ? place : best);
 }
 
+// The lowest thing over somebody's head.
+function ceiling_at(x, z, y) {
+  let ceiling = Infinity;
+  near_obstacles(x, z).forEach(o => {
+    if (gap(o, x, z) > 0.45) return;
+    const low = low_at(o, x, z);
+    if (low > y + 1 && low < ceiling) ceiling = low;
+  });
+  return ceiling;
+}
+
 // Only the player can climb. Someone already touching an obstacle may always move away from it.
 function can_stand(p, x, z) {
-  const reach = (p.y || 0) + (p === me ? step_height : 0.1);
+  const reach = (p.y || 0) + (p === me ? step_height : 0.1), head = (p.y || 0) + body_height;
   return near_obstacles(x, z).every(o => {
     const distance = gap(o, x, z);
-    if (distance >= 0.6) return true;
+    if (distance >= 0.6 || low_at(o, x, z) >= head) return true;
     const top = top_at(o, x, z);
-    return top <= reach || (distance >= gap(o, p.x, p.z) && top <= top_at(o, p.x, p.z));
+    // The stairs of a tower are steep.
+    return top <= reach + (o.stairs && p === me ? 0.2 : 0) || (distance >= gap(o, p.x, p.z) && top <= top_at(o, p.x, p.z));
   });
 }
 
@@ -3379,9 +4076,39 @@ function jump_and_fall(dt, jump) {
   }
   me.fall_speed -= gravity * dt;
   me.y = Math.max(floor, me.y + me.fall_speed * dt);
+  const highest = ceiling_at(me.x, me.z, me.y) - body_height - 0.05;
+  if (me.y > highest && highest >= floor) { me.y = highest; me.fall_speed = Math.min(0, me.fall_speed); }
   me.grounded = me.y === floor;
   if (me.grounded && me.fall_speed < -4) play_sound('land', me, { volume: Math.min(1, -me.fall_speed / 14) });
   if (me.grounded) me.fall_speed = 0;
+}
+
+// ---- Riding a zipline: jump at the top to hold on, and jump again to let go ----
+const cable_here = () => cables.find(c => Math.hypot(me.x - c.ax, me.z - c.az) < 2.3 && Math.abs(me.y - c.start_y) < 1.7);
+let zip_note = 0;
+function look_for_cable(jump) {
+  const cable = cable_here();
+  if (!cable) return false;
+  if (!jump) {
+    if (last_time > zip_note) show_note('Jump to ride the zipline', 1800);
+    zip_note = Math.max(zip_note, last_time + 4000);
+    return false;
+  }
+  me.zip = { cable, far: 0.5, speed: 7 };
+  me.sitting = false;
+  safe_left[me.id] = 0;
+  play_sound('click', me, { volume: 0.7 });
+  return true;
+}
+function ride_zip(dt, jump) {
+  const { cable, far, speed } = me.zip, now = Math.min(cable.long, far + speed * dt), { x, y, z } = cable_at(cable, now / cable.long), way = { x: (cable.bx - cable.ax) / cable.long, z: (cable.bz - cable.az) / cable.long };
+  Object.assign(me.zip, { far: now, speed: Math.min(zip_speed, speed + 22 * dt) });
+  Object.assign(me, { x, z, y: Math.max(floor_at(x, z, y - hang_height), y - hang_height), speed_x: way.x * speed, speed_z: way.z * speed, fall_speed: 0, grounded: false, low: 0 });
+  if (!jump && now < cable.long - 1.3) return;
+  me.zip = null;
+  me.speed_x *= 0.5;
+  me.speed_z *= 0.5;
+  play_sound('click', me, { volume: 0.5, rate: 0.8 });
 }
 
 const my_peer = () => (peers.find(p => p.sameTab) || { peer: 'solo' }).peer;
@@ -3444,7 +4171,8 @@ function can_see(from, to) {
   const range = Math.hypot(to.x - from.x, to.z - from.z), height = (from.y ?? land(from.x, from.z)) + aim_height(from), climb = (to.y ?? land(to.x, to.z)) + aim_height(to) - height;
   // Fog, rain, snow and darkness hide everyone who is further away.
   if (range > view_limit || smoke_hides(from, height, to, climb)) return false;
-  for (let distance = 0.5; distance < range; distance += 0.5) {
+  // The walls of houses are 0.4 thick, so no step may be longer than that.
+  for (let distance = 0.35; distance < range; distance += 0.35) {
     const part = distance / range;
     if (hits_solid(from.x + (to.x - from.x) * part, height + climb * part, from.z + (to.z - from.z) * part)) return false;
   }
@@ -3454,7 +4182,7 @@ function can_see(from, to) {
 // Stones are rounded, so shots can pass over their edges. Trees only stop shots at the trunk.
 const hits_obstacle = (x, y, z, margin = 0) => near_obstacles(x, z).some(o => {
   if (o.person) return false;
-  if (o.box) return gap(o, x, z) < margin && y < top_at(o, x, z) + margin;
+  if (o.box) return gap(o, x, z) < margin && y < top_at(o, x, z) + margin && y > low_at(o, x, z) - margin;
   const distance = Math.hypot(x - o.x, z - o.z);
   if (o.stone) return (distance / (o.r + margin)) ** 2 + ((y - o.base) / (o.h + margin)) ** 2 < 1;
   return distance < o.r + margin && y < o.base + o.h;
@@ -3901,6 +4629,7 @@ function add_grenade({ x, y, z, dx, dy, dz }, id, smoke = false) {
 }
 function throw_grenade(smoke = false) {
   const left = smoke ? 'smokes' : 'grenades', sent = smoke ? 'smoke' : 'thrown';
+  if (me.zip) return;
   if (!me[left]) return show_note(smoke ? 'No smoke bombs left' : 'No grenades left');
   if (last_time - (me.thrown_at ?? -1e9) < 700) return;
   me[left]--;
@@ -4109,7 +4838,7 @@ let middles = [], ring = null, wall = null, ring_told = '', next_sting = 0;
 function plan_circle() {
   const chance = own_chain(0x3c6ef372), places = [];
   for (let i = 0; i < 40; i++) {
-    const square = square_at((chance() - 0.5) * 110, (chance() - 0.5) * 110), place = point_at(square);
+    const square = square_at((chance() - 0.5) * 150, (chance() - 0.5) * 150), place = point_at(square);
     if (!open_squares[square]) continue;
     let space = 0;
     for (let x = -10; x <= 10; x += 2) for (let z = -10; z <= 10; z += 2) { const near = square_at(place.x + x, place.z + z); if (open_squares[near] && !wet_squares[near]) space++; }
@@ -4137,7 +4866,7 @@ function circle_at(age) {
 }
 const outside = p => !!ring && flat_distance(p, ring) > ring.r;
 // Where it is good to be: the circle of now, or the next one shortly before it closes. Null is the whole map.
-const safe_area = () => !ring ? null : ring.closing || ring.left < 20 ? ring.next : ring.r > 120 ? null : ring;
+const safe_area = () => !ring ? null : ring.closing || ring.left < 20 ? ring.next : ring.r > circle_start - 10 ? null : ring;
 const is_good_place = o => { const area = safe_area(); return !area || flat_distance(o, area) < Math.max(1.5, area.r - 2); };
 // A band that stands on the ground and goes up and down with the hills. It is low, because every dot of it has to be mixed with what is behind it.
 const wall_parts = 144, wall_low = 4, wall_high = 10;
@@ -4161,7 +4890,7 @@ function make_wall() {
 }
 let wall_at = '';
 function place_wall() {
-  wall.visible = !!ring && ring.r > 0.1 && ring.r < 129;
+  wall.visible = !!ring && ring.r > 0.1 && ring.r < circle_start - 1;
   // Only while the circle is closing there is something to move.
   const now = wall.visible ? `${world.code} ${ring.x} ${ring.z} ${ring.r}` : wall_at;
   if (now === wall_at) return;
@@ -4338,20 +5067,23 @@ function place_finds() {
   const chance = own_chain(0x5bd1e995), mix = list => list.map(o => [chance(), o]).sort((a, b) => a[0] - b[0]).map(([, o]) => o);
   const spot = (h, x, z) => ({ x: h.x + x * h.cos + z * h.sin, z: h.z - x * h.sin + z * h.cos });
   const open_at = ({ x, z }) => !!open_squares[square_at(x, z)], open_near = ({ x, z }) => [0, 1, -1].some(a => [0, 1, -1].some(b => open_at({ x: x + a, z: z + b })));
-  const roofs = houses.filter(h => h.kind === 'flat' && open_near(spot(h, h.w / 2 + 1, -h.d / 2 - 1.2))).map(h => ({ ...spot(h, 0, 0), y: land(h.x, h.z) + h.h }));
+  const roofs = [...houses.filter(h => h.kind === 'flat' && open_near(spot(h, h.w / 2 + 1, -h.d / 2 - 1.2))).map(h => ({ ...spot(h, 0, 0), y: land(h.x, h.z) + h.h })),
+    ...towers.map(o => ({ x: o.x, z: o.z, y: land(o.x, o.z) + o.high })), ...mounds.filter(o => o.rocky).map(o => ({ ...point_at(nearest_open({ x: o.x + 1.5, z: o.z + 1.5 })) })).map(o => ({ ...o, y: land(o.x, o.z) }))];
   const at_doors = houses.flatMap(h => [[-1.8, 1.4], [1.8, 1.4], [0, 1.8]].map(([side, out]) => spot(h, side, -h.d / 2 - out)).filter(open_at).slice(0, 1)).map(o => ({ ...o, y: land(o.x, o.z) }));
   const places = [], add = (list, space) => list.forEach(o => { if (places.length < sniper_places && places.every(other => flat_distance(o, other) > space)) places.push(o); });
   const lists = [mix(roofs), mix(at_doors)];
   [35, 15, 4].forEach(space => lists.forEach(list => add(list, space)));
   while (places.length < sniper_places) {
-    const o = point_at(nearest_open({ x: (chance() - 0.5) * 150, z: (chance() - 0.5) * 150 }));
+    const o = point_at(nearest_open({ x: (chance() - 0.5) * 200, z: (chance() - 0.5) * 200 }));
     places.push({ ...o, y: land(o.x, o.z) });
   }
   // The other things have chains of their own, so the snipers stay where they always were.
-  const guns = own_chain(0x1f83d9ab), doors_left = at_doors.map(o => [guns(), o]).sort((a, b) => a[0] - b[0]).map(([, o]) => o);
+  // One shotgun lies in a tunnel, and the others in the houses.
+  const guns = own_chain(0x1f83d9ab), ground = o => ({ ...o, y: land(o.x, o.z) }), doors_left = [...houses.flatMap(h => h.inside.slice(0, 1)).map(ground), ...at_doors.map(o => ({ ...o, late: 1 }))].map(o => [guns() + (o.late || 0), o]).sort((a, b) => a[0] - b[0]).map(([, o]) => o);
+  tunnels.slice(0, 1).forEach(t => places.push(ground(point_at(nearest_open(t)))));
   [30, 12, 3].forEach(space => doors_left.forEach(o => { if (places.length < chicken_item && places.every(other => flat_distance(o, other) > space)) places.push(o); }));
   while (places.length < chicken_item) {
-    const o = point_at(nearest_open({ x: (guns() - 0.5) * 140, z: (guns() - 0.5) * 140 }));
+    const o = point_at(nearest_open({ x: (guns() - 0.5) * 190, z: (guns() - 0.5) * 190 }));
     places.push({ ...o, y: land(o.x, o.z) });
   }
   places.push(chicken_place(places));
@@ -4369,7 +5101,7 @@ function place_finds() {
 function chicken_place(guns) {
   const chance = own_chain(0x5be0cd19), places = [];
   for (let i = 0; i < 90; i++) {
-    const square = square_at((chance() - 0.5) * 150, (chance() - 0.5) * 150), place = point_at(square);
+    const square = square_at((chance() - 0.5) * 205, (chance() - 0.5) * 205), place = point_at(square);
     if (!open_squares[square] || wet_squares[square] || guns.some(o => flat_distance(o, place) < 14)) continue;
     let hidden = in_plants(place.x, land(place.x, place.z) + 0.4, place.z) ? 6 : 0;
     for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) if (!open_squares[square_at(place.x + x, place.z + z)]) hidden++;
@@ -4436,7 +5168,7 @@ const barrels = [];
 function place_barrels() {
   const chance = own_chain(0x510e527f), places = [];
   for (let i = 0; i < 700 && places.length < barrel_places; i++) {
-    const square = square_at((chance() - 0.5) * 156, (chance() - 0.5) * 156), place = point_at(square);
+    const square = square_at((chance() - 0.5) * 212, (chance() - 0.5) * 212), place = point_at(square);
     let free = !places.some(o => flat_distance(o, place) < 13) && !finds.some(o => flat_distance(o, place) < 6) && (i > 450 || houses.some(h => flat_distance(h, place) < 17));
     for (let x = -3; free && x <= 3; x++) for (let z = -3; z <= 3; z++) { const near = square_at(place.x + x, place.z + z); if (!open_squares[near] || wet_squares[near]) free = false; }
     if (free) places.push(place);
@@ -5374,6 +6106,20 @@ function hold_rifle(body, p, dt) {
   body.flash.visible = body.kick > 0.62;
   if (body.flash.visible) body.flash.rotation.z = Math.random() * 6;
   show_emote(body, p, dt);
+  if (p.zip) hang_on(body, p);
+}
+
+// Both hands on the cable, and the gun on the back. The sound tells everyone nearby.
+function hang_on(body, p) {
+  const { tool } = body;
+  body.emote = null;
+  tool.position.set(0.42, 1.28 - body.drop, -0.27);
+  tool.rotation.set(-0.75, -Math.PI / 2, 0);
+  [-1, 1].forEach(side => place_hand(body, side, grip.set(side * 0.13, hang_height + 0.02 - body.drop, 0.05 + side * 0.1)));
+  body.flash.visible = false;
+  if (last_time < (body.zip_sound || 0)) return;
+  body.zip_sound = last_time + 210;
+  play_sound('whiz', p, { volume: 0.55, rate: 0.32, reach: 55 });
 }
 
 // The rifle goes on the back, and the hands are free. Running or shooting ends it.
@@ -5835,7 +6581,7 @@ function step_sound(p, speed, foot = 0) {
     return;
   }
   if (in_plants(p.x, (p.y || 0) + 0.8, p.z)) play_sound('leaves', p, { volume: volume * 1.3, reach: 26 * heard });
-  const hard = !on_ground || road_distance(p.x, p.z) < 1.5;
+  const hard = !on_ground || road_distance(p.x, p.z) < 1.5 || ceiling_at(p.x, p.z, p.y || 0) < Infinity;
   if (biome.white && on_ground && !hard) add_print(p, foot);
   play_sound(hard ? 'hard' : 'grass', p, { volume, reach: 24 * heard, rate: biome.white && !hard ? 0.65 : 1 });
 }
@@ -6161,7 +6907,7 @@ function update_civilians(dt, list) {
   civil_turn++;
   civilians.forEach((p, i) => {
     const distance = camera.position.distanceTo(p.mesh.position), every = distance < 45 ? 1 : 3;
-    p.mesh.visible = distance < 190;
+    p.mesh.visible = distance < (quality > 0 ? 190 : 95);
     p.late = (p.late || 0) + dt;
     if ((civil_turn + i) % every) return;
     const time = Math.min(0.15, p.late);
@@ -6197,10 +6943,11 @@ function find_cover(bot, threat) {
     [-0.35, 0, 0.35].forEach(lean => places.push({ x: o.x + Math.sin(away + lean) * (o.r + 1.3), z: o.z + Math.cos(away + lean) * (o.r + 1.3) }));
   });
   // Inside plants and ruins. Corn fields are big, so there are two places in each.
-  plants.forEach(o => (o.reeds ? [-1.4, 1.4] : o.corn ? [-2, 2] : [0]).forEach(side => places.push({ x: o.x + side, z: o.z })));
+  plants.forEach(o => (o.reeds ? [-1.4, 1.4] : o.corn && !o.hedge ? [-2, 2] : [0]).forEach(side => places.push({ x: o.x + side, z: o.z })));
   ruins.forEach(({ x, z }) => places.push({ x, z }));
   houses.forEach(h => {
     if (flat_distance(h, bot) > 40) return;
+    h.inside.slice(0, 2).forEach(({ x, z }) => places.push({ x, z }));
     [[-1, -0.6], [-1, 0], [-1, 0.6], [1, 0], [-0.5, -1], [0.5, -1], [-0.5, 1], [0.5, 1]].forEach(([a, b]) => {
       const x = a * (h.w / 2) + (Math.abs(a) === 1 ? a * 1.6 + (a > 0 ? 2 : 0) : 0), z = b * (h.d / 2) + (Math.abs(b) === 1 ? b * 1.6 : 0);
       places.push({ x: h.x + x * h.cos + z * h.sin, z: h.z - x * h.sin + z * h.cos });
@@ -6235,6 +6982,11 @@ function roam_goal(bot) {
     if (is_good_place(place)) return place;
   }
   const area = safe_area();
+  // Sometimes they look into a house, or walk through a tunnel.
+  if (Math.random() < 0.22) {
+    const near = [...houses.flatMap(h => h.inside.slice(0, 1)), ...tunnels].filter(o => flat_distance(o, bot) > 6 && flat_distance(o, bot) < 45 && is_good_place(o));
+    if (near.length) { const { x, z } = near[Math.floor(Math.random() * near.length)]; return point_at(nearest_open({ x, z })); }
+  }
   let goal = spawn(area);
   for (let i = 0; i < 6 && (flat_distance(goal, bot) < 12 || flat_distance(goal, bot) > 50); i++) goal = spawn(area);
   return goal;
@@ -6368,7 +7120,7 @@ function find_post(bot, threat) {
   }
   return null;
 }
-const blocked_near = (x, z) => near_obstacles(x, z).some(o => !o.person && gap(o, x, z) < 0.25 && o.h > 0.9);
+const blocked_near = (x, z) => near_obstacles(x, z).some(o => !o.person && gap(o, x, z) < 0.25 && o.h > 0.9 && !overhead(o, x, z));
 
 function duck(bot, time) {
   Object.assign(bot.post, { phase: 'down', left: time, shown: 0 });
@@ -6603,7 +7355,7 @@ function sync(time) {
   const is_host = me && host_peer() === my_peer(), just = (thing, at) => last_time - at < 1500 ? thing : null;
   room.presence({
     match: match && { id: match.id, code: match.code, age: round(match_age()) },
-    player: me && { id: me.id, name: me.name, type: me.type, x: fine(me.x), y: fine(me.y), z: fine(me.z), angle: fine(me.angle), pitch: fine(me.pitch), low: round(me.low), shooting: me.shooting, weapon: me.weapon === 1 ? 1 : 0, gun: me.weapon, shots: me.shots, kills, thrown: just(me.thrown, me.thrown_at), smoke: just(me.smoke, me.smoke_at), emote: just(me.emote, me.emote_at), ...(me.gold && { gold: true }), ...(me.hat && { hat: me.hat }) },
+    player: me && { id: me.id, name: me.name, type: me.type, x: fine(me.x), y: fine(me.y), z: fine(me.z), angle: fine(me.angle), pitch: fine(me.pitch), low: round(me.low), shooting: me.shooting, weapon: me.weapon === 1 ? 1 : 0, gun: me.weapon, zip: me.zip ? 1 : 0, shots: me.shots, kills, thrown: just(me.thrown, me.thrown_at), smoke: just(me.smoke, me.smoke_at), emote: just(me.emote, me.emote_at), ...(me.gold && { gold: true }), ...(me.hat && { hat: me.hat }) },
     bots: is_host ? bots.map(b => [fine(b.x), fine(b.z), fine(b.angle), b.generation, round(b.low), fine(b.pitch), last_time - b.last_shot < 300 ? 1 : 0, b.kills]) : null,
     hits: Object.fromEntries(Object.entries(hits).filter(([, value]) => value).map(([id, value]) => [id, fine(value)])),
     by: recent_blames(), log: recent_log()
@@ -6797,7 +7549,9 @@ const bangla = {
   'WASD or the arrow keys to move. Hold Shift to run. Mouse to turn and aim. Space to jump. Click or F to shoot. R to reload. Hold the right mouse button to look through the sniper\'s scope. Tap Ctrl or C to sit, and tap again to stand.': 'চলতে WASD বা তীর চিহ্নের বোতাম। দৌড়াতে Shift চেপে রাখো। ঘুরতে ও তাক করতে মাউস। লাফ দিতে Space। গুলি করতে ক্লিক বা F। রিলোড করতে R। স্নাইপারের স্কোপ দিয়ে দেখতে মাউসের ডান বোতাম চেপে রাখো। বসতে Ctrl বা C চাপো, আবার চাপলে দাঁড়াবে।',
   'G throws a grenade and E a smoke bomb. Q, the mouse wheel or 1, 2 and 3 change the weapon. T, Y and U: wave, laugh and dance. P turns auto play on or off. M turns the sound on or off. Esc opens the settings.': 'G দিয়ে গ্রেনেড আর E দিয়ে ধোঁয়া বোমা ছোড়ো। Q, মাউসের চাকা বা 1, 2 ও 3 দিয়ে অস্ত্র বদলাও। T, Y ও U: হাত নাড়া, হাসি ও নাচ। P দিয়ে অটো খেলা চালু বা বন্ধ। M দিয়ে শব্দ চালু বা বন্ধ। Esc দিয়ে সেটিংস খোলে।',
   'Left thumb: move, and push all the way to run. Right thumb: drag to turn and aim. You can also turn while you hold Shoot.': 'বাম আঙুল: চলো, আর পুরোটা ঠেললে দৌড়াবে। ডান আঙুল: টেনে ঘোরো ও তাক করো। গুলির বোতাম চেপে রেখেও ঘুরতে পারো।',
-  'Your headshots kill at once, but a shotgun has no headshots. A kill drops ammo: pick it up within 15 seconds. Snipers lie on roofs with stairs and at front doors, and shotguns lie at front doors. On the small map, snipers are blue and shotguns are orange.': 'মাথায় গুলি লাগলে শত্রু সাথে সাথে শেষ, তবে শটগানে হেডশট নেই। কিল করলে গুলি পড়ে থাকে: 15 সেকেন্ডের মধ্যে তুলে নাও। স্নাইপার থাকে সিঁড়িওয়ালা ছাদে ও বাড়ির দরজায়, আর শটগান থাকে বাড়ির দরজায়। ছোট ম্যাপে স্নাইপার নীল আর শটগান কমলা।',
+  'Your headshots kill at once, but a shotgun has no headshots. A kill drops ammo: pick it up within 15 seconds. Snipers lie on roofs with stairs, watchtowers, high hills and at front doors. Shotguns lie in houses and in a tunnel. On the small map, snipers are blue and shotguns are orange.': 'মাথায় গুলি লাগলে শত্রু সাথে সাথে শেষ, তবে শটগানে হেডশট নেই। কিল করলে গুলি পড়ে থাকে: 15 সেকেন্ডের মধ্যে তুলে নাও। স্নাইপার থাকে সিঁড়িওয়ালা ছাদে, ওয়াচটাওয়ারে, উঁচু পাহাড়ে ও বাড়ির দরজায়। শটগান থাকে বাড়ির ভেতরে আর একটি সুড়ঙ্গে। ছোট ম্যাপে স্নাইপার নীল আর শটগান কমলা।',
+  'Every house is open: go in and shoot through the windows. Tunnels lead through the hills. On a watchtower or a high hill with a red cloth, jump to ride the zipline, and jump again to let go. You can\'t shoot while you ride, but everyone can shoot at you.': 'সব বাড়ি খোলা: ভেতরে ঢুকে জানালা দিয়ে গুলি করা যায়। পাহাড়ের ভেতর দিয়ে সুড়ঙ্গ আছে। লাল কাপড় লাগানো ওয়াচটাওয়ার বা উঁচু পাহাড়ে লাফ দিলে জিপলাইনে চড়া যায়, আবার লাফ দিলে ছেড়ে দেওয়া যায়। চড়ার সময় তুমি গুলি করতে পারবে না, কিন্তু সবাই তোমাকে গুলি করতে পারবে।',
+  'Jump to ride the zipline': 'জিপলাইনে চড়তে লাফ দাও',
   'Nobody can see through smoke, not even bots. The player with the most kills has a bounty: a gold star on the small map shows where they are, and the reward is three times as much ammo. A golden chicken hides on every map. Listen for it!': 'ধোঁয়ার ভেতর দিয়ে কেউ দেখতে পায় না, বটরাও না। যার কিল সবচেয়ে বেশি, তার মাথার দাম আছে: ছোট ম্যাপে সোনালি তারা দেখায় সে কোথায়, আর তাকে মারলে তিন গুণ গুলি পাবে। প্রতিটি ম্যাপে একটি সোনার মুরগি লুকিয়ে আছে। কান পেতে শোনো!',
   'To heal, hide where no enemy can see you: behind walls and stones, standing in the corn, or sitting in a bush. The villagers are only working there, so nobody can hurt them.': 'জীবন ফেরাতে এমন জায়গায় লুকাও যেখানে কোনো শত্রু তোমাকে দেখতে পায় না: দেয়াল বা পাথরের পেছনে, ভুট্টা খেতে দাঁড়িয়ে, বা ঝোপে বসে। গ্রামের লোকেরা শুধু কাজ করছে, তাই কেউ তাদের আঘাত করতে পারে না।',
   'Bots': 'বট',
@@ -6936,6 +7690,7 @@ const bangla = {
   'Shaping the land': 'মাটি তৈরি হচ্ছে',
   'Building houses': 'বাড়ি বানানো হচ্ছে',
   'Building landmarks': 'বড় স্থাপনা বানানো হচ্ছে',
+  'Digging tunnels': 'সুড়ঙ্গ খোঁড়া হচ্ছে',
   'Filling the farms': 'খামার সাজানো হচ্ছে',
   'Placing stones': 'পাথর বসানো হচ্ছে',
   'Growing trees': 'গাছ বড় হচ্ছে',
@@ -7158,6 +7913,7 @@ function set_auto(on) {
 }
 
 function play_auto(list, dt) {
+  me.zip = null;
   think(me, list, dt);
   jump_and_fall(dt, me.stuck_time > 0.25);
   yaw += turn_between(yaw, me.angle) * Math.min(1, dt * 7);
@@ -7179,6 +7935,16 @@ function play_by_hand(list, dt) {
   const running = keys.shiftleft || keys.shiftright || stick.push >= 1;
   if (running && (forward || side)) me.sitting = false;
   me.low += ((me.sitting ? 1 : 0) - me.low) * Math.min(1, dt * 10);
+  // One press of the button is one jump on or off a cable.
+  const pressed = keys.space && !me.space_held;
+  me.space_held = !!keys.space;
+  if (me.zip) ride_zip(dt, pressed);
+  else if (look_for_cable(pressed)) ride_zip(dt, false);
+  if (me.zip) {
+    aim_rifle(place_camera(), list);
+    on_target = me.shooting = false;
+    return;
+  }
   const speed = (me.sitting ? sit_speed : running ? run_speed : walk_speed) * (stick.push > 0 ? Math.min(1, 0.35 + stick.push * 0.65) : 1);
 
   // Speed builds up and dies down over a moment instead of jumping, with less control in the air.
@@ -7512,7 +8278,7 @@ function paint_map() {
   // Sunny slopes are lighter, so hills and dips can be seen.
   for (let x = -half_size; x < half_size; x++) {
     for (let z = -half_size; z < half_size; z++) {
-      const light = Math.max(-1, Math.min(1, (land(x, z + 1) - land(x + 1, z)) * 1.6)) * 26 + land(x, z) * 2;
+      const light = Math.max(-1, Math.min(1, (surface(x, z + 1) - surface(x + 1, z)) * 1.6)) * 26 + surface(x, z) * 2;
       ink.fillStyle = in_water(x, z) ? '#4d6b73' : `rgb(${red_part + light},${green_part + light},${blue_part + light})`;
       ink.fillRect(x, z, 1.1, 1.1);
     }
@@ -7534,16 +8300,36 @@ function paint_map() {
   };
   plants.forEach(o => {
     if (!o.corn) return circle(o, o.r, colors.bush);
-    ink.fillStyle = o.reeds ? '#7d8a45' : '#c9b04a';
+    ink.fillStyle = o.hedge ? colors.bush : o.reeds ? '#7d8a45' : '#c9b04a';
     ink.fillRect(o.x - o.w / 2, o.z - o.d / 2, o.w, o.d);
   });
   obstacles.filter(o => o.stone).forEach(o => circle(o, o.r, colors.stone));
-  obstacles.filter(o => o.box).sort((a, b) => a.h - b.h).forEach(o => {
+  obstacles.filter(o => o.box && !o.rock).sort((a, b) => a.h - b.h).forEach(o => {
     ink.fillStyle = o.slope ? '#e4dfd2' : o.pale ? '#d9d2c0' : o.house ? '#b9573c' : o.ruin ? '#a7a294' : '#6b4c2d';
     ink.fillRect(o.x - o.w / 2, o.z - o.d / 2, o.w, o.d);
   });
   obstacles.filter(o => o.flat).forEach(o => circle(o, o.r, o.pale ? '#d9d2c0' : o.ruin ? '#a7a294' : '#8a6a3a'));
   obstacles.filter(o => o.crown || o.bare).forEach(o => circle(o, (o.crown || o.bare) * 0.8, o.crown || !biome.flat_roofs ? colors.tree : '#5e7a3a'));
+  // Tunnels are dark dashed lines, and ziplines are thin with a dot at the start.
+  const line = (a, b, color, width, dash = []) => {
+    ink.strokeStyle = color;
+    ink.lineWidth = width;
+    ink.setLineDash(dash);
+    ink.beginPath();
+    ink.moveTo(a.x, a.z);
+    ink.lineTo(b.x, b.z);
+    ink.stroke();
+    ink.setLineDash([]);
+  };
+  ink.lineCap = 'butt';
+  tunnels.forEach(t => {
+    line(tunnel_point(t, t.from, 0), tunnel_point(t, t.to, 0), 'rgba(30,26,22,.85)', 3.4, [2.6, 1.3]);
+    if (t.side) line(tunnel_point(t, 0, t.side * 2), tunnel_point(t, 0, t.side * t.side_to), 'rgba(30,26,22,.85)', 3.4, [2.6, 1.3]);
+  });
+  cables.forEach(c => {
+    line({ x: c.ax, z: c.az }, { x: c.bx, z: c.bz }, '#1d2226', 0.7);
+    circle({ x: c.ax, z: c.az }, 1.5, '#d8402f');
+  });
 }
 
 let map_turn = 0;
@@ -7602,7 +8388,7 @@ function draw_map(list) {
       ink.arc(x, y, o.r * scale, 0, 7);
       ink.stroke();
     };
-    if (ring.r < 129) draw(ring, '#49b2ff', 7);
+    if (ring.r < circle_start - 1) draw(ring, '#49b2ff', 7);
     if (ring.step < circle_steps.length) draw(ring.next, '#fff', 4);
     if (flat_distance(eye, ring.next) > ring.next.r) {
       const { x, y } = place(ring.next);
@@ -7672,7 +8458,7 @@ function draw_life() {
 
 // ---- Building a whole map, one step at a time, so the page can show how far it is ----
 // Anything that is far from every hiding place gets a stone or a bush. Returns how many places had nothing.
-const cover_cells = 6, cover_cell = half_size * 2 / cover_cells;
+const cover_cells = 8, cover_cell = half_size * 2 / cover_cells;
 function bare_places() {
   const covered = new Set(), mark = o => covered.add(`${Math.floor((o.x + half_size) / cover_cell)},${Math.floor((o.z + half_size) / cover_cell)}`);
   obstacles.filter(o => !o.person && o.h > 0.9 && (o.box || o.stone || o.flat)).forEach(mark);
@@ -7686,7 +8472,11 @@ function bare_places() {
 function map_problem() {
   const open = open_squares.reduce((sum, value) => sum + value, 0) / open_squares.length;
   if (open < 0.5) return `only ${Math.round(open * 100)}% of the ground can be reached`;
-  if (houses.length < 7) return `only ${houses.length} houses`;
+  if (houses.length < 9) return `only ${houses.length} houses`;
+  if (!tunnels.length || tunnels.some(t => !open_squares[square_at(t.x + 0.5, t.z + 0.5)])) return 'no good tunnel';
+  if (towers.length < 2 || !mounds.some(o => o.rocky)) return 'no high places';
+  if (cables.length < 2) return 'no room for ziplines';
+  if (houses.some(h => !h.inside.length)) return 'a house nobody can enter';
   if (sites.filter(o => o.kind !== 'pond').length < plan.landmarks.length) return 'no room for a landmark';
   if (bare_places().length) return 'a place without cover';
   if (sites.some(o => o.kind !== 'pond' && !open_squares[nearest_open(o)])) return 'a landmark nobody can reach';
@@ -7694,13 +8484,16 @@ function map_problem() {
 }
 
 let bush_cards = null, corn_cards = null, reed_cards = null;
+// The numbers of a country are for a map of 180 by 180.
+const more_of = ([least, most]) => Math.round(between(least, most) * 1.5);
 const times_do = (count, work) => { for (let i = 0; i < count; i++) work(i); };
 const build_steps = [
   ['Shaping the land', () => { plan_places(); shape_land(); }],
   ['Building houses', () => {
-    village_wood = make_model();
-    village_plain = make_model();
+    village_wood = make_model(small_ball);
+    village_plain = make_model(small_ball);
     village_light = make_model();
+    house_inside = make_model();
     houses.forEach(add_house);
     if (plan.layout === 'fort') add_fort();
     middle_builders[plan.middle]();
@@ -7709,23 +8502,36 @@ const build_steps = [
     sites.forEach(site => landmark_builders[site.kind](site_tools(site)));
     houses.forEach(add_yard);
   }],
+  ['Digging tunnels', () => {
+    tunnels.forEach(build_tunnel);
+    towers.forEach(build_tower);
+    plan_cables();
+    cables.forEach(build_cable);
+    mounds.forEach(o => times_do(o.rocky ? 9 : 4, i => {
+      const angle = (i + seeded() * 0.6) * 2.4, away = o.long * (0.42 + 0.4 * seeded());
+      add_stone({ x: o.x + Math.sin(angle) * away, z: o.z + Math.cos(angle) * away, size: 3 });
+    }));
+  }],
   ['Filling the farms', () => {
-    times_do(between(3, 8), add_shed);
+    times_do(between(5, 10), add_shed);
     shuffle([['chop', 4], ['hammer', 2], ['fork', 0], ['chop', 0], ['fork', 3], ['hammer', 4], ['chop', 2], ['fork', 1]]).slice(0, between(4, 8)).forEach(([work, look]) => add_workplace(work, look));
     [corn_cards, bush_cards, reed_cards] = [make_cards(), make_cards(), make_cards()];
-    times_do(between(...biome.corn), () => add_corn(corn_cards, 9, 7, false));
-    times_do(between(...biome.reeds), () => add_corn(reed_cards, 6, 5, true));
-    times_do(between(...biome.ruins), add_ruin);
+    times_do(more_of(biome.corn), () => add_corn(corn_cards, 9, 7, false));
+    times_do(more_of(biome.reeds) + (biome.wet ? 0 : between(9, 13)), () => add_corn(reed_cards, 6, 5, true));
+    times_do(more_of(biome.ruins), add_ruin);
+    times_do(between(7, 10), () => add_boxes());
+    times_do(between(5, 8), () => add_wreck());
+    times_do(biome.white || biome.flat_roofs ? between(3, 5) : between(8, 12), () => add_hedge(bush_cards));
   }],
   ['Placing stones', () => {
-    times_do(between(...biome.stones), () => add_stone());
-    times_do(between(2, 5), add_cart);
-    times_do(between(...biome.hay), add_hay);
+    times_do(more_of(biome.stones), () => add_stone());
+    times_do(between(4, 7), add_cart);
+    times_do(more_of(biome.hay), add_hay);
   }],
   ['Growing trees', make_trees],
   ['Planting', () => {
-    times_do(between(...biome.trees), add_tree);
-    times_do(between(...biome.bushes), () => add_bush(bush_cards));
+    times_do(more_of(biome.trees), add_tree);
+    times_do(more_of(biome.bushes), () => add_bush(bush_cards));
     times_do(3, () => bare_places().forEach((place, i) => i % 3 ? add_stone(place) : add_bush(bush_cards, place)));
   }],
   ['Planting the hills', add_woods],
@@ -7736,16 +8542,18 @@ const build_steps = [
     const border = half_size - 0.2;
     [[-1, -1, 1, -1], [1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1]].forEach(([ax, az, bx, bz]) => add_fence({ x: ax * border, z: az * border }, { x: bx * border, z: bz * border }, Math.round(half_size * 0.73), 1.25));
     add_in_squares(village_wood.finish(), wood_material);
+    join_stones();
   }],
   ['Putting it together', () => {
     add_in_squares(village_plain.finish(), house_material);
+    add_in_squares(house_inside.finish(), inside_material);
     const lights = village_light.count() ? shape(village_light.finish(), light_material, 0, 0, 0) : null;
     if (lights) { lights.castShadow = false; lights.layers.enable(glow_layer); }
     paint_lamps(lights?.geometry);
     add_beams();
-    village_wood = village_plain = village_light = corn_cards = bush_cards = reed_cards = null;
+    village_wood = village_plain = village_light = house_inside = corn_cards = bush_cards = reed_cards = null;
   }],
-  ['Making roads', () => { sort_obstacles(); find_open_squares(); make_roads(); }],
+  ['Making roads', () => { sort_obstacles(); find_open_squares(); find_rooms(); make_roads(); }],
   ['Painting the ground', paint_ground],
   ['Painting the ground', make_ground],
   ['Growing grass', () => { add_flowers(); fill_grass(); }],
@@ -7760,9 +8568,9 @@ function clear_world() {
   civilians.splice(0).forEach(p => remove_mesh(p.mesh));
   world_group.traverse(part => { if (part.isMesh) part.geometry.dispose(); });
   world_group.clear();
-  [obstacles, plants, houses, sites, clear_places, ruins, jobs, roads, turning, doors].forEach(list => list.length = 0);
+  [obstacles, plants, houses, sites, clear_places, ruins, jobs, roads, turning, doors, mounds, tunnels, towers, ditches, cables].forEach(list => list.length = 0);
   tree_models = {};
-  lamp_spots.length = 0;
+  lamp_spots.length = stones.length = 0;
   clear_prints();
   last_noise = null;
   danger = { x: 0, z: 0, time: -1e9 };
@@ -8366,12 +9174,16 @@ function open_room(name) {
   return new Promise((done, fail) => { first = { done, fail }; connect(); });
 }
 
+// Pages with the small old map would see other walls than this one, so they never meet in one room. The server knows version 2 rooms by another name,
+// and the room of an invitation is the same six letters moved on by some places.
+const map_version = 2;
+const invited_room = () => [...friends_room].map((letter, i) => { const all = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'; return all[(all.indexOf(letter) + 5 + i + map_version) % 36]; }).join('');
+const room_kinds = { endless: 'PU2', weekly: 'WE2', circle: 'CI2' };
 // Goes to the right room for the chosen way of playing. Returns a message when that is not possible.
 async function enter_room(another = false) {
   if (!server_address) return null;
-  // Rooms with a circle are called CIR, those with the rule of the week WEK, and endless ones PUB.
-  const kind = { endless: 'PUB', weekly: 'WEK' }[settings.rules] || 'CIR', alone = play_mode === 'alone' || play_mode === 'daily', old = room?.name || '';
-  const right = play_mode === 'friends' ? old === friends_room : old.length > 6 && old.startsWith(kind) && !another && room.joinable();
+  const mode = ['endless', 'weekly'].includes(settings.rules) ? settings.rules : 'circle', kind = room_kinds[mode], alone = play_mode === 'alone' || play_mode === 'daily', old = room?.name || '';
+  const right = play_mode === 'friends' ? old === invited_room() : old.length > 6 && old.startsWith(kind) && !another && room.joinable();
   if (!alone && room?.open?.() && right) return null;
   if (room?.start) { room.close(); room = null; }
   if (alone) return null;
@@ -8382,7 +9194,7 @@ async function enter_room(another = false) {
   try {
     for (let attempt = 0; ; attempt++) {
       try {
-        const name = play_mode === 'friends' ? friends_room : (await (await fetch(`${server_address}/find${kind === 'PUB' ? '' : `?mode=${kind === 'WEK' ? 'weekly' : 'circle'}&not=${old}`}`, { signal: AbortSignal.timeout(8000) })).json()).room;
+        const name = play_mode === 'friends' ? invited_room() : (await (await fetch(`${server_address}/find?map=${map_version}&mode=${mode}&not=${old}`, { signal: AbortSignal.timeout(8000) })).json()).room;
         room = await open_room(name);
         return null;
       } catch (error) {

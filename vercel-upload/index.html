@@ -281,8 +281,8 @@ footer .credit{flex-basis:100%;margin:0}
       <div><h3>Watch the small map</h3><p>The blue line is the circle now. The white one shows where it will close.</p></div>
       <div><h3>Aim for the head</h3><p>Your headshots kill at once.</p></div>
       <div><h3>Watch your ammo</h3><p>You start with 96 rounds. Everyone you kill drops more, but it is gone after 15 seconds.</p></div>
-      <div><h3>Find a sniper</h3><p>Three of them lie on every map, on roofs with stairs and at front doors. One hit is enough for a bot.</p></div>
-      <div><h3>Find a shotgun</h3><p>Three of them lie at front doors. It is very strong from close by and weak from far away.</p></div>
+      <div><h3>Find a sniper</h3><p>Three of them lie on every map: on roofs with stairs, watchtowers, high hills or at front doors. One hit is enough for a bot.</p></div>
+      <div><h3>Find a shotgun</h3><p>Two of them lie in houses and one in a tunnel. It is very strong from close by and weak from far away.</p></div>
       <div><h3>Throw a grenade</h3><p>It explodes after two and a half seconds. Walls stop the blast, and it can hurt you too.</p></div>
       <div><h3>Hide in smoke</h3><p>A smoke bomb makes a cloud for 14 seconds. Nobody can see through it, not even bots.</p></div>
       <div><h3>Hunt the bounty</h3><p>Everyone sees the player with the most kills on the small map. Whoever gets them finds three times as much ammo.</p></div>
@@ -292,7 +292,10 @@ footer .credit{flex-basis:100%;margin:0}
       <div><h3>Try the weekly mode</h3><p>Every Monday brings a new rule: only headshots hurt, it is always night, or everyone has a giant head.</p></div>
       <div><h3>Hide to heal</h3><p>You have 150 life and bots have 100. Stay where no enemy can see you for a few seconds, and yours comes back.</p></div>
       <div><h3>Use the plants</h3><p>Stand in the corn or sit in a bush, and enemies lose sight of you.</p></div>
-      <div><h3>Take the high ground</h3><p>Climb the stairs to reach the roofs.</p></div>
+      <div><h3>Take the high ground</h3><p>Climb the watchtowers, the rocky hills, and the stairs to the roofs.</p></div>
+      <div><h3>Go inside</h3><p>Every house is open. Hide behind the furniture and shoot through the windows.</p></div>
+      <div><h3>Ride the zipline</h3><p>Jump at the red cloth on a tower or a hill, and jump again to let go. You can't shoot on the way, but others can shoot at you.</p></div>
+      <div><h3>Take the tunnel</h3><p>Tunnels lead through the hills. On the small map they are dark dashed lines.</p></div>
       <div><h3>Leave the villagers</h3><p>They are only working there. Nobody can hurt them.</p></div>
       <div><h3>Keep going</h3><p>Kill again within six seconds for a double kill, and more. After every life you see how well you did.</p></div>
       <div><h3>Watch the bots</h3><p>Turn on auto play with P, or in the settings on a phone, and the game plays for you.</p></div>
@@ -413,9 +416,9 @@ const bangla = {
   'Watch your ammo': 'গুলির হিসাব রাখো',
   'You start with 96 rounds. Everyone you kill drops more, but it is gone after 15 seconds.': 'শুরুতে ৯৬টি গুলি থাকে। যাকে মারবে তার কাছ থেকে আরও পাবে, তবে ১৫ সেকেন্ড পরে তা আর থাকে না।',
   'Find a sniper': 'স্নাইপার খোঁজো',
-  'Three of them lie on every map, on roofs with stairs and at front doors. One hit is enough for a bot.': 'প্রতিটি ম্যাপে তিনটি আছে, সিঁড়িওয়ালা ছাদে ও বাড়ির দরজায়। একটি গুলিই একটি বটের জন্য যথেষ্ট।',
+  'Three of them lie on every map: on roofs with stairs, watchtowers, high hills or at front doors. One hit is enough for a bot.': 'প্রতিটি ম্যাপে তিনটি আছে: সিঁড়িওয়ালা ছাদে, ওয়াচটাওয়ারে, উঁচু পাহাড়ে বা বাড়ির দরজায়। একটি গুলিই একটি বটের জন্য যথেষ্ট।',
   'Find a shotgun': 'শটগান খোঁজো',
-  'Three of them lie at front doors. It is very strong from close by and weak from far away.': 'বাড়ির দরজায় তিনটি আছে। কাছ থেকে খুব শক্তিশালী, দূর থেকে দুর্বল।',
+  'Two of them lie in houses and one in a tunnel. It is very strong from close by and weak from far away.': 'দুটি আছে বাড়ির ভেতরে আর একটি সুড়ঙ্গে। কাছ থেকে খুব শক্তিশালী, দূর থেকে দুর্বল।',
   'Throw a grenade': 'গ্রেনেড ছোড়ো',
   'It explodes after two and a half seconds. Walls stop the blast, and it can hurt you too.': 'আড়াই সেকেন্ড পরে ফাটে। দেয়াল বিস্ফোরণ আটকায়, আর এতে তোমারও আঘাত লাগতে পারে।',
   'Hide in smoke': 'ধোঁয়ায় লুকাও',
@@ -429,7 +432,13 @@ const bangla = {
   'Use the plants': 'গাছপালা কাজে লাগাও',
   'Stand in the corn or sit in a bush, and enemies lose sight of you.': 'ভুট্টা খেতে দাঁড়াও বা ঝোপে বসো, শত্রু তোমাকে আর দেখতে পাবে না।',
   'Take the high ground': 'উঁচু জায়গা দখল করো',
-  'Climb the stairs to reach the roofs.': 'সিঁড়ি বেয়ে ছাদে ওঠো।',
+  'Climb the watchtowers, the rocky hills, and the stairs to the roofs.': 'ওয়াচটাওয়ারে, পাথুরে পাহাড়ে আর সিঁড়ি বেয়ে ছাদে ওঠো।',
+  'Go inside': 'ভেতরে ঢোকো',
+  'Every house is open. Hide behind the furniture and shoot through the windows.': 'সব বাড়ি খোলা। আসবাবের পেছনে লুকাও আর জানালা দিয়ে গুলি করো।',
+  'Ride the zipline': 'জিপলাইনে চড়ো',
+  'Jump at the red cloth on a tower or a hill, and jump again to let go. You can\'t shoot on the way, but others can shoot at you.': 'টাওয়ার বা পাহাড়ে লাল কাপড়ের কাছে লাফ দাও, ছাড়তে আবার লাফ দাও। চড়ার সময় তুমি গুলি করতে পারবে না, কিন্তু অন্যরা তোমাকে গুলি করতে পারবে।',
+  'Take the tunnel': 'সুড়ঙ্গ দিয়ে যাও',
+  'Tunnels lead through the hills. On the small map they are dark dashed lines.': 'পাহাড়ের ভেতর দিয়ে সুড়ঙ্গ আছে। ছোট ম্যাপে এগুলো কালো কাটা কাটা দাগ।',
   'Leave the villagers': 'গ্রামের লোকদের ছেড়ে দাও',
   'They are only working there. Nobody can hurt them.': 'তারা শুধু কাজ করছে। কেউ তাদের আঘাত করতে পারে না।',
   'Keep going': 'থেমো না',

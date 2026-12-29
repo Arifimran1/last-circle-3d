@@ -10,7 +10,7 @@ const finds = 15, chicken = 6, find_back = 90000, chicken_back = 600000;
 // and how close together two players have to be out to share the win.
 // Whoever is out can come back into the match until "rejoin_time". After that, being out is final, so the end of a match still counts.
 const join_time = 120000, come_back = 10000, same_moment = 600, rejoin_time = 300000;
-const server_version = 7; // The game page reads it to know what this server can do. The address of the server shows it too.
+const server_version = 8; // The game page reads it to know what this server can do. The address of the server shows it too.
 
 function origin_allowed(request, env) {
   const allowed = String(env.ALLOWED_ORIGINS || '').split(',').map(text => text.trim().replace(/\/$/, '')).filter(Boolean);
@@ -25,7 +25,7 @@ export default {
     // Quick play: a room where people are playing and there is still a place.
     if (pathname === '/find') {
       const wish = new URL(request.url).searchParams;
-      const room = await env.LOBBY.get(env.LOBBY.idFromName('lobby')).find({ circle: 'CIR', weekly: 'WEK' }[wish.get('mode')] || 'PUB', wish.get('not') || '');
+      const room = await env.LOBBY.get(env.LOBBY.idFromName('lobby')).find((wish.get('map') === '2' ? { circle: 'CI2', weekly: 'WE2', endless: 'PU2' } : { circle: 'CIR', weekly: 'WEK' })[wish.get('mode')] || 'PUB', wish.get('not') || '');
       return Response.json({ room }, { headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } });
     }
     if (pathname === '/top') return top_scores(new URL(request.url).searchParams.get('level'), env);
@@ -153,7 +153,8 @@ const random_name = length => Array.from(crypto.getRandomValues(new Uint8Array(l
 
 // Knows how many people are in every open room. Rooms of friends are never in this list.
 export class Lobby extends DurableObject {
-  // Rooms whose name starts with CIR play matches with one winner, and WEK is the same with the special rule of the week. The others, with PUB, are endless.
+  // Rooms whose name starts with CI play matches with one winner, and WE is the same with the special rule of the week. The others, with PU, are endless.
+  // Pages with the large map use names with a 2 (CI2, WE2, PU2), and older pages use CIR, WEK and PUB, because they would see different walls.
   async find(kind, not) {
     const now = Date.now(), rooms = [...await this.ctx.storage.list()].map(([name, value]) => ({ name, ...value }));
     // A room that was only just given to someone may still be empty.
@@ -181,14 +182,14 @@ function clean_player(player, peer) {
     weapon: player.weapon === 1 ? 1 : 0, ...(Number.isInteger(player.shots) && { shots: number(player.shots, 1e6) }), thrown: clean_throw(player.thrown),
     // Newer pages also send these. An older page doesn't know them and leaves them alone, so "weapon" stays as it was.
     ...([0, 1, 2].includes(player.gun) && { gun: player.gun }), ...(clean_throw(player.smoke) && { smoke: clean_throw(player.smoke) }),
-    ...(clean_emote(player.emote) && { emote: clean_emote(player.emote) }), ...(player.kills > 0 && Number.isInteger(player.kills) && { kills: number(player.kills) }), ...(player.gold === true && { gold: true }),
+    ...(clean_emote(player.emote) && { emote: clean_emote(player.emote) }), ...(player.kills > 0 && Number.isInteger(player.kills) && { kills: number(player.kills) }), ...(player.gold === true && { gold: true }), ...(player.zip === 1 && { zip: 1 }),
     ...(player.hat > 0 && Number.isInteger(player.hat) && { hat: number(player.hat, 50) })
   };
 }
 // A grenade: which throw it is, where it starts and how fast it flies.
 function clean_throw(thrown) {
   if (!thrown || typeof thrown !== 'object' || !Number.isInteger(thrown.n)) return null;
-  return { n: number(thrown.n, 1e6), x: number(thrown.x, 100), y: number(thrown.y, 100), z: number(thrown.z, 100), dx: number(thrown.dx, 40), dy: number(thrown.dy, 40), dz: number(thrown.dz, 40) };
+  return { n: number(thrown.n, 1e6), x: number(thrown.x, 200), y: number(thrown.y, 200), z: number(thrown.z, 200), dx: number(thrown.dx, 40), dy: number(thrown.dy, 40), dz: number(thrown.dz, 40) };
 }
 // A wave, a laugh or a dance: which one it is, and a number that is new every time.
 const clean_emote = emote => emote && Number.isInteger(emote.n) && [0, 1, 2].includes(emote.kind) ? { n: number(emote.n, 1e6), kind: emote.kind } : null;
@@ -287,7 +288,7 @@ export class Room extends DurableObject {
   }
   tell_lobby() {
     const closes = this.circle() && !this.match.over ? this.match.began + join_time - 5000 : 0;
-    if (/^(PUB|CIR|WEK).{6}$/.test(this.name || '')) this.ctx.waitUntil(this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).report(this.name, this.people.size, closes));
+    if (/^(PUB|CIR|WEK|PU2|CI2|WE2).{6}$/.test(this.name || '')) this.ctx.waitUntil(this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).report(this.name, this.people.size, closes));
   }
 
   async webSocketMessage(socket, text) {
@@ -323,9 +324,9 @@ export class Room extends DurableObject {
     const running = this.match && !this.match.over && [...this.people.values()].some(other => other !== person && (other.player || now - other.starting < 30000));
     if (!running) {
       if (!Number.isInteger(code) || code < 1 || code > highest_code) return;
-      const kind = this.name.length > 6 ? this.name.slice(0, 3) : '', with_circle = kind ? kind !== 'PUB' : mode === 'circle';
+      const kind = this.name.length > 6 ? this.name.slice(0, 2) : '', with_circle = kind ? kind !== 'PU' : mode === 'circle';
       // In public rooms the week decides about the special rule, and with friends the player who starts.
-      const special = kind === 'WEK' ? weekly_rule(now) : !kind && with_circle && weekly_rules.includes(rule) ? rule : null;
+      const special = kind === 'WE' ? weekly_rule(now) : !kind && with_circle && weekly_rules.includes(rule) ? rule : null;
       this.match = { id: random_name(10), code, began: now, ...(with_circle && { mode: 'circle', entered: [peer] }), ...(special && { rule: special }) };
       this.left.clear();
       this.out.clear();
