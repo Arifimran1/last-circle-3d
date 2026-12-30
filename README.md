@@ -11,6 +11,8 @@ A 3D battle royale shooter that runs in the browser, on computers and phones. Up
 - **Online multiplayer** with public rooms, private rooms for friends, and solo play against bots
 - **Generated maps** of 240 by 240 metres: a six-character code always builds the same valley, so maps can be shared
 - **Open houses, tunnels and watchtowers:** every ground floor can be entered, tunnels lead through the hills, and ziplines run from high places down to the villages
+- **Doors, chests and supply drops:** a closed door stops shots and looks, chests in the houses hold ammo and armour, and a plane drops three boxes with the best things
+- **Armour and sliding:** armour takes damage before life does, and a player who sits down while running slides
 - **Three kinds of match:** one winner, endless, and a weekly mode with a changing rule
 - **Come back after being out:** with other people, "Play again" puts a player back in the same match during the first five minutes
 - **Map of the day** with its own leaderboard
@@ -31,7 +33,8 @@ A 3D battle royale shooter that runs in the browser, on computers and phones. Up
 | Left click or F | Shoot |
 | Right mouse button | Sniper scope |
 | Space | Jump |
-| C or Ctrl | Sit or stand |
+| C or Ctrl | Sit or stand, and slide while running |
+| X | Open or close a door |
 | R | Reload |
 | Q, mouse wheel or 1 2 3 | Change weapon |
 | G / E | Grenade / smoke bomb |

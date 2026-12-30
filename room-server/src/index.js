@@ -4,13 +4,14 @@ import { DurableObject } from 'cloudflare:workers';
 
 const most_players = 28, send_every = 80, silent_time = 75000, longest_message = 60000, highest_code = 2147483646;
 // What lies on a map: 0 to 2 are snipers, 3 to 5 are shotguns, 6 is the golden chicken, and 7 to 14 are barrels that can explode.
+// 15 to 26 are the chests in the houses, and 27 to 29 the boxes that a plane drops.
 // "back" is how long it takes until one is there again. The chicken and the barrels stay away much longer.
-const finds = 15, chicken = 6, find_back = 90000, chicken_back = 600000;
+const finds = 30, chicken = 6, first_chest = 15, find_back = 90000, chicken_back = 600000, chest_back = 150000, most_doors = 80;
 // Matches with a circle: how long people can still come in, how long a lost player may take to come back,
 // and how close together two players have to be out to share the win.
 // Whoever is out can come back into the match until "rejoin_time". After that, being out is final, so the end of a match still counts.
 const join_time = 120000, come_back = 10000, same_moment = 600, rejoin_time = 300000;
-const server_version = 8; // The game page reads it to know what this server can do. The address of the server shows it too.
+const server_version = 9; // The game page reads it to know what this server can do. The address of the server shows it too.
 
 function origin_allowed(request, env) {
   const allowed = String(env.ALLOWED_ORIGINS || '').split(',').map(text => text.trim().replace(/\/$/, '')).filter(Boolean);
@@ -25,7 +26,7 @@ export default {
     // Quick play: a room where people are playing and there is still a place.
     if (pathname === '/find') {
       const wish = new URL(request.url).searchParams;
-      const room = await env.LOBBY.get(env.LOBBY.idFromName('lobby')).find((wish.get('map') === '2' ? { circle: 'CI2', weekly: 'WE2', endless: 'PU2' } : { circle: 'CIR', weekly: 'WEK' })[wish.get('mode')] || 'PUB', wish.get('not') || '');
+      const room = await env.LOBBY.get(env.LOBBY.idFromName('lobby')).find((/^[2-9]$/.test(wish.get('map')) ? { circle: `CI${wish.get('map')}`, weekly: `WE${wish.get('map')}`, endless: `PU${wish.get('map')}` } : { circle: 'CIR', weekly: 'WEK' })[wish.get('mode')] || 'PUB', wish.get('not') || '');
       return Response.json({ room }, { headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } });
     }
     if (pathname === '/top') return top_scores(new URL(request.url).searchParams.get('level'), env);
@@ -154,7 +155,7 @@ const random_name = length => Array.from(crypto.getRandomValues(new Uint8Array(l
 // Knows how many people are in every open room. Rooms of friends are never in this list.
 export class Lobby extends DurableObject {
   // Rooms whose name starts with CI play matches with one winner, and WE is the same with the special rule of the week. The others, with PU, are endless.
-  // Pages with the large map use names with a 2 (CI2, WE2, PU2), and older pages use CIR, WEK and PUB, because they would see different walls.
+  // Pages with the large map use names with the version of their map (CI2, CI3, ...), and the oldest pages use CIR, WEK and PUB, because they would see different walls.
   async find(kind, not) {
     const now = Date.now(), rooms = [...await this.ctx.storage.list()].map(([name, value]) => ({ name, ...value }));
     // A room that was only just given to someone may still be empty.
@@ -182,10 +183,12 @@ function clean_player(player, peer) {
     weapon: player.weapon === 1 ? 1 : 0, ...(Number.isInteger(player.shots) && { shots: number(player.shots, 1e6) }), thrown: clean_throw(player.thrown),
     // Newer pages also send these. An older page doesn't know them and leaves them alone, so "weapon" stays as it was.
     ...([0, 1, 2].includes(player.gun) && { gun: player.gun }), ...(clean_throw(player.smoke) && { smoke: clean_throw(player.smoke) }),
-    ...(clean_emote(player.emote) && { emote: clean_emote(player.emote) }), ...(player.kills > 0 && Number.isInteger(player.kills) && { kills: number(player.kills) }), ...(player.gold === true && { gold: true }), ...(player.zip === 1 && { zip: 1 }),
+    ...(clean_emote(player.emote) && { emote: clean_emote(player.emote) }), ...(player.kills > 0 && Number.isInteger(player.kills) && { kills: number(player.kills) }), ...(player.gold === true && { gold: true }), ...(player.zip === 1 && { zip: 1 }), ...(player.slide === 1 && { slide: 1 }), ...(clean_shield(player.shield) && { shield: clean_shield(player.shield) }),
     ...(player.hat > 0 && Number.isInteger(player.hat) && { hat: number(player.hat, 50) })
   };
 }
+// Armour: from which amount of damage on it begins, and how much it can take.
+const clean_shield = shield => Array.isArray(shield) && shield.length === 2 && shield.every(Number.isFinite) ? [number(shield[0], 1e7), Math.max(0, number(shield[1], 100))] : null;
 // A grenade: which throw it is, where it starts and how fast it flies.
 function clean_throw(thrown) {
   if (!thrown || typeof thrown !== 'object' || !Number.isInteger(thrown.n)) return null;
@@ -213,7 +216,8 @@ const clean_log = log => Array.isArray(log) ? log.slice(-30).filter(line => Arra
 export class Room extends DurableObject {
   people = new Map(); // One for each connection: who they are and the last thing they sent.
   left = new Map(); // The hits of people who left. Without them, everyone they hurt would be healthy again.
-  taken = {}; // When each sniper, each shotgun, the golden chicken and each barrel of this map is back.
+  taken = {}; // When each sniper, each shotgun, the golden chicken, each barrel and each chest of this map is back.
+  doors = new Set(); // The doors that are open. All others are closed.
   changed = new Set();
   gone = [];
   out = new Map(); // Who is out of this match with a circle, and since when. They can come back for some time.
@@ -274,7 +278,7 @@ export class Room extends DurableObject {
   }
 
   match_now = () => this.match && {
-    id: this.match.id, code: this.match.code, age: (Date.now() - this.match.began) / 1000, taken: this.taken_now(),
+    id: this.match.id, code: this.match.code, age: (Date.now() - this.match.began) / 1000, taken: this.taken_now(), doors: [...this.doors],
     ...(this.circle() && { mode: 'circle', ...(this.match.rule && { rule: this.match.rule }), entered: this.match.entered.length, over: this.match.over || null })
   };
   circle = () => this.match?.mode === 'circle';
@@ -288,7 +292,7 @@ export class Room extends DurableObject {
   }
   tell_lobby() {
     const closes = this.circle() && !this.match.over ? this.match.began + join_time - 5000 : 0;
-    if (/^(PUB|CIR|WEK|PU2|CI2|WE2).{6}$/.test(this.name || '')) this.ctx.waitUntil(this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).report(this.name, this.people.size, closes));
+    if (/^(PUB|CIR|WEK|(PU|CI|WE)[2-9]).{6}$/.test(this.name || '')) this.ctx.waitUntil(this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).report(this.name, this.people.size, closes));
   }
 
   async webSocketMessage(socket, text) {
@@ -304,16 +308,26 @@ export class Room extends DurableObject {
     if (message?.t === 'start') return this.start(socket, person, message);
     if (message?.t === 'p') this.update(socket, person, message);
     if (message?.t === 'take') this.take(socket, person, message);
+    if (message?.t === 'door') this.door(person, message);
   }
 
   // Two players can reach for the same thing. Whoever asks first gets it.
   take(socket, person, { m, item }) {
     if (!this.match || m !== this.match.id || !person.player || !Number.isInteger(item) || item < 0 || item >= finds) return;
     if (this.taken[item] > Date.now()) return;
-    const back = item >= chicken ? chicken_back : find_back;
+    // In a match with one winner, a chest can only be opened once.
+    const back = item >= first_chest && !this.circle() ? chest_back : item >= chicken ? chicken_back : find_back;
     this.taken[item] = Date.now() + back;
     this.send(socket, { t: 'yours', item });
     const text = JSON.stringify({ t: 'taken', item, left: back / 1000 });
+    this.people.forEach((other, line) => this.send(line, text));
+  }
+
+  // Everyone hears about a door in the same order, so it is open or closed for all of them.
+  door(person, { m, i, open }) {
+    if (!this.match || m !== this.match.id || !person.player || !Number.isInteger(i) || i < 0 || i >= most_doors || typeof open !== 'boolean' || this.doors.has(i) === open) return;
+    if (open) this.doors.add(i); else this.doors.delete(i);
+    const text = JSON.stringify({ t: 'door', i, open });
     this.people.forEach((other, line) => this.send(line, text));
   }
 
@@ -332,6 +346,7 @@ export class Room extends DurableObject {
       this.out.clear();
       this.away.clear();
       this.taken = {};
+      this.doors.clear();
       this.bots_left = null;
       this.people.forEach((other, line) => {
         other.player = null; other.bots = null; other.hits = {}; other.news = { player: null, hits: {} };

@@ -293,7 +293,12 @@ footer .credit{flex-basis:100%;margin:0}
       <div><h3>Hide to heal</h3><p>You have 150 life and bots have 100. Stay where no enemy can see you for a few seconds, and yours comes back.</p></div>
       <div><h3>Use the plants</h3><p>Stand in the corn or sit in a bush, and enemies lose sight of you.</p></div>
       <div><h3>Take the high ground</h3><p>Climb the watchtowers, the rocky hills, and the stairs to the roofs.</p></div>
-      <div><h3>Go inside</h3><p>Every house is open. Hide behind the furniture and shoot through the windows.</p></div>
+      <div><h3>Go inside</h3><p>You can enter every house. Hide behind the furniture and shoot through the windows.</p></div>
+      <div><h3>Close the door</h3><p>Doors open when you walk against them. Close one with X or the Door button, and nobody can see or shoot through it.</p></div>
+      <div><h3>Open the chests</h3><p>Most houses have one. Stand beside it for a moment to get ammo, armour and more.</p></div>
+      <div><h3>Reach the supply drop</h3><p>A plane drops three boxes in every match. Orange smoke shows where they land, and they hold the best things.</p></div>
+      <div><h3>Wear armour</h3><p>The blue bar takes the damage of shots and explosions before your life does. Headshots go past it.</p></div>
+      <div><h3>Slide</h3><p>Press the button for sitting while you run. You are low and fast, and you can shoot on the way.</p></div>
       <div><h3>Ride the zipline</h3><p>Jump at the red cloth on a tower or a hill, and jump again to let go. You can't shoot on the way, but others can shoot at you.</p></div>
       <div><h3>Take the tunnel</h3><p>Tunnels lead through the hills. On the small map they are dark dashed lines.</p></div>
       <div><h3>Leave the villagers</h3><p>They are only working there. Nobody can hurt them.</p></div>
@@ -434,7 +439,17 @@ const bangla = {
   'Take the high ground': 'উঁচু জায়গা দখল করো',
   'Climb the watchtowers, the rocky hills, and the stairs to the roofs.': 'ওয়াচটাওয়ারে, পাথুরে পাহাড়ে আর সিঁড়ি বেয়ে ছাদে ওঠো।',
   'Go inside': 'ভেতরে ঢোকো',
-  'Every house is open. Hide behind the furniture and shoot through the windows.': 'সব বাড়ি খোলা। আসবাবের পেছনে লুকাও আর জানালা দিয়ে গুলি করো।',
+  'You can enter every house. Hide behind the furniture and shoot through the windows.': 'সব বাড়িতে ঢোকা যায়। আসবাবের পেছনে লুকাও আর জানালা দিয়ে গুলি করো।',
+  'Close the door': 'দরজা বন্ধ করো',
+  'Doors open when you walk against them. Close one with X or the Door button, and nobody can see or shoot through it.': 'দরজার দিকে হাঁটলে দরজা খুলে যায়। X বা দরজা বোতাম দিয়ে বন্ধ করলে কেউ এর ভেতর দিয়ে দেখতে বা গুলি করতে পারবে না।',
+  'Open the chests': 'সিন্দুক খোলো',
+  'Most houses have one. Stand beside it for a moment to get ammo, armour and more.': 'বেশিরভাগ বাড়িতে একটি আছে। পাশে একটু দাঁড়ালেই গুলি, বর্ম আর আরও অনেক কিছু পাবে।',
+  'Reach the supply drop': 'রসদের বাক্সে পৌঁছাও',
+  'A plane drops three boxes in every match. Orange smoke shows where they land, and they hold the best things.': 'প্রতিটি ম্যাচে একটি প্লেন তিনটি বাক্স ফেলে। কোথায় নামবে তা কমলা ধোঁয়া দেখায়, আর সবচেয়ে ভালো জিনিস থাকে এগুলোতেই।',
+  'Wear armour': 'বর্ম পরো',
+  'The blue bar takes the damage of shots and explosions before your life does. Headshots go past it.': 'গুলি আর বিস্ফোরণের ক্ষতি আগে নীল দাগে লাগে, তারপর জীবনে। হেডশট বর্ম মানে না।',
+  'Slide': 'পিছলে যাও',
+  'Press the button for sitting while you run. You are low and fast, and you can shoot on the way.': 'দৌড়ানোর সময় বসার বোতাম চাপো। তখন তুমি নিচু আর দ্রুত, আর চলতে চলতে গুলিও করতে পারো।',
   'Ride the zipline': 'জিপলাইনে চড়ো',
   'Jump at the red cloth on a tower or a hill, and jump again to let go. You can\'t shoot on the way, but others can shoot at you.': 'টাওয়ার বা পাহাড়ে লাল কাপড়ের কাছে লাফ দাও, ছাড়তে আবার লাফ দাও। চড়ার সময় তুমি গুলি করতে পারবে না, কিন্তু অন্যরা তোমাকে গুলি করতে পারবে।',
   'Take the tunnel': 'সুড়ঙ্গ দিয়ে যাও',
@@ -488,7 +503,8 @@ const bangla = {
   'Walk right.': 'ডানে চলো।',
   'Hold it to run.': 'দৌড়াতে চেপে রাখো।',
   'Jump.': 'লাফ দাও।',
-  'Sit down. Tap again to stand up.': 'বসো। আবার চাপলে দাঁড়াবে।',
+  'Sit down. Tap again to stand up. While you run, it makes you slide': 'বসো। আবার চাপলে দাঁড়াবে। দৌড়ানোর সময় চাপলে পিছলে যাবে',
+  'Open or close a door': 'দরজা খোলো বা বন্ধ করো',
   'Move it to turn and aim. Click to shoot.': 'ঘুরতে ও তাক করতে নাড়াও। গুলি করতে ক্লিক করো।',
   'Hold it to look through the scope of the sniper.': 'স্নাইপারের স্কোপ দিয়ে দেখতে চেপে রাখো।',
   'Shoot.': 'গুলি করো।',
@@ -603,9 +619,9 @@ find('big').onkeydown = e => {
 // Keys: text on the key, what it does, key codes
 const rows = [
   [['W', 'Walk forward', 'KeyW'], ['A', 'Walk left', 'KeyA'], ['S', 'Walk back', 'KeyS'], ['D', 'Walk right', 'KeyD']],
-  [['Shift', 'Hold it to run', 'ShiftLeft ShiftRight'], ['Space', 'Jump', 'Space', 'long'], ['C or Ctrl', 'Sit down. Tap again to stand up', 'KeyC ControlLeft ControlRight']],
+  [['Shift', 'Hold it to run', 'ShiftLeft ShiftRight'], ['Space', 'Jump', 'Space', 'long'], ['C or Ctrl', 'Sit down. Tap again to stand up. While you run, it makes you slide', 'KeyC ControlLeft ControlRight']],
   [['Mouse', 'Move it to turn and aim. Click to shoot', ''], ['Right mouse button', 'Hold it to look through the scope of the sniper', ''], ['F', 'Shoot', 'KeyF']],
-  [['R', 'Reload', 'KeyR'], ['G', 'Throw a grenade', 'KeyG'], ['E', 'Throw a smoke bomb', 'KeyE'], ['Q', 'Change the weapon. The mouse wheel does the same', 'KeyQ'], ['1 2 3', 'Take the rifle, the sniper or the shotgun', 'Digit1 Digit2 Digit3'], ['T Y U', 'Wave, laugh or dance', 'KeyT KeyY KeyU'], ['Arrows', 'Move, the same as W A S D. In the settings you can use them to turn and aim', 'ArrowUp ArrowDown ArrowLeft ArrowRight']],
+  [['R', 'Reload', 'KeyR'], ['G', 'Throw a grenade', 'KeyG'], ['E', 'Throw a smoke bomb', 'KeyE'], ['X', 'Open or close a door', 'KeyX'], ['Q', 'Change the weapon. The mouse wheel does the same', 'KeyQ'], ['1 2 3', 'Take the rifle, the sniper or the shotgun', 'Digit1 Digit2 Digit3'], ['T Y U', 'Wave, laugh or dance', 'KeyT KeyY KeyU'], ['Arrows', 'Move, the same as W A S D. In the settings you can use them to turn and aim', 'ArrowUp ArrowDown ArrowLeft ArrowRight']],
   [['P', 'Auto play on or off', 'KeyP'], ['M', 'Sound on or off', 'KeyM'], ['Esc', 'Open the menu with the settings', 'Escape']]
 ];
 const by_code = {};

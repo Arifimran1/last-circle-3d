@@ -18,6 +18,16 @@ canvas{display:block}
 #map{display:none;width:min(180px,34vw);border-radius:50%;border:3px solid rgba(12,16,12,.7);box-shadow:0 2px 8px rgba(0,0,0,.4)}
 #life{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:none;align-items:center;gap:10px;padding:8px 14px;background:rgba(12,16,12,.6);border-radius:6px;color:#fff;font-weight:bold;font-size:18px;pointer-events:none}
 #life_bar{width:min(300px,50vw);height:16px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
+#armor_bar{display:none;height:6px;margin-bottom:3px;background:rgba(255,255,255,.2);border-radius:3px;overflow:hidden}
+#armor_bar div{height:100%;background:#5db7ff;transition:width .2s}
+#armor{display:none;align-items:center;gap:4px;color:#8fccff}
+#armor svg{width:14px;height:16px;fill:#5db7ff}
+#opening{display:none;position:fixed;left:50%;bottom:27%;transform:translateX(-50%);width:min(230px,44vw);height:26px;line-height:26px;text-align:center;font-size:14px;font-weight:bold;color:#fff;background:rgba(12,16,12,.65);border-radius:4px;overflow:hidden;pointer-events:none}
+#opening b{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(232,163,23,.75)}
+#opening span{position:relative}
+#door_note{position:fixed;left:50%;bottom:20%;transform:translateX(-50%);font-size:15px;font-weight:bold;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
+.touch #door_note{display:none}
+.touch #opening{bottom:34%}
 #life_fill{height:100%;background:#3ddc55;transition:width .2s}
 #life_value{min-width:3ch;text-align:right}
 #life.hurt #life_fill{background:#f0a020}
@@ -139,8 +149,8 @@ input,button{font:bold 15px monospace;padding:9px;border-radius:4px;border:2px s
 .pad{position:absolute;right:calc(var(--edge) + var(--x) * 1px);bottom:calc(var(--floor) + var(--y) * 1px);width:56px;height:56px;margin:0;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(12,16,12,.5);color:#fff;font:bold 12px monospace;display:flex;align-items:center;justify-content:center;touch-action:none}
 .pad.down{background:rgba(232,163,23,.85)}
 .pad[data-does=shoot]{width:84px;height:84px;font-size:15px;background:rgba(192,57,43,.6)}
-.pad[data-does=scope],.pad[data-does=swap],.pad[data-does=wave],.pad[data-does=laugh],.pad[data-does=dance]{display:none}
-.has_sniper .pad[data-does=scope],.has_second .pad[data-does=swap],.emotes .pad[data-does=wave],.emotes .pad[data-does=laugh],.emotes .pad[data-does=dance]{display:flex}
+.pad[data-does=door],.pad[data-does=scope],.pad[data-does=swap],.pad[data-does=wave],.pad[data-does=laugh],.pad[data-does=dance]{display:none}
+.near_door .pad[data-does=door],.has_sniper .pad[data-does=scope],.has_second .pad[data-does=swap],.emotes .pad[data-does=wave],.emotes .pad[data-does=laugh],.emotes .pad[data-does=dance]{display:flex}
 .lefty .pad{right:auto;left:calc(var(--other) + var(--x) * 1px)}
 .lefty #stick{left:auto;right:calc(var(--edge) + 22px)}
 .touch input{font-size:16px}
@@ -152,6 +162,7 @@ input,button{font:bold 15px monospace;padding:9px;border-radius:4px;border:2px s
 .touch:not(.playing) #menu_button{display:none}
 .touch #life{bottom:auto;top:8px;padding:5px 10px;font-size:14px;gap:7px}
 .touch #life_bar{width:min(170px,24vw);height:10px}
+.touch #armor_bar{height:5px;margin-bottom:2px}
 .touch #life_note{bottom:auto;top:calc(100% + 4px);font-size:12px}
 .touch #ammo{right:auto;left:50%;transform:translateX(-50%);bottom:var(--floor,14px);width:auto;padding:4px 10px;flex-wrap:nowrap;gap:6px}
 .touch #ammo_name{width:auto;font-size:11px;order:-1}
@@ -239,6 +250,7 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
   <button class="pad" data-does="shoot" style="--x:0;--y:6">Shoot</button>
   <button class="pad" data-does="jump" style="--x:6;--y:104">Jump</button>
   <button class="pad" data-does="sit" style="--x:98;--y:0">Sit</button>
+  <button class="pad" data-does="door" style="--x:164;--y:0">Door</button>
   <button class="pad" data-does="grenade" style="--x:102;--y:66">Bomb</button>
   <button class="pad" data-does="reload" style="--x:72;--y:132">Load</button>
   <button class="pad" data-does="swap" style="--x:8;--y:170">Swap</button>
@@ -251,8 +263,10 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
 </div>
 <div id="ammo"><span id="ammo_name"></span><span id="ammo_loaded"></span><span id="ammo_spare"></span><span id="ammo_bombs"><svg viewBox="0 0 15 17" aria-hidden="true"><path d="M5 0h5v3H5zM7.500 3.500a6 6.500 0 1 0 .01 0z"/></svg> <span id="ammo_grenades"></span> <svg class="smoke" viewBox="0 0 15 17" aria-hidden="true"><path d="M4 14a3.500 3.500 0 0 1-.5-6.900A4.200 4.200 0 0 1 11.500 6 4 4 0 0 1 11 14z"/></svg> <span id="ammo_smokes"></span></span></div>
 <div id="corner"><canvas id="map" width="360" height="360"></canvas><div id="hud"></div></div>
-<div id="life"><span>&#9829;</span><div id="life_bar"><div id="life_fill"></div></div><div id="life_value"></div><div id="life_note"></div></div>
+<div id="life"><span>&#9829;</span><div id="life_bars"><div id="armor_bar"><div></div></div><div id="life_bar"><div id="life_fill"></div></div></div><div id="life_value"></div><div id="armor"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M8 0l8 3v5c0 5-3.500 8.500-8 10C3.500 16.500 0 13 0 8V3z"/></svg><b></b></div><div id="life_note"></div></div>
 <div id="note"></div>
+<div id="opening" role="status"><b></b><span></span></div>
+<div id="door_note"></div>
 <button id="menu_button">Menu<span class="for_keys">&nbsp;(Esc)</span></button>
 <button id="auto_button">Auto play: off (P)</button>
 <button id="sound_button">Sound: on (M)</button>
@@ -278,11 +292,13 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
   <div id="go"><button id="start_button">Start game</button><button id="progress_button">Missions</button><button id="board_button">Leaderboard</button><button id="settings_button">Settings</button></div>
   <details id="help"><summary>How to play</summary>
   <p>The last one left wins. When you play with other people, you can come back with "Play again" in the first five minutes. After that, everyone has one life. Stay inside the circle: it is blue on the small map, and the white one shows where it will close. Outside of it you lose life and can't heal. In an endless match there is no circle, and everyone comes back.</p>
-  <p class="for_keys">WASD or the arrow keys to move. Hold Shift to run. Mouse to turn and aim. Space to jump. Click or F to shoot. R to reload. Hold the right mouse button to look through the sniper's scope. Tap Ctrl or C to sit, and tap again to stand.</p>
+  <p class="for_keys">WASD or the arrow keys to move. Hold Shift to run. Mouse to turn and aim. Space to jump. Click or F to shoot. R to reload. Hold the right mouse button to look through the sniper's scope. Tap Ctrl or C to sit, and tap again to stand. While you run, the same key makes you slide. X opens or closes a door.</p>
   <p class="for_keys">G throws a grenade and E a smoke bomb. Q, the mouse wheel or 1, 2 and 3 change the weapon. T, Y and U: wave, laugh and dance. P turns auto play on or off. M turns the sound on or off. Esc opens the settings.</p>
-  <p class="for_touch">Left thumb: move, and push all the way to run. Right thumb: drag to turn and aim. You can also turn while you hold Shoot.</p>
+  <p class="for_touch">Left thumb: move, and push all the way to run. Right thumb: drag to turn and aim. You can also turn while you hold Shoot. Tap Sit while you run to slide.</p>
   <p>Your headshots kill at once, but a shotgun has no headshots. A kill drops ammo: pick it up within 15 seconds. Snipers lie on roofs with stairs, watchtowers, high hills and at front doors. Shotguns lie in houses and in a tunnel. On the small map, snipers are blue and shotguns are orange.</p>
-  <p>Every house is open: go in and shoot through the windows. Tunnels lead through the hills. On a watchtower or a high hill with a red cloth, jump to ride the zipline, and jump again to let go. You can't shoot while you ride, but everyone can shoot at you.</p>
+  <p>Doors open when you walk against them. Close one behind you, and nobody can see or shoot through it. Most houses have a chest: stand beside it for a moment to get ammo, armour and more. A plane drops three supply boxes. Orange smoke shows where they land, and they hold the best things.</p>
+  <p>Armour is the blue bar. It takes the damage of shots and explosions before your life does, but not of headshots and not outside of the circle.</p>
+  <p>You can go into every house and shoot through the windows. Tunnels lead through the hills. On a watchtower or a high hill with a red cloth, jump to ride the zipline, and jump again to let go. You can't shoot while you ride, but everyone can shoot at you.</p>
   <p>Nobody can see through smoke, not even bots. The player with the most kills has a bounty: a gold star on the small map shows where they are, and the reward is three times as much ammo. A golden chicken hides on every map. Listen for it!</p>
   <p>To heal, hide where no enemy can see you: behind walls and stones, standing in the corn, or sitting in a bush. The villagers are only working there, so nobody can hurt them.</p>
   <p>A red arc around the middle shows where a shot came from. The list at the top right shows who took out whom: real players are yellow, bots are grey.</p>
@@ -354,6 +370,8 @@ const start_smokes = 1, most_smokes = 3, smoke_fuse = 1.2, smoke_size = 4.2, smo
 const pack_time = 15, pack_rounds = [24, 2, 6], empty_wait = 10, empty_rounds = 8, streak_time = 6000;
 // What lies on every map, in this order: snipers, shotguns, one golden chicken, and barrels. The room server counts them in the same way.
 const sniper_places = 3, shotgun_places = 3, chicken_item = sniper_places + shotgun_places, first_barrel = chicken_item + 1, barrel_places = 8, find_back = 90, chicken_back = 600, find_refill = [0, 5, 8];
+// After them come the chests in the houses and the boxes from the plane. The two times are for endless matches and for matches with a circle.
+const chest_places = 12, first_chest = first_barrel + barrel_places, drop_places = 3, first_drop = first_chest + chest_places, chest_back = [150, 600], drop_back = [150, 600];
 const bounty_from = 3; // From this many kills on, the player with the most kills is wanted.
 const heal_wait = 4, heal_speed = 10;
 // The circle of a match with one winner. It closes between these seconds of the match, until it has this size.
@@ -829,8 +847,8 @@ function make_model(ends = ball) {
   return { at, add, limb, stick, beam, finish, count: () => positions.length };
 }
 
-// Distance from a point to the side of an obstacle.
-const gap = (o, x, z) => o.box
+// Distance from a point to the side of an obstacle. An open door is as if it were not there.
+const gap = (o, x, z) => o.ajar ? Infinity : o.box
   ? Math.max(Math.abs(x - o.x) - o.w / 2, Math.abs(z - o.z) - o.d / 2)
   : Math.hypot(x - o.x, z - o.z) - o.r;
 
@@ -1129,12 +1147,70 @@ function add_roof(put, x, z, w, d, y, high, color, wall, along_x = false) {
   });
 }
 
+// ---- Doors: they open when somebody walks against them, and a player can close them again. A closed door stops shots and nobody sees through it. ----
+const gates = [];
+function add_gate(solid_box, along_x, wide, high, out, look) {
+  Object.assign(solid_box, { gate: gates.length, ajar: false });
+  gates.push({ i: gates.length, solid: solid_box, x: solid_box.x, z: solid_box.z, y: solid_box.base, along_x, wide, high, out, look, swing: 0 });
+}
+// While a map is being made all doors count as open, so the ways of the bots lead through them.
+const set_all_gates = open => gates.forEach(gate => { gate.solid.ajar = open(gate); gate.swing = gate.solid.ajar ? 1 : 0; });
+const gate_leaves = [];
+function set_gate(gate, open, tell = true) {
+  if (!gate || gate.solid.ajar === open) return;
+  gate.solid.ajar = open;
+  play_sound('door', gate, { volume: 0.8, reach: 27, rate: open ? 1 : 0.8 });
+  if (tell && server_shares() && room.version() >= 9) room.door(gate.i, open);
+}
+function push_door(p, x, z) {
+  const far = Math.hypot(x - p.x, z - p.z);
+  if (far < 0.001) return;
+  const to_x = p.x + (x - p.x) / far * 1.3, to_z = p.z + (z - p.z) / far * 1.3;
+  const door = near_obstacles(p.x, p.z).find(o => o.gate !== undefined && !o.ajar && gap(o, p.x, p.z) < 1.35 && gap(o, to_x, to_z) < 0.2 && Math.abs((p.y || 0) - o.base) < 1.2);
+  if (door) set_gate(gates[door.gate], true);
+}
+const box_gap = (o, p) => Math.max(Math.abs(p.x - o.x) - o.w / 2, Math.abs(p.z - o.z) - o.d / 2);
+const gate_here = () => me && !me.zip ? gates.filter(gate => box_gap(gate.solid, me) < 2.3 && Math.abs(me.y - gate.y) < 1.2).sort((a, b) => flat_distance(a, me) - flat_distance(b, me))[0] : undefined;
+function use_door() {
+  const gate = gate_here();
+  if (!gate) return;
+  if (gate.solid.ajar && all_players().some(p => p.health > 0 && box_gap(gate.solid, p) < 0.62 && Math.abs((p.y || 0) - gate.y) < 2)) return show_note('Someone is standing in the door', 1300);
+  set_gate(gate, !gate.solid.ajar);
+}
+let shown_door = '';
+function update_gates(dt) {
+  const eye = listener(), far = Math.min(quality > 0 ? 95 : 62, view_limit * 1.5), seen = !!(me || death_view) || !match;
+  gates.forEach((gate, i) => {
+    const pair = gate_leaves[i] ||= [loose_mesh(leaf_models[0]), loose_mesh(leaf_models[0])], open = gate.solid.ajar ? 1 : 0;
+    gate.swing += (open - gate.swing) * Math.min(1, dt * 9);
+    const visible = seen && flat_distance(gate, eye) < far;
+    pair.forEach((leaf, k) => {
+      leaf.visible = visible;
+      if (!visible) return;
+      if (leaf.geometry !== leaf_models[gate.look]) leaf.geometry = leaf_models[gate.look];
+      // Each half hangs on its own side and turns into the house.
+      const side = k ? 1 : -1, across = side * gate.wide / 2, turn = gate.swing * 1.62;
+      leaf.position.set(gate.x + (gate.along_x ? across : 0), gate.y + 0.04, gate.z + (gate.along_x ? 0 : across));
+      const flat = gate.along_x ? (k ? Math.PI : 0) : (k ? Math.PI / 2 : -Math.PI / 2), inward = gate.along_x ? (gate.out > 0 ? 1 : -1) : (gate.out > 0 ? -1 : 1);
+      leaf.rotation.y = flat + inward * (k ? -1 : 1) * turn;
+      leaf.scale.set(gate.wide / 2 - 0.02, gate.high - 0.06, 1);
+    });
+  });
+  for (let i = gates.length; i < gate_leaves.length; i++) gate_leaves[i].forEach(leaf => leaf.visible = false);
+  const near = !auto && !victory && gate_here(), shown = near ? near.solid.ajar ? 'X: close the door' : 'X: open the door' : '';
+  if (shown === shown_door) return;
+  shown_door = shown;
+  $('body').toggleClass('near_door', !!shown);
+  $('#door_note').text(shown);
+}
+
 // Tools for building one house: walls with openings, painted blocks, doors, windows and furniture.
 // Things inside have their own model, because no snow and no rain falls on them.
 const room_high = 3.4, door_high = 3.05, wall_thick = 0.4;
 let house_inside = null;
 const dim = (color, part) => new THREE.Color(color).multiplyScalar(part).getHex();
-function house_tools({ x, z, w, d, turn, cos, sin }) {
+function house_tools({ x, z, w, d, turn, cos, sin, index = 0 }) {
+  const h_look = (index * 5 + 1) % 4;
   const base = land(x, z), model = make_model();
   village_light.at(x, base, z, turn * Math.PI / 2);
   house_inside.at(x, base, z, turn * Math.PI / 2);
@@ -1161,7 +1237,8 @@ function house_tools({ x, z, w, d, turn, cos, sin }) {
     on_wall(face, along, y - 0.74, 1.7, 0.1, 0.4, pale_stone, out);
   };
   // A wall with openings to walk, look and shoot through. It lies along x or along z, and "out" is the side of it that is outside.
-  const door = (at, wide = 2.2, high = door_high) => ({ at, wide, low: 0, high }), opening = at => ({ at, wide: 1.5, low: 1.2, high: 2.55 });
+  // Doors to the outside can be closed. The gates of the big barn always stand open.
+  const door = (at, wide = 2.2, high = door_high) => ({ at, wide, low: 0, high, closes: wide < 3 }), opening = at => ({ at, wide: 1.5, low: 1.2, high: 2.55 });
   const wall = (along_x, line, from, to, out, color, inner, holes = [], height = room_high) => {
     const put = (paint, a, b, low, high, off, thick) => {
       const tool = off * out > 0 ? block : inside, middle = (a + b) / 2;
@@ -1188,6 +1265,12 @@ function house_tools({ x, z, w, d, turn, cos, sin }) {
       bar(left - 0.07, left + 0.03, hole.low, hole.high);
       bar(right - 0.03, right + 0.07, hole.low, hole.high);
       bar(left - 0.07, right + 0.07, hole.high - 0.05, hole.high + 0.1);
+      if (hole.closes && color !== inner) {
+        if (along_x) solid(hole.at, line, hole.wide, wall_thick, hole.high); else solid(line, hole.at, wall_thick, hole.wide, hole.high);
+        // The side of the wall that is outside, as seen on the map.
+        const outside_x = along_x ? out * sin : out * cos, outside_z = along_x ? out * cos : -out * sin;
+        add_gate(obstacles[obstacles.length - 1], Math.abs(outside_z) > 0.5, hole.wide, hole.high, outside_x + outside_z, h_look);
+      }
       if (!hole.low) return;
       put(pale_stone, left - 0.12, right + 0.12, hole.low - 0.08, hole.low + 0.03, out * 0.04, 0.62);
       bar(hole.at - 0.025, hole.at + 0.025, hole.low, hole.high, 0.06);
@@ -1294,7 +1377,8 @@ const furniture = {
 // Every builder gets the house, its tools, and its colours. All of them have a door at the front and one at the back, and are open inside.
 const house_kinds = {
   // A flat roof with a low wall around it, and stairs along one side. Two rooms.
-  flat({ w, d, h, run }, tools, wall_color, roof_color, inner) {
+  flat(house, tools, wall_color, roof_color, inner) {
+    const { w, d, h, run } = house;
     const { solid, block, wall, door, opening, over, floor, lamp } = tools, landing = 2.4, stair_width = 2, thick = 0.3, low_wall = 0.6, side = w / 2 + stair_width / 2, start = -d / 2, top = start + run, between_rooms = 1;
     wall(true, -d / 2 + 0.2, -w / 2, w / 2, -1, wall_color, inner, [door(0), opening(-w / 3.1), opening(w / 3.1)]);
     wall(true, d / 2 - 0.2, -w / 2, w / 2, 1, wall_color, inner, [door(1), opening(-w / 3.1)]);
@@ -1334,12 +1418,14 @@ const house_kinds = {
     furniture.shelf(tools, w / 2 - 0.7, -1.2, 0);
     furniture.table(tools, w / 2 - 1.4, -d / 2 + 1.9, 0);
     furniture.bed(tools, -w / 2 + 1.1, d / 2 - 1.6, 0);
+    add_chest(house, tools, w / 2 - 0.8, 1.85, -1);
     if (h > 4.05) furniture.boxes(tools, w / 2 - 1.05, d / 2 - 1.05); else furniture.stove(tools, w / 2 - 0.95, d / 2 - 0.95);
     lamp(0, -d / 4);
   },
 
   // Small, with a steep roof and a chimney. One room.
-  cottage({ w, d, h }, tools, wall_color, roof_color, inner) {
+  cottage(house, tools, wall_color, roof_color, inner) {
+    const { w, d, h } = house;
     const { block, on_wall, wall, door, opening, over, floor, cover, lamp } = tools;
     wall(true, -d / 2 + 0.2, -w / 2, w / 2, -1, wall_color, inner, [door(0), opening(-w / 2 + 1.25), opening(w / 2 - 1.25)].slice(0, w > 6.8 ? 3 : 1));
     wall(true, d / 2 - 0.2, -w / 2, w / 2, 1, wall_color, inner, [door(1), opening(-w / 3.4)]);
@@ -1354,11 +1440,13 @@ const house_kinds = {
     furniture.bed(tools, -w / 2 + 1.1, d / 2 - 1.6, 0);
     furniture.wardrobe(tools, -w / 2 + 1.2, 0.35, 1);
     furniture.stove(tools, w / 2 - 0.95, 0);
+    add_chest(house, tools, -w / 2 + 0.8, -d / 2 + 1.35, 1);
     lamp(0, -0.6);
   },
 
   // Two parts in the shape of an L, with a room in each.
-  corner({ w, d, h }, tools, wall_color, roof_color, inner) {
+  corner(house, tools, wall_color, roof_color, inner) {
+    const { w, d, h } = house;
     const { block, on_wall, wall, door, opening, over, floor, cover, lamp } = tools;
     const front = d * 0.5, back = d - front, wing = w * 0.52, wing_x = -w / 2 + wing / 2, wing_z = d / 2 - back / 2, front_z = -d / 2 + front / 2, wing_end = -w / 2 + wing;
     wall(true, -d / 2 + 0.2, -w / 2, w / 2, -1, wall_color, inner, [door(0), opening(-w / 3.1), opening(w / 3.1)]);
@@ -1381,12 +1469,14 @@ const house_kinds = {
     furniture.sofa(tools, -w / 2 + 0.95, front_z, 0, -1);
     furniture.bed(tools, -w / 2 + 1.1, d / 2 - 1.6, 0);
     furniture.shelf(tools, wing_end - 1.45, d / 2 - 0.7, 1);
+    add_chest(house, tools, wing_end - 0.8, 1.35, -1);
     lamp(0, front_z);
     lamp(wing_x, wing_z);
   },
 
   // Two floors with a balcony over the door. Only the lower one is open.
-  tall({ w, d, h }, tools, wall_color, roof_color, inner) {
+  tall(house, tools, wall_color, roof_color, inner) {
+    const { w, d, h } = house;
     const { block, on_wall, window_at, wall, door, opening, over, floor, cover, lamp } = tools;
     wall(true, -d / 2 + 0.2, -w / 2, w / 2, -1, wall_color, inner, [door(0), opening(-w / 3), opening(w / 3)]);
     wall(true, d / 2 - 0.2, -w / 2, w / 2, 1, wall_color, inner, [door(1), opening(-w / 3)]);
@@ -1410,11 +1500,13 @@ const house_kinds = {
     furniture.table(tools, w / 2 - 1.15, 0, 0);
     furniture.wardrobe(tools, -w / 2 + 1.3, d / 2 - 0.85, 1);
     furniture.shelf(tools, -w / 2 + 0.7, -d / 2 + 1.9, 0);
+    add_chest(house, tools, w / 2 - 0.8, d / 2 - 1.35, -1);
     lamp(0, 0);
   },
 
   // Long and low, with a row of posts. One large room with hay in it.
-  barn({ w, d, h }, tools, wall_color, roof_color, inner) {
+  barn(house, tools, wall_color, roof_color, inner) {
+    const { w, d, h } = house;
     const { on_wall, wall, door, opening, over, floor, cover, lamp } = tools, high = 3.9;
     wall(true, -d / 2 + 0.2, -w / 2, w / 2, -1, wall_color, inner, [door(0, 2.4, 3.3)], high);
     wall(true, d / 2 - 0.2, -w / 2, w / 2, 1, wall_color, inner, [door(1, 2.8, 3.4)], high);
@@ -1430,6 +1522,7 @@ const house_kinds = {
     furniture.hay(tools, w / 2 - 1.1, d / 9, 0, 2);
     furniture.hay(tools, -w / 2 + 1.15, d / 4, 0, 2);
     furniture.boxes(tools, w / 2 - 1.05, -d / 3);
+    add_chest(house, tools, -w / 2 + 0.8, d / 2 - 1.35, 1);
     lamp(0, 0, high);
   }
 };
@@ -4056,6 +4149,7 @@ function can_stand(p, x, z) {
 }
 
 function move(p, dx, dz) {
+  push_door(p, p.x + dx, p.z + dz);
   const limit = half_size - 1;
   // Walking through water is slow.
   const wading = in_water(p.x, p.z) && (p.y || 0) < water_height ? 0.6 : 1;
@@ -4122,10 +4216,10 @@ function host_peer() {
   return ids.sort()[0];
 }
 
+// The life that somebody has lost. What the armour took doesn't count.
 function damage_taken(id) {
-  let total = hits[id] || 0;
-  peers.forEach(p => { if (!p.sameTab && in_my_match(p) && p.presence.hits) total += Number(p.presence.hits[id]) || 0; });
-  return total;
+  const total = damage_total(id);
+  return total - taken_by_armor(id, total);
 }
 
 function all_players() {
@@ -4133,7 +4227,11 @@ function all_players() {
   if (me) list.push(me);
   if (with_circle()) bots.forEach(b => b.generation || list.push(b));
   else bots.slice(0, Math.max(0, total_players - list.length)).forEach(b => list.push(b));
-  list.forEach(p => p.health = Math.max(0, Math.min(full_life(p.id), full_life(p.id) - damage_taken(p.id))));
+  list.forEach(p => {
+    if (p !== me && !is_bot(p.id)) { if (Array.isArray(p.shield)) shields[p.id] = p.shield; else delete shields[p.id]; }
+    p.health = Math.max(0, Math.min(full_life(p.id), full_life(p.id) - damage_taken(p.id)));
+    p.armor = shields[p.id] ? armor_left(p.id) : 0;
+  });
   // Whoever has already won can't be hurt any more.
   if (me && victory) me.health = Math.max(1, me.health);
   return list;
@@ -4231,18 +4329,18 @@ function fire(shooter, damage, list, range = 45) {
   if (is_bot(shooter.id) && !is_bot(victim.id)) {
     if (is_safe(victim)) return;
     const level = bot_level();
-    damage = !headshot ? level.damage : level.deadly ? victim.health + 1 : level.damage * 2;
+    damage = !headshot ? level.damage : level.deadly ? tough(victim) + 1 : level.damage * 2;
   } else if (bots_rest && is_bot(shooter.id)) damage *= 0.4;
-  else if (headshot) damage = victim.health + 1;
+  else if (headshot) damage = tough(victim) + 1;
   if (only_heads(shooter) && !headshot) return;
   blame(victim, shooter.id, shooter === me ? me.weapon : 0, headshot);
   hits[victim.id] = (hits[victim.id] || 0) + damage;
-  if (is_bot(shooter.id) && victim.health <= damage) shooter.kills++;
+  if (is_bot(shooter.id) && tough(victim) <= damage) shooter.kills++;
   if (shooter !== me) return;
   hit_times[victim.id] = last_time;
   stats.hit++;
   if (headshot) stats.heads++;
-  const killed = victim.health <= damage;
+  const killed = tough(victim) <= damage;
   play_sound(headshot ? 'bell' : 'pop', me, { volume: headshot ? 0.5 : 0.45 });
   show_hit(killed || headshot);
   if (headshot) flash_text('#headshot', 'HEADSHOT!');
@@ -4269,7 +4367,7 @@ function fire_shotgun(kind, list) {
     blame(victim, me.id, 2);
     hits[victim.id] = (hits[victim.id] || 0) + damage;
     hit_times[victim.id] = last_time;
-    if (victim.health > damage) return;
+    if (tough(victim) > damage) return;
     killed = true;
     own_kill(victim, false);
   });
@@ -4713,6 +4811,7 @@ function blow_up(g, list) {
   add_shake(1.1 - flat_distance(g, listener()) / 32);
   // Only the page of the thrower counts the hits, just like with shots.
   if (!g.own) return;
+  gates.forEach(gate => { if (Math.hypot(gate.x - g.x, gate.y + 1 - g.y, gate.z - g.z) < 4.5) set_gate(gate, true); });
   barrels.forEach(barrel => { if (barrel.there && flat_distance(barrel, g) < 4.5 && !(barrel.wait > 0)) Object.assign(barrel, { wait: 0.18, by: g.id }); });
   const mine = me?.id === g.id;
   let hit = false, killed = false;
@@ -4726,7 +4825,7 @@ function blow_up(g, list) {
     if (p === me || !mine) return;
     hit = true;
     hit_times[p.id] = last_time;
-    if (p.health > hurt) return;
+    if (tough(p) > hurt) return;
     killed = true;
     stats.blasts++;
     own_kill(p, false, g.barrel ? 'barrel_kill' : 'grenade');
@@ -4825,8 +4924,8 @@ function run_from_bomb(bot, bomb, list, dt) {
 
 // ---- The circle: outside of it everyone loses life, and it gets smaller until one player is left ----
 // Numbers that belong to the map code but not to the building of the map, so the maps themselves stay exactly as they were.
-function own_chain(salt) {
-  let state = (Math.imul(world.code ^ salt, 0x2545f491) >>> 0) % 2147483646 + 1;
+function own_chain(salt, code = world.code) {
+  let state = (Math.imul(code ^ salt, 0x2545f491) >>> 0) % 2147483646 + 1;
   return () => (state = state * 48271 % 2147483647) / 2147483647;
 }
 // Without this, bots would decide the match among themselves in two minutes. When fewer are left than there should be
@@ -4906,7 +5005,7 @@ function place_wall() {
 }
 function hurt_outside(p, dt) {
   const hurt = ring.hurt * dt;
-  hits[p.id] = (hits[p.id] || 0) + hurt;
+  give_life(p.id, -hurt);
   p.calm = 0;
   // A bot doesn't look for an enemy because of this.
   if (p.old_health) p.old_health -= hurt;
@@ -5060,7 +5159,7 @@ const finds = [];
 // The server decides who was first when people play together. Alone, or with an older server, the page does it.
 const server_shares = () => !!room?.shares?.();
 // A server from before the shotgun only knows the snipers.
-const server_shares_item = i => server_shares() && (i < sniper_places || room.version() >= (i < first_barrel ? 4 : 5));
+const server_shares_item = i => server_shares() && (i < sniper_places || room.version() >= (i < first_barrel ? 4 : i < first_chest ? 5 : 9));
 const is_free = (o, i) => last_time >= ((server_shares_item(i) ? room.taken[i] : o.free_at) || 0);
 // Uses its own chain of numbers from the map code, so the maps themselves stay exactly as they were.
 function place_finds() {
@@ -5136,6 +5235,7 @@ function update_finds(dt) {
   });
 }
 function take_find(item) {
+  if (item >= first_chest) return take_loot(item);
   if (item >= first_barrel) return blow_barrel(barrels[item - first_barrel], true);
   const { kind } = finds[item] || {};
   if (!me || kind === undefined) return;
@@ -5151,7 +5251,7 @@ function take_find(item) {
 }
 // The prize: full life, all bombs, more ammo, and a golden gun until the end of this life.
 function take_chicken() {
-  hits[me.id] = (hits[me.id] || 0) - damage_taken(me.id);
+  give_life(me.id, damage_taken(me.id));
   Object.assign(me, { grenades: most_grenades, smokes: most_smokes, gold: true });
   me.guns.forEach((gun, i) => { if (gun) gun.spare += pack_rounds[i] * 2; });
   stats.chicken = true;
@@ -5160,6 +5260,209 @@ function take_chicken() {
   play_sound('heal', me, { volume: 0.8 });
   flash_text('#streak', 'The golden chicken!');
   show_note('Full life, bombs, ammo and a golden gun', 3500);
+}
+
+// ---- Armour: it takes the damage of body shots and explosions before the life does. Shots in the head and the circle go past it. ----
+// A player's page tells the others from which amount of damage on the armour begins, and how much it can take. So everyone works out the same life.
+const most_armor = 100;
+let shields = {};
+const damage_total = id => {
+  let total = hits[id] || 0;
+  peers.forEach(p => { if (!p.sameTab && in_my_match(p) && p.presence.hits) total += Number(p.presence.hits[id]) || 0; });
+  return total;
+};
+const taken_by_armor = (id, total) => shields[id] ? Math.max(0, Math.min(shields[id][1], total - shields[id][0])) : 0;
+const armor_left = id => shields[id] ? shields[id][1] - taken_by_armor(id, damage_total(id)) : 0;
+const tough = p => p.health + (p.armor || 0);
+// Gives life back, or takes it when the amount is below zero, without touching the armour.
+function give_life(id, amount) {
+  hits[id] = (hits[id] || 0) - amount;
+  if (shields[id]) shields[id][0] -= amount;
+}
+function give_armor(amount) {
+  const total = damage_total(me.id), gone = taken_by_armor(me.id, total), left = armor_left(me.id);
+  // What the armour has taken so far is settled first.
+  hits[me.id] = (hits[me.id] || 0) - gone;
+  shields[me.id] = [total - gone, Math.min(most_armor, left + amount)];
+  me.armor = shields[me.id][1];
+}
+
+// ---- Loot: chests in the houses, and boxes that a plane supplies. Whoever stands beside one for a moment opens it. ----
+const chests = [], supplies = [], drop_fall = 9, drop_warning = 16, chest_time = 0.8, drop_time = 2.6;
+let opening = null, opened_part = 0, shown_opening = '';
+// A quarter-turned house has its walls along the same lines as the map, so the chest is a simple box for walking and shooting.
+function add_chest(h, { solid, base }, lx, lz, looks) {
+  if (h.chest === undefined) return;
+  solid(lx, lz, 0.75, 1.1, 0.75);
+  chests[h.chest] = { ...chests[h.chest], item: first_chest + h.chest, there: true, x: h.x + lx * h.cos + lz * h.sin, y: base, z: h.z - lx * h.sin + lz * h.cos, angle: h.turn * Math.PI / 2 + (looks > 0 ? 0 : Math.PI) };
+}
+// The houses that get a chest. They have their own chain of numbers, so the maps stay as they were.
+function choose_chests() {
+  chests.forEach(chest => chest.there = false);
+  const chance = own_chain(0x1b873593, plan.code);
+  houses.map((h, i) => [chance(), i]).sort((a, b) => a[0] - b[0]).slice(0, chest_places).forEach(([, i], n) => houses[i].chest = n);
+}
+function place_loot() {
+  for (let i = 0; i < chest_places; i++) {
+    const chest = chests[i] ||= { item: first_chest + i, there: false };
+    chest.base ||= loose_mesh(chest_model);
+    chest.lid ||= loose_mesh(lid_model);
+    Object.assign(chest, { free_at: 0, asked_at: -1e9, swing: 0, was_free: true });
+    chest.base.visible = chest.lid.visible = false;
+    if (!chest.there) continue;
+    chest.base.position.set(chest.x, chest.y + 0.06, chest.z);
+    chest.lid.position.set(chest.x - Math.cos(chest.angle) * 0.34, chest.y + 0.52, chest.z + Math.sin(chest.angle) * 0.34);
+    chest.base.rotation.set(0, chest.angle, 0);
+    chest.lid.rotation.set(0, chest.angle, 0, 'YXZ');
+  }
+  for (let i = 0; i < drop_places; i++) {
+    const drop = supplies[i] ||= { item: first_drop + i, solid: null, there: false, mesh: loose_mesh(drop_model), chute: loose_mesh(chute_model), smoke: Array.from({ length: 9 }, make_drop_smoke) };
+    Object.assign(drop, { solid: null, there: false, none: true, number: -1, free_at: 0, asked_at: -1e9 });
+    [drop.mesh, drop.chute, ...drop.smoke].forEach(mesh => mesh.visible = false);
+  }
+  plane ||= loose_mesh(plane_model);
+  plane.visible = false;
+}
+// A new match begins with closed chests and without boxes from the plane.
+function reset_loot() {
+  chests.forEach(chest => chest.free_at = 0);
+  supplies.forEach(drop => {
+    if (drop.solid) stand_barrel(drop, false);
+    Object.assign(drop, { none: true, solid: null, number: -1, free_at: 0 });
+    [drop.mesh, drop.chute, ...drop.smoke].forEach(mesh => mesh.visible = false);
+  });
+  opening = null;
+  opened_part = 0;
+}
+const landing_time = number => 75 + number * (with_circle() ? 90 : 110);
+// Which drop belongs to this box now. Everything follows from the map and the time of the match, so nobody has to send anything.
+function drop_now(slot, age) {
+  if (with_circle()) return age >= landing_time(slot) - drop_warning ? slot : -1;
+  const rounds = Math.floor((age - landing_time(slot) + drop_warning) / (110 * drop_places));
+  return rounds < 0 ? -1 : slot + rounds * drop_places;
+}
+// An open place inside the circle that is closing next, with nothing over it.
+function drop_place(number) {
+  const chance = own_chain(0xcc9e2d51 + number * 7919), area = with_circle() ? circle_at(landing_time(number)).next : { x: 0, z: 0, r: half_size * 0.8 };
+  let best = null;
+  for (let i = 0; i < 300; i++) {
+    const angle = chance() * 6.283, reach = Math.sqrt(chance()) * area.r * 0.8, square = square_at(area.x + Math.sin(angle) * reach, area.z + Math.cos(angle) * reach), place = point_at(square);
+    if (Math.max(Math.abs(place.x), Math.abs(place.z)) > half_size - 8) continue;
+    let space = 0;
+    for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) { const near = square_at(place.x + x, place.z + z); if (open_squares[near] && !wet_squares[near]) space++; }
+    if (near_obstacles(place.x, place.z).some(o => o.crown && Math.hypot(o.x - place.x, o.z - place.z) < o.crown + 1.5) || ceiling_at(place.x, place.z, land(place.x, place.z)) < Infinity) space -= 9;
+    if (!best || space > best.space) best = { ...place, space };
+    if (space === 25) break;
+  }
+  best ||= point_at(nearest_open(area));
+  return { x: best.x, z: best.z, y: land(best.x, best.z), way: chance() * 6.283 };
+}
+// Nothing solid between the player and the thing, or a chest could be opened through a wall.
+function in_reach(o, wide, own_size = 0) {
+  const far = flat_distance(o, me);
+  if (far > wide || Math.abs(o.y - me.y) > 1.3) return false;
+  for (let part = 0; part < 1 - own_size / Math.max(0.2, far); part += 0.2 / Math.max(0.2, far)) if (hits_solid(me.x + (o.x - me.x) * part, me.y + 1.1, me.z + (o.z - me.z) * part)) return false;
+  return true;
+}
+function update_loot(dt) {
+  const seen = !!(me || death_view), eye = listener(), far = Math.min(quality > 0 ? 75 : 45, view_limit * 1.4), age = match_age();
+  chests.forEach(chest => {
+    if (!chest.there) return;
+    const free = is_free(chest, chest.item);
+    if (free !== chest.was_free) { chest.was_free = free; if (!free) play_sound('chest', chest, { volume: 0.8, reach: 24 }); }
+    chest.swing += ((free ? 0 : 1) - chest.swing) * Math.min(1, dt * 7);
+    chest.base.visible = chest.lid.visible = seen && flat_distance(chest, eye) < far;
+    chest.lid.rotation.z = chest.swing * 1.42;
+  });
+  plane.visible = false;
+  supplies.forEach((drop, slot) => {
+    const number = match && seen ? drop_now(slot, age) : -1;
+    if (number !== drop.number) {
+      if (drop.solid) stand_barrel(drop, false);
+      Object.assign(drop, { number, solid: null, none: true, told: 0, was_free: true });
+      if (number >= 0) Object.assign(drop, drop_place(number), { none: false });
+      if (number >= 0) drop.solid = { x: drop.x, z: drop.z, r: 0.95, h: 1.5, base: drop.y, flat: true };
+    }
+    const left = number < 0 ? 0 : landing_time(number) - age, free = number >= 0 && is_free(drop, drop.item), here = free && left <= 0 && (with_circle() || left > -150);
+    drop.landed = here;
+    drop.coming = number >= 0 && left > 0;
+    if (drop.coming) fly_plane(drop, drop_fall - left);
+    if (drop.solid && (drop.there || !here || !all_players().some(p => p.health > 0 && flat_distance(p, drop) < 1.8))) stand_barrel(drop, here);
+    const falling = left > 0 && left < drop_fall, high = Math.max(0, left) / drop_fall * 58;
+    drop.mesh.visible = seen && (here || falling);
+    drop.mesh.position.set(drop.x || 0, (drop.y || 0) + high, drop.z || 0);
+    drop.mesh.rotation.y = (drop.way || 0) + (falling ? Math.sin(age * 0.7) * 0.4 : 0);
+    drop.chute.visible = seen && falling;
+    drop.chute.position.copy(drop.mesh.position);
+    drop.chute.rotation.set(Math.sin(age * 1.3) * 0.07, drop.way || 0, Math.cos(age * 1.1) * 0.07);
+    // Orange smoke shows the place from far away.
+    drop.smoke.forEach((puff, i) => {
+      const part = (age * 0.16 + i / drop.smoke.length) % 1;
+      puff.visible = seen && (here || falling) && flat_distance(drop, eye) < Math.max(70, view_limit * 2.2);
+      puff.position.set((drop.x || 0) + Math.sin(i * 2.1 + part * 2) * part * 1.4, (drop.y || 0) + 1.3 + part * 17, (drop.z || 0) + part * 3.5);
+      puff.scale.setScalar(1.5 + part * 5.5);
+      puff.material.rotation = i + part * 1.5;
+      puff.material.opacity = Math.min(1, part * 7) * (1 - part) ** 0.7;
+    });
+    if (!me || number < 0) return;
+    if (drop.told < 1 && left > 0) { drop.told = 1; show_note('A supply drop is coming!', 2500); play_sound('horn', me, { volume: 0.35, rate: 1.5 }); }
+    if (drop.told < 2 && left <= 0) { drop.told = 2; play_sound('thud', drop, { volume: 1.2, reach: 70 }); }
+    if (free !== drop.was_free) { drop.was_free = free; if (!free && left <= 0) play_sound('chest', drop, { volume: 1, reach: 45, rate: 0.7 }); }
+  });
+  open_loot(dt);
+}
+function fly_plane(drop, time) {
+  const x = drop.x + Math.sin(drop.way) * time * 46, z = drop.z + Math.cos(drop.way) * time * 46, y = drop.y + 62;
+  plane.visible = true;
+  plane.position.set(x, y, z);
+  plane.rotation.set(0, drop.way, Math.sin(time * 0.8) * 0.05);
+  if ((plane.next_sound || 0) > last_time) return;
+  plane.next_sound = last_time + 520;
+  play_sound('engine', { x, z }, { volume: 0.7, reach: 260 });
+}
+function open_loot(dt) {
+  const list = me && !victory && !me.zip ? [...chests.filter(o => o.there && is_free(o, o.item) && in_reach(o, 2.15)), ...supplies.filter(o => o.landed && in_reach(o, 2.7, 1.1))] : [];
+  const next = list.sort((a, b) => flat_distance(a, me) - flat_distance(b, me))[0] || null, long = next && next.item >= first_drop ? drop_time : chest_time;
+  if (next !== opening) { opening = next; opened_part = 0; }
+  if (next && last_time - next.asked_at > 1500) opened_part += dt / long;
+  const shown = next && opened_part < 1 ? `${next.item >= first_drop ? 'Opening the supply box' : 'Opening the chest'}|${Math.round(opened_part * 40)}` : '';
+  if (shown !== shown_opening) {
+    const [text, part] = shown.split('|');
+    $('#opening').css('display', shown ? 'block' : 'none').children('b').css('width', `${(part || 0) / 40 * 100}%`);
+    if (shown_opening.split('|')[0] !== text) $('#opening span').text(text);
+    shown_opening = shown;
+  }
+  if (!next || opened_part < 1) return;
+  next.asked_at = last_time;
+  opened_part = 0;
+  if (server_shares_item(next.item)) return room.take(next.item);
+  next.free_at = last_time + (next.item >= first_drop ? drop_back : chest_back)[with_circle() ? 1 : 0] * 1000;
+  take_loot(next.item);
+}
+// Everything goes straight to the player who opened it, so there is nothing more to pick up.
+function take_loot(item) {
+  if (!me) return;
+  const got = [], rounds = (gun, count) => { me.guns[gun].spare += count; got.push(gun ? `+${count} ${gun === 1 ? 'sniper' : 'shotgun'} rounds` : `+${count} rounds`); };
+  const life = most => { const amount = Math.min(most, damage_taken(me.id)); if (amount > 1) { give_life(me.id, amount); got.push(`Life +${Math.round(amount)}`); play_sound('heal', me, { volume: 0.5 }); } };
+  const armor = amount => { if (armor_left(me.id) >= most_armor - 1) return false; const before = armor_left(me.id); give_armor(amount); got.push(`Armour +${Math.round(armor_left(me.id) - before)}`); return true; };
+  const gun = kind => { if (me.guns[kind]) return rounds(kind, find_refill[kind]); me.guns[kind] = { loaded: weapons[kind].magazine, spare: weapons[kind].spare }; got.push(kind === 1 ? 'A sniper' : 'A shotgun'); };
+  play_sound('take', me, { volume: 0.7, rate: 0.8 });
+  if (item >= first_drop) {
+    armor(most_armor);
+    gun(me.guns[1] && !me.guns[2] ? 2 : 1);
+    life(75);
+    rounds(0, 48);
+    Object.assign(me, { grenades: most_grenades, smokes: most_smokes });
+    got.push('All bombs');
+    flash_text('#streak', 'Supply drop!');
+  } else {
+    if (Math.random() < 0.3 && damage_taken(me.id) > 30 || !armor(50)) life(60);
+    if (Math.random() < 0.16) gun(Math.random() < 0.4 ? 1 : 2);
+    rounds(0, 24);
+    if (Math.random() < 0.45 && me.grenades < most_grenades) { me.grenades++; got.push('A grenade'); }
+    else if (Math.random() < 0.4 && me.smokes < most_smokes) { me.smokes++; got.push('A smoke bomb'); }
+  }
+  show_note(got.join(' | '), 3200);
 }
 
 // ---- Barrels: they explode when a shot or another explosion hits them ----
@@ -5977,6 +6280,82 @@ const pack_model = (() => {
   [-0.16, 0, 0.16].forEach(x => model.add(ball, 0xd4b04a, [x, 0.27, 0], [0.035, 0.1, 0.035]));
   return model.finish();
 })();
+// A chest that opens towards +x. The lid is a part of its own, and turns around its back edge.
+const [chest_model, lid_model] = (() => {
+  const base = make_model(), lid = make_model(), wood = [0x8a5a2e, 0x7d5028], iron = 0x3b3f42, gold = 0xe0a92a;
+  base.add(cube, wood[0], [0, 0.23, 0], [0.68, 0.46, 1.04]);
+  [-0.17, 0.13].forEach((y, i) => base.add(cube, wood[1], [0, 0.25 + y, 0], [0.7, 0.04, 1.06]));
+  [-0.42, 0.42].forEach(z => base.add(cube, iron, [0, 0.23, z], [0.72, 0.48, 0.1]));
+  base.add(cube, 0x1c130b, [0, 0.462, 0], [0.58, 0.01, 0.94]);
+  // What shines out of an open chest.
+  base.add(cube, gold, [0.05, 0.465, 0.12], [0.3, 0.05, 0.4], [0, 0.3, 0]);
+  base.add(cube, 0x4b87c4, [-0.06, 0.47, -0.24], [0.26, 0.06, 0.28], [0, -0.4, 0]);
+  lid.add(cube, wood[0], [0.34, 0.08, 0], [0.7, 0.16, 1.06]);
+  lid.add(cube, wood[1], [0.34, 0.19, 0], [0.5, 0.08, 1.06]);
+  [-0.42, 0.42].forEach(z => { lid.add(cube, iron, [0.34, 0.09, z], [0.74, 0.18, 0.1]); lid.add(cube, iron, [0.34, 0.2, z], [0.53, 0.1, 0.1]); });
+  lid.add(cube, gold, [0.7, 0.02, 0], [0.05, 0.2, 0.2]);
+  return [base.finish(), lid.finish()];
+})();
+// The box from the plane, its parachute, and the plane.
+const drop_model = (() => {
+  const model = make_model();
+  model.add(cube, 0x9a7a45, [0, 0.72, 0], [1.6, 1.36, 1.6]);
+  [-1, 1].forEach(a => {
+    [-1, 1].forEach(b => { model.add(cube, 0x5a6a38, [a * 0.77, 0.72, b * 0.77], [0.18, 1.46, 0.18]); });
+    model.add(cube, 0xe07a1c, [0, 0.72, a * 0.81], [1.62, 0.26, 0.03]);
+    model.add(cube, 0xe07a1c, [a * 0.81, 0.72, 0], [0.03, 0.26, 1.62]);
+    [0.06, 1.4].forEach(y => { model.add(cube, 0x5a6a38, [0, y, a * 0.77], [1.6, 0.12, 0.17]); model.add(cube, 0x5a6a38, [a * 0.77, y, 0], [0.17, 0.12, 1.6]); });
+  });
+  model.add(cube, 0xf2efe4, [0, 1.42, 0], [0.9, 0.03, 0.26]);
+  model.add(cube, 0xf2efe4, [0, 1.422, 0], [0.26, 0.03, 0.9]);
+  return model.finish();
+})();
+const chute_model = (() => {
+  const model = make_model(), high = 6.2;
+  for (let i = 0; i < 10; i++) {
+    const cloth = new THREE.SphereGeometry(3.1, 3, 8, i * 0.62832, 0.62832, 0, 1.35), below = cloth.clone(), corners = below.index.array, normals = below.attributes.normal;
+    // The cloth is mostly seen from below, so it needs an inner side too.
+    for (let k = 0; k < corners.length; k += 3) [corners[k], corners[k + 1]] = [corners[k + 1], corners[k]];
+    for (let k = 0; k < normals.count; k++) normals.setXYZ(k, -normals.getX(k), -normals.getY(k), -normals.getZ(k));
+    model.add(cloth, i % 2 ? 0xf4efe2 : 0xe8641e, [0, high - 1.3, 0], [1, 0.8, 1]);
+    model.add(below, i % 2 ? 0xd8d2c2 : 0xc9551a, [0, high - 1.32, 0], [0.995, 0.8, 0.995]);
+  }
+  for (let i = 0; i < 10; i++) { const a = i * 0.62832; model.beam(0xd8d2c2, [Math.sin(a) * 3, high - 0.8, Math.cos(a) * 3], [Math.sin(a) * 0.7, 1.4, Math.cos(a) * 0.7], 0.04); }
+  return model.finish();
+})();
+const plane_model = (() => {
+  const model = make_model(), skin = 0x66745a, dark = 0x4a5540;
+  model.add(ball, skin, [0, 0, 0], [1.7, 1.8, 9.5]);
+  model.add(ball, 0x22303a, [0, 0.75, 6.6], [1.1, 0.8, 1.6]);
+  model.add(cube, dark, [0, 1.2, 1.2], [25, 0.3, 3]);
+  model.add(cube, dark, [0, 0.8, -8.2], [9, 0.24, 1.9]);
+  model.add(cube, skin, [0, 2.5, -8.3], [0.24, 3.6, 2.1], [-0.25, 0, 0]);
+  [-7.5, -4, 4, 7.5].forEach(x => { model.add(ball, skin, [x, 0.9, 2.5], [0.6, 0.6, 1.7]); model.add(new THREE.CylinderGeometry(1.5, 1.5, 0.05, 20), 0x9aa39a, [x, 0.9, 4.2], [1, 1, 1], [Math.PI / 2, 0, 0]); });
+  return model.finish();
+})();
+let plane = null;
+const puff_picture = (() => {
+  const canvas = document.createElement('canvas'), ink = canvas.getContext('2d');
+  canvas.width = canvas.height = 64;
+  for (let i = 0; i < 26; i++) {
+    const angle = i * 2.4, far = Math.sqrt(i / 26) * 17, x = 32 + Math.sin(angle) * far, y = 32 + Math.cos(angle) * far, size = 13 - far * 0.2, soft = ink.createRadialGradient(x, y, 0, x, y, size);
+    soft.addColorStop(0, 'rgba(255,255,255,.34)');
+    soft.addColorStop(1, 'rgba(255,255,255,0)');
+    ink.fillStyle = soft;
+    ink.fillRect(0, 0, 64, 64);
+  }
+  return new THREE.CanvasTexture(canvas);
+})();
+const make_drop_smoke = () => { const puff = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff_picture, color: real_color(0xf25c0a), fog: false, transparent: true, depthWrite: false })); puff.visible = false; scene.add(puff); return puff; };
+// One half of a door. It is one unit wide and high here, and gets its real size later.
+const leaf_models = [[0x8a5c33, 0x74492a], [0x4f6b47, 0x3f5739], [0x4a6580, 0x3a5168], [0x8c3f34, 0x70302a]].map(([light, dark]) => {
+  const model = make_model();
+  for (let i = 0; i < 4; i++) model.add(cube, i % 2 ? light : dark, [0.125 + i * 0.25, 0.5, 0], [0.245, 1, 0.1]);
+  [0.14, 0.86].forEach(y => model.add(cube, dim(dark, 0.7), [0.5, y, 0], [0.98, 0.05, 0.15]));
+  model.add(cube, dim(dark, 0.7), [0.5, 0.5, 0], [0.98, 0.035, 0.15]);
+  model.add(cube, 0x2a2d30, [0.88, 0.45, 0], [0.07, 0.045, 0.24]);
+  return model.finish();
+});
 // Things lying around. They stay in the scene and are only shown when they are needed.
 function loose_mesh(geometry) {
   const mesh = shape(geometry, model_material, 0, 0, 0, scene);
@@ -6177,12 +6556,12 @@ function animate_body(mesh, p, dt) {
   const moving = Math.min(1, speed / 0.8), stepping = Math.min(1, moving + body.turning * 0.35);
   if (!in_air) body.stride = (body.stride + (moved + turned * 0.3 * (1 - moving)) / cycle) % 1;
   const foot = Math.floor(body.stride * 2);
-  if (foot !== body.foot && speed > 1 && !in_air) step_sound(p, speed, foot);
+  if (foot !== body.foot && speed > 1 && !in_air && !(p.slide > 0)) step_sound(p, speed, foot);
   body.foot = foot;
 
   const stretch = 1.2 - 0.1 - Math.sqrt(1.08 ** 2 - (stride / 2) ** 2);
   const bob = 0.03 * (0.5 + 0.5 * Math.cos(body.stride * Math.PI * 4));
-  const drop = low * 0.62 + (1 - low) * (stretch + bob) * moving + body.sink;
+  const drop = low * 0.62 + (1 - low) * (stretch + bob) * moving + body.sink + (body.slide || 0) * 0.2;
   body.drop = drop;
   let deepest = 0;
   body.legs.forEach((leg, i) => {
@@ -6213,7 +6592,15 @@ function animate_body(mesh, p, dt) {
   });
   body.sink += (-deepest * 0.6 - body.sink) * soft;
 
-  body.lean = body.ahead * 0.011 + low * 0.16 + body.ready * 0.07;
+  // Sliding: both feet in front, and the body leans back.
+  const slides = p.slide > 0 ? 1 : 0;
+  if (slides && !(body.slide > 0.05)) play_sound('grass', p, { volume: 1.6, reach: 30, rate: 0.45 });
+  body.slide = (body.slide || 0) + (slides - (body.slide || 0)) * Math.min(1, dt * 14);
+  if (body.slide > 0.02) body.legs.forEach((leg, i) => {
+    const part = body.slide, side = i ? 0.15 : -0.13;
+    place_foot(leg, side * 0.3 * part, (0.12 + i * 0.16) - (1.2 - drop), 0.35 + (i ? 0.22 : 0.5) * part, -0.5 * part);
+  });
+  body.lean = body.ahead * 0.011 * (1 - body.slide) + low * 0.16 + body.ready * 0.07 - body.slide * 0.5;
   body.torso.position.y = 1.2 - drop;
   body.torso.rotation.set(body.lean, Math.sin(body.stride * Math.PI * 2) * 0.07 * moving, -body.side * 0.006);
   if (p.work) do_work(body, p, dt);
@@ -6373,7 +6760,7 @@ function draw_label(mesh, p) {
   const { label, canvas } = mesh.userData;
   const show_life = last_time - hit_times[p.id] < 2500, name = is_bot(p.id) && !show_life && killer?.id !== p.id ? '' : String(p.name).slice(0, 12);
   label.visible = p !== me && (!!name || show_life);
-  const text = `${name}|${show_life ? Math.ceil(p.health) : ''}`;
+  const text = `${name}|${show_life ? `${Math.ceil(p.health)} ${Math.ceil(p.armor || 0)}` : ''}`;
   if (!label.visible || mesh.userData.text === text) return;
   mesh.userData.text = text;
   const ctx = canvas.getContext('2d');
@@ -6383,6 +6770,12 @@ function draw_label(mesh, p) {
   ctx.fillStyle = '#000';
   ctx.fillText(name, 128, 28);
   if (show_life) {
+    if (p.armor > 0) {
+      ctx.fillRect(48, 34, 160, 8);
+      ctx.fillStyle = '#5db7ff';
+      ctx.fillRect(50, 35, 156 * p.armor / most_armor, 6);
+      ctx.fillStyle = '#000';
+    }
     ctx.fillRect(48, 42, 160, 14);
     ctx.fillStyle = p.health > full_life(p.id) * 0.4 ? '#3ddc55' : '#ff4040';
     ctx.fillRect(50, 44, 156 * p.health / full_life(p.id), 10);
@@ -6448,6 +6841,18 @@ const sound_recipes = {
     return t => (noise() * 1.6 * Math.exp(-t * 60) + Math.sin(6.283 * 310 * t) * 0.6 * Math.exp(-t * 38) + Math.sin(6.283 * 170 * t) * 0.5 * Math.exp(-t * 26));
   }],
   creak: [0.35, () => t => Math.sin(6.283 * (420 * t + 90 * Math.sin(t * 9))) * Math.max(0, Math.sin(6.283 * 38 * t)) ** 3 * Math.sin(Math.PI * t / 0.35) * 0.5],
+  door: [0.55, () => {
+    const noise = dull_noise(0.2);
+    return t => Math.sin(6.283 * (260 * t + 40 * Math.sin(t * 13))) * Math.max(0, Math.sin(6.283 * 31 * t)) ** 4 * Math.sin(Math.PI * Math.min(1, t / 0.36)) * 0.4 + (t > 0.34 ? (noise() * 2.2 + Math.sin(6.283 * 105 * t)) * Math.exp(-(t - 0.34) * 30) * 0.7 : 0);
+  }],
+  chest: [0.7, () => {
+    const noise = dull_noise(0.3);
+    return t => noise() * 1.3 * Math.exp(-t * 60) + Math.sin(6.283 * (330 * t + 60 * Math.sin(t * 9))) * Math.max(0, Math.sin(6.283 * 27 * t)) ** 4 * Math.sin(Math.PI * Math.min(1, t / 0.4)) * 0.35 + (t > 0.36 ? (noise() * 1.6 + Math.sin(6.283 * 150 * t) * 0.6) * Math.exp(-(t - 0.36) * 32) : 0);
+  }],
+  engine: [1.1, () => {
+    const noise = dull_noise(0.06);
+    return t => (Math.tanh((Math.sin(6.283 * 58 * t) + Math.sin(6.283 * 87.5 * t) * 0.7 + Math.sin(6.283 * 116.5 * t) * 0.5) * 1.6) * 0.35 + noise() * 1.6) * Math.sin(Math.PI * t / 1.1) ** 2 * 0.7;
+  }],
   click: [0.3, () => t => hiss() * (0.5 * Math.exp(-t * 130) + (t > 0.17 ? 0.7 * Math.exp(-(t - 0.17) * 110) : 0))],
   knock: [0.05, () => t => Math.sin(6.283 * 950 * t) * Math.exp(-t * 110)],
   horn: [1.1, () => t => Math.tanh((Math.sin(6.283 * 196 * t) + Math.sin(6.283 * 294 * t) * 0.6 + Math.sin(6.283 * 392 * t) * 0.35) * 1.4) * Math.min(1, t * 14) * Math.min(1, (1.1 - t) * 3) * 0.4],
@@ -6663,6 +7068,11 @@ function update_sounds(dt) {
   if (!me) return sound.old_life = player_life;
   if (me.health < sound.old_life - 1) play_sound('hurt', me, { volume: 0.9 });
   sound.old_life = me.health;
+  if ((me.armor || 0) < (me.heard_armor || 0) - 1) {
+    play_sound('knock', me, { volume: 0.9, rate: 0.55 });
+    if (me.armor <= 0) { show_note('Your armour is broken', 1500); play_sound('pop', me, { volume: 0.5, rate: 0.5 }); }
+  }
+  me.heard_armor = me.armor || 0;
   if (me.healing && !sound.was_healing) play_sound('heal', me, { volume: 0.35 });
   sound.was_healing = me.healing;
   if (me.health <= player_life * 0.3 && (sound.next_beat -= dt) <= 0) {
@@ -6982,6 +7392,9 @@ function roam_goal(bot) {
     if (is_good_place(place)) return place;
   }
   const area = safe_area();
+  // A box from the plane draws them in from far away.
+  const box = supplies.find(o => (o.landed || (o.coming && o.told)) && flat_distance(o, bot) < 85 && flat_distance(o, bot) > 7 && is_good_place(o));
+  if (box && Math.random() < 0.4) return point_at(nearest_open({ x: box.x + Math.random() * 10 - 5, z: box.z + Math.random() * 10 - 5 }));
   // Sometimes they look into a house, or walk through a tunnel.
   if (Math.random() < 0.22) {
     const near = [...houses.flatMap(h => h.inside.slice(0, 1)), ...tunnels].filter(o => flat_distance(o, bot) > 6 && flat_distance(o, bot) < 45 && is_good_place(o));
@@ -7355,7 +7768,7 @@ function sync(time) {
   const is_host = me && host_peer() === my_peer(), just = (thing, at) => last_time - at < 1500 ? thing : null;
   room.presence({
     match: match && { id: match.id, code: match.code, age: round(match_age()) },
-    player: me && { id: me.id, name: me.name, type: me.type, x: fine(me.x), y: fine(me.y), z: fine(me.z), angle: fine(me.angle), pitch: fine(me.pitch), low: round(me.low), shooting: me.shooting, weapon: me.weapon === 1 ? 1 : 0, gun: me.weapon, zip: me.zip ? 1 : 0, shots: me.shots, kills, thrown: just(me.thrown, me.thrown_at), smoke: just(me.smoke, me.smoke_at), emote: just(me.emote, me.emote_at), ...(me.gold && { gold: true }), ...(me.hat && { hat: me.hat }) },
+    player: me && { id: me.id, name: me.name, type: me.type, x: fine(me.x), y: fine(me.y), z: fine(me.z), angle: fine(me.angle), pitch: fine(me.pitch), low: round(me.low), shooting: me.shooting, weapon: me.weapon === 1 ? 1 : 0, gun: me.weapon, zip: me.zip ? 1 : 0, slide: me.slide > 0 ? 1 : 0, shield: shields[me.id] ? shields[me.id].map(fine) : null, shots: me.shots, kills, thrown: just(me.thrown, me.thrown_at), smoke: just(me.smoke, me.smoke_at), emote: just(me.emote, me.emote_at), ...(me.gold && { gold: true }), ...(me.hat && { hat: me.hat }) },
     bots: is_host ? bots.map(b => [fine(b.x), fine(b.z), fine(b.angle), b.generation, round(b.low), fine(b.pitch), last_time - b.last_shot < 300 ? 1 : 0, b.kills]) : null,
     hits: Object.fromEntries(Object.entries(hits).filter(([, value]) => value).map(([id, value]) => [id, fine(value)])),
     by: recent_blames(), log: recent_log()
@@ -7546,11 +7959,27 @@ const bangla = {
   'About the game': 'গেমটি সম্পর্কে',
   'Back in the match!': 'তুমি আবার ম্যাচে ফিরেছ!',
   'The last one left wins. When you play with other people, you can come back with "Play again" in the first five minutes. After that, everyone has one life. Stay inside the circle: it is blue on the small map, and the white one shows where it will close. Outside of it you lose life and can\'t heal. In an endless match there is no circle, and everyone comes back.': 'শেষ পর্যন্ত যে টিকে থাকে, সে জেতে। অন্যদের সাথে খেললে প্রথম পাঁচ মিনিটে “আবার খেলো” চেপে ফিরে আসতে পারো। এরপর সবার একটি মাত্র জীবন। বৃত্তের ভেতরে থাকো: ছোট ম্যাপে বৃত্তটি নীল, আর সাদা বৃত্ত দেখায় এটি কোথায় ছোট হবে। বাইরে থাকলে জীবন কমে, আর জীবন ফেরেও না। শেষহীন ম্যাচে কোনো বৃত্ত নেই, আর সবাই আবার ফিরে আসে।',
-  'WASD or the arrow keys to move. Hold Shift to run. Mouse to turn and aim. Space to jump. Click or F to shoot. R to reload. Hold the right mouse button to look through the sniper\'s scope. Tap Ctrl or C to sit, and tap again to stand.': 'চলতে WASD বা তীর চিহ্নের বোতাম। দৌড়াতে Shift চেপে রাখো। ঘুরতে ও তাক করতে মাউস। লাফ দিতে Space। গুলি করতে ক্লিক বা F। রিলোড করতে R। স্নাইপারের স্কোপ দিয়ে দেখতে মাউসের ডান বোতাম চেপে রাখো। বসতে Ctrl বা C চাপো, আবার চাপলে দাঁড়াবে।',
+  'WASD or the arrow keys to move. Hold Shift to run. Mouse to turn and aim. Space to jump. Click or F to shoot. R to reload. Hold the right mouse button to look through the sniper\'s scope. Tap Ctrl or C to sit, and tap again to stand. While you run, the same key makes you slide. X opens or closes a door.': 'চলতে WASD বা তীর চিহ্নের বোতাম। দৌড়াতে Shift চেপে রাখো। ঘুরতে ও তাক করতে মাউস। লাফ দিতে Space। গুলি করতে ক্লিক বা F। রিলোড করতে R। স্নাইপারের স্কোপ দিয়ে দেখতে মাউসের ডান বোতাম চেপে রাখো। বসতে Ctrl বা C চাপো, আবার চাপলে দাঁড়াবে। দৌড়ানোর সময় এই কী চাপলে পিছলে যাবে। X দিয়ে দরজা খোলা বা বন্ধ করা যায়।',
   'G throws a grenade and E a smoke bomb. Q, the mouse wheel or 1, 2 and 3 change the weapon. T, Y and U: wave, laugh and dance. P turns auto play on or off. M turns the sound on or off. Esc opens the settings.': 'G দিয়ে গ্রেনেড আর E দিয়ে ধোঁয়া বোমা ছোড়ো। Q, মাউসের চাকা বা 1, 2 ও 3 দিয়ে অস্ত্র বদলাও। T, Y ও U: হাত নাড়া, হাসি ও নাচ। P দিয়ে অটো খেলা চালু বা বন্ধ। M দিয়ে শব্দ চালু বা বন্ধ। Esc দিয়ে সেটিংস খোলে।',
-  'Left thumb: move, and push all the way to run. Right thumb: drag to turn and aim. You can also turn while you hold Shoot.': 'বাম আঙুল: চলো, আর পুরোটা ঠেললে দৌড়াবে। ডান আঙুল: টেনে ঘোরো ও তাক করো। গুলির বোতাম চেপে রেখেও ঘুরতে পারো।',
+  'Left thumb: move, and push all the way to run. Right thumb: drag to turn and aim. You can also turn while you hold Shoot. Tap Sit while you run to slide.': 'বাম আঙুল: চলো, আর পুরোটা ঠেললে দৌড়াবে। ডান আঙুল: টেনে ঘোরো ও তাক করো। গুলির বোতাম চেপে রেখেও ঘুরতে পারো। দৌড়ানোর সময় বসো চাপলে পিছলে যাবে।',
   'Your headshots kill at once, but a shotgun has no headshots. A kill drops ammo: pick it up within 15 seconds. Snipers lie on roofs with stairs, watchtowers, high hills and at front doors. Shotguns lie in houses and in a tunnel. On the small map, snipers are blue and shotguns are orange.': 'মাথায় গুলি লাগলে শত্রু সাথে সাথে শেষ, তবে শটগানে হেডশট নেই। কিল করলে গুলি পড়ে থাকে: 15 সেকেন্ডের মধ্যে তুলে নাও। স্নাইপার থাকে সিঁড়িওয়ালা ছাদে, ওয়াচটাওয়ারে, উঁচু পাহাড়ে ও বাড়ির দরজায়। শটগান থাকে বাড়ির ভেতরে আর একটি সুড়ঙ্গে। ছোট ম্যাপে স্নাইপার নীল আর শটগান কমলা।',
-  'Every house is open: go in and shoot through the windows. Tunnels lead through the hills. On a watchtower or a high hill with a red cloth, jump to ride the zipline, and jump again to let go. You can\'t shoot while you ride, but everyone can shoot at you.': 'সব বাড়ি খোলা: ভেতরে ঢুকে জানালা দিয়ে গুলি করা যায়। পাহাড়ের ভেতর দিয়ে সুড়ঙ্গ আছে। লাল কাপড় লাগানো ওয়াচটাওয়ার বা উঁচু পাহাড়ে লাফ দিলে জিপলাইনে চড়া যায়, আবার লাফ দিলে ছেড়ে দেওয়া যায়। চড়ার সময় তুমি গুলি করতে পারবে না, কিন্তু সবাই তোমাকে গুলি করতে পারবে।',
+  'You can go into every house and shoot through the windows. Tunnels lead through the hills. On a watchtower or a high hill with a red cloth, jump to ride the zipline, and jump again to let go. You can\'t shoot while you ride, but everyone can shoot at you.': 'সব বাড়ি খোলা: ভেতরে ঢুকে জানালা দিয়ে গুলি করা যায়। পাহাড়ের ভেতর দিয়ে সুড়ঙ্গ আছে। লাল কাপড় লাগানো ওয়াচটাওয়ার বা উঁচু পাহাড়ে লাফ দিলে জিপলাইনে চড়া যায়, আবার লাফ দিলে ছেড়ে দেওয়া যায়। চড়ার সময় তুমি গুলি করতে পারবে না, কিন্তু সবাই তোমাকে গুলি করতে পারবে।',
+  'Doors open when you walk against them. Close one behind you, and nobody can see or shoot through it. Most houses have a chest: stand beside it for a moment to get ammo, armour and more. A plane drops three supply boxes. Orange smoke shows where they land, and they hold the best things.': 'দরজার দিকে হাঁটলে দরজা খুলে যায়। পেছনে দরজা বন্ধ করলে কেউ এর ভেতর দিয়ে দেখতে বা গুলি করতে পারবে না। বেশিরভাগ বাড়িতে একটি সিন্দুক আছে: পাশে একটু দাঁড়ালেই গুলি, বর্ম আর আরও অনেক কিছু পাবে। একটি প্লেন তিনটি রসদের বাক্স ফেলে। কোথায় নামবে তা কমলা ধোঁয়া দেখায়, আর সবচেয়ে ভালো জিনিস থাকে এগুলোতেই।',
+  'Armour is the blue bar. It takes the damage of shots and explosions before your life does, but not of headshots and not outside of the circle.': 'নীল দাগটি হলো বর্ম। গুলি আর বিস্ফোরণের ক্ষতি আগে বর্মে লাগে, তারপর জীবনে। তবে হেডশট আর বৃত্তের বাইরের ক্ষতি বর্ম ঠেকায় না।',
+  'Door': 'দরজা',
+  'X: close the door': 'X: দরজা বন্ধ করো',
+  'X: open the door': 'X: দরজা খোলো',
+  'Someone is standing in the door': 'দরজায় কেউ দাঁড়িয়ে আছে',
+  'Opening the chest': 'সিন্দুক খুলছে',
+  'Opening the supply box': 'রসদের বাক্স খুলছে',
+  'A supply drop is coming!': 'রসদ আসছে!',
+  'Supply drop!': 'রসদ পেয়েছ!',
+  'Your armour is broken': 'তোমার বর্ম ভেঙে গেছে',
+  'A sniper': 'একটি স্নাইপার',
+  'A shotgun': 'একটি শটগান',
+  'A grenade': 'একটি গ্রেনেড',
+  'A smoke bomb': 'একটি ধোঁয়া বোমা',
+  'All bombs': 'সব বোমা',
   'Jump to ride the zipline': 'জিপলাইনে চড়তে লাফ দাও',
   'Nobody can see through smoke, not even bots. The player with the most kills has a bounty: a gold star on the small map shows where they are, and the reward is three times as much ammo. A golden chicken hides on every map. Listen for it!': 'ধোঁয়ার ভেতর দিয়ে কেউ দেখতে পায় না, বটরাও না। যার কিল সবচেয়ে বেশি, তার মাথার দাম আছে: ছোট ম্যাপে সোনালি তারা দেখায় সে কোথায়, আর তাকে মারলে তিন গুণ গুলি পাবে। প্রতিটি ম্যাপে একটি সোনার মুরগি লুকিয়ে আছে। কান পেতে শোনো!',
   'To heal, hide where no enemy can see you: behind walls and stones, standing in the corn, or sitting in a bush. The villagers are only working there, so nobody can hurt them.': 'জীবন ফেরাতে এমন জায়গায় লুকাও যেখানে কোনো শত্রু তোমাকে দেখতে পায় না: দেয়াল বা পাথরের পেছনে, ভুট্টা খেতে দাঁড়িয়ে, বা ঝোপে বসে। গ্রামের লোকেরা শুধু কাজ করছে, তাই কেউ তাদের আঘাত করতে পারে না।',
@@ -7724,6 +8153,8 @@ const bangla = {
 };
 // Texts with a number or a name in them.
 const bangla_lines = [
+  [/^Armour \+(\d+)$/, 'বর্ম +$1'],
+  [/^Life \+(\d+)$/, 'জীবন +$1'],
   [/^(\+?\d+(?: \/ \d+)?) points$/, '$1 পয়েন্ট'],
   [/^Missions done: (\d+)$/, 'মিশন শেষ: $1'],
   [/^Mission done: (.+)$/, (all, text) => `মিশন শেষ: ${say(text)}`],
@@ -7914,12 +8345,39 @@ function set_auto(on) {
 
 function play_auto(list, dt) {
   me.zip = null;
+  me.slide = 0;
   think(me, list, dt);
   jump_and_fall(dt, me.stuck_time > 0.25);
   yaw += turn_between(yaw, me.angle) * Math.min(1, dt * 7);
   pitch += (start_pitch + me.pitch - pitch) * Math.min(1, dt * 4);
   place_camera();
   me.shooting = last_time - me.last_shot < 200;
+}
+
+// Sits down or stands up. Whoever is running slides first.
+const slide_time = 0.8;
+function sit_down() {
+  if (me.zip) return;
+  if (!me.sitting && me.grounded && Math.hypot(me.speed_x, me.speed_z) > 12 && last_time > (me.slide_again || 0)) {
+    me.slide = slide_time;
+    me.slide_again = last_time + 1700;
+    me.sitting = true;
+    return;
+  }
+  me.sitting = !me.sitting;
+}
+// A short, fast and low way forward. It can't be steered, but the player can look around and shoot.
+function slide_on(dt, running) {
+  const speed = Math.hypot(me.speed_x, me.speed_z) || 1, fast = 12 + 9 * me.slide / slide_time, before = { x: me.x, z: me.z };
+  me.speed_x *= fast / speed;
+  me.speed_z *= fast / speed;
+  move(me, me.speed_x * dt, me.speed_z * dt);
+  me.slide -= dt;
+  // It ends early at a wall.
+  if (Math.hypot(me.x - before.x, me.z - before.z) < fast * dt * 0.3) me.slide = 0;
+  if (me.slide > 0) return;
+  me.slide = 0;
+  if (running) me.sitting = false;
 }
 
 function play_by_hand(list, dt) {
@@ -7933,7 +8391,7 @@ function play_by_hand(list, dt) {
   const limit = value => Math.max(-1, Math.min(1, value));
   const forward = limit((keys.w ? 1 : 0) - (keys.s ? 1 : 0) + (aiming ? 0 : arrow_forward) + stick.forward), side = limit((keys.d ? 1 : 0) - (keys.a ? 1 : 0) + (aiming ? 0 : arrow_side) + stick.side), length = Math.hypot(forward, side) || 1;
   const running = keys.shiftleft || keys.shiftright || stick.push >= 1;
-  if (running && (forward || side)) me.sitting = false;
+  if (running && (forward || side) && !me.slide) me.sitting = false;
   me.low += ((me.sitting ? 1 : 0) - me.low) * Math.min(1, dt * 10);
   // One press of the button is one jump on or off a cable.
   const pressed = keys.space && !me.space_held;
@@ -7945,6 +8403,18 @@ function play_by_hand(list, dt) {
     on_target = me.shooting = false;
     return;
   }
+  if (me.slide > 0) {
+    slide_on(dt, running && (forward || side));
+    if (keys.space) me.slide = 0;
+  } else walk_on(dt, forward, side, length, running);
+
+  jump_and_fall(dt, keys.space);
+  const aimed = aim_rifle(place_camera(), list), height = me.y + aim_height(me);
+  on_target = !!aimed && !smoke_hides(me, height, aimed, (aimed.y || 0) + aim_height(aimed) - height);
+  if (mouse_down || keys.f) pull_own_trigger(list);
+  me.shooting = last_time - me.last_shot < 250;
+}
+function walk_on(dt, forward, side, length, running) {
   const speed = (me.sitting ? sit_speed : running ? run_speed : walk_speed) * (stick.push > 0 ? Math.min(1, 0.35 + stick.push * 0.65) : 1);
 
   // Speed builds up and dies down over a moment instead of jumping, with less control in the air.
@@ -7957,12 +8427,6 @@ function play_by_hand(list, dt) {
   move(me, me.speed_x * dt, me.speed_z * dt);
   if (me.x === before.x) me.speed_x = 0;
   if (me.z === before.z) me.speed_z = 0;
-
-  jump_and_fall(dt, keys.space);
-  const aimed = aim_rifle(place_camera(), list), height = me.y + aim_height(me);
-  on_target = !!aimed && !smoke_hides(me, height, aimed, (aimed.y || 0) + aim_height(aimed) - height);
-  if (mouse_down || keys.f) pull_own_trigger(list);
-  me.shooting = last_time - me.last_shot < 250;
 }
 
 // Life only comes back in hiding: no enemy can see the player, and there was no shot or hit for a while.
@@ -7970,14 +8434,14 @@ const is_hidden = (p, list) => !list.some(other => other !== p && other.health >
 
 function heal_in_hiding(p, list, dt) {
   const shooting = p === me ? me.shooting : last_time - p.last_shot < 200;
-  p.calm = shooting || p.health < p.last_life ? 0 : p.calm + dt;
-  p.last_life = p.health;
+  p.calm = shooting || tough(p) < p.last_life ? 0 : p.calm + dt;
+  p.last_life = tough(p);
   if ((p.hide_check = (p.hide_check || 0) - dt) <= 0 && (p === me || (p.health < full_life(p.id) && p.calm > heal_wait - 1))) {
     p.hide_check = 0.25 + Math.random() * 0.1;
     p.hidden = is_hidden(p, list);
   }
   p.healing = p.calm > heal_wait && p.hidden && p.health < full_life(p.id) && !outside(p);
-  if (p.healing) hits[p.id] = (hits[p.id] || 0) - Math.min(heal_speed * dt, damage_taken(p.id));
+  if (p.healing) give_life(p.id, Math.min(heal_speed * dt, damage_taken(p.id)));
 }
 
 function end_game() {
@@ -8378,6 +8842,20 @@ function draw_map(list) {
   packs.forEach(pack => pack.left > 0 && mark(pack, '#ffd23c', 8));
   finds.forEach((o, i) => o.kind && is_free(o, i) && flat_distance(o, eye) < 40 && mark(o, o.kind === 1 ? '#4fd8ff' : '#ff8a3c', 10));
 
+  chests.forEach(o => o.there && is_free(o, o.item) && flat_distance(o, eye) < 26 && mark(o, '#b9793a', 7));
+  // A box from the plane is orange with a white cross. When it is far away, it is at the edge of the map.
+  supplies.forEach(o => {
+    if (!o.landed && !(o.coming && landing_time(o.number) - match_age() < drop_fall)) return;
+    const at = place(o), far = Math.hypot(at.x - middle, at.y - middle), part = Math.min(1, (middle - 26) / (far || 1)), x = middle + (at.x - middle) * part, y = middle + (at.y - middle) * part;
+    ink.fillStyle = '#f0751a';
+    ink.strokeStyle = '#1b1f18';
+    ink.fillRect(x - 13, y - 13, 26, 26);
+    ink.strokeRect(x - 13, y - 13, 26, 26);
+    ink.fillStyle = '#fff';
+    ink.fillRect(x - 9, y - 2.5, 18, 5);
+    ink.fillRect(x - 2.5, y - 9, 5, 18);
+  });
+
   // The circle is blue, and the next one is white. A line shows the way when the player has to go there.
   if (ring) {
     const draw = (o, color, wide) => {
@@ -8446,13 +8924,15 @@ function life_note() {
 
 function draw_life() {
   const life = me ? Math.ceil(me.health) : null, note = life_note();
-  const state = `${life}|${note}`;
+  const armor = me ? Math.ceil(me.armor || 0) : 0, state = `${life}|${armor}|${note}`;
   if (state === shown_life) return;
   shown_life = state;
   $('#life').toggleClass('healing', !!me?.healing).children('span').text(me?.healing ? '+' : '\u2665');
   $('#life').css('display', me ? 'flex' : 'none').toggleClass('hurt', life <= player_life * 0.6 && life > player_life * 0.3).toggleClass('low', life <= player_life * 0.3);
   $('#life_fill').css('width', `${(life || 0) / player_life * 100}%`);
   $('#life_value').text(life);
+  $('#armor').css('display', armor ? 'flex' : 'none').children('b').text(armor);
+  $('#armor_bar').css('display', armor ? 'block' : 'none').children().css('width', `${armor / most_armor * 100}%`);
   $('#life_note').text(note);
 }
 
@@ -8494,6 +8974,7 @@ const build_steps = [
     village_plain = make_model(small_ball);
     village_light = make_model();
     house_inside = make_model();
+    choose_chests();
     houses.forEach(add_house);
     if (plan.layout === 'fort') add_fort();
     middle_builders[plan.middle]();
@@ -8553,7 +9034,7 @@ const build_steps = [
     add_beams();
     village_wood = village_plain = village_light = house_inside = corn_cards = bush_cards = reed_cards = null;
   }],
-  ['Making roads', () => { sort_obstacles(); find_open_squares(); find_rooms(); make_roads(); }],
+  ['Making roads', () => { sort_obstacles(); set_all_gates(() => true); find_open_squares(); find_rooms(); make_roads(); }],
   ['Painting the ground', paint_ground],
   ['Painting the ground', make_ground],
   ['Growing grass', () => { add_flowers(); fill_grass(); }],
@@ -8568,7 +9049,7 @@ function clear_world() {
   civilians.splice(0).forEach(p => remove_mesh(p.mesh));
   world_group.traverse(part => { if (part.isMesh) part.geometry.dispose(); });
   world_group.clear();
-  [obstacles, plants, houses, sites, clear_places, ruins, jobs, roads, turning, doors, mounds, tunnels, towers, ditches, cables].forEach(list => list.length = 0);
+  [obstacles, plants, houses, sites, clear_places, ruins, jobs, roads, turning, doors, mounds, tunnels, towers, ditches, cables, gates].forEach(list => list.length = 0);
   tree_models = {};
   lamp_spots.length = stones.length = 0;
   clear_prints();
@@ -8604,6 +9085,7 @@ async function build_world(code) {
   plan_circle();
   plan_event();
   place_barrels();
+  place_loot();
   thin_trees();
   // Draw it once behind the loading picture, so the first moment of the game is smooth.
   draw_world(last_time);
@@ -8642,12 +9124,16 @@ const hold_clock = time => { if (match) match.began += time; };
 
 function new_match(running, code, mode = 'endless', rule = null) {
   reset_barrels();
+  reset_loot();
+  // All doors begin closed. In a match that is already going on, the server knows which ones are open.
+  set_all_gates(gate => !!running && !!room?.open_doors?.().has(gate.i));
   match = running ? { id: running.id, code, began: running.began, mode: running.mode || 'endless', rule: weekly_rules.includes(running.rule) ? running.rule : null, watch: !!running.watch, over: !!running.over }
     : { id: `${code_text(code)}_${Math.random().toString(36).slice(2, 10)}`, code, began: performance.now(), mode, rule };
   end_wait = 0;
   ring = null;
   start_sky();
   hits = {};
+  shields = {};
   safe_left = {};
   Object.keys(hit_times).forEach(id => delete hit_times[id]);
   Object.keys(shot_times).forEach(id => delete shot_times[id]);
@@ -8714,8 +9200,8 @@ function game_loop(time) {
   update_event();
   if (hosting && (me || death_view)) update_bots(list, dt);
 
-  if (me && me.health < (me.felt_life ?? player_life) - 1) add_shake(0.35);
-  if (me) me.felt_life = me.health;
+  if (me && tough(me) < (me.felt_life ?? player_life) - 1) add_shake(0.35);
+  if (me) me.felt_life = tough(me);
   check_end(list, dt);
   if (me && victory ? (victory -= dt) <= 0 : me && me.health <= 0) end_game();
   if (me) {
@@ -8747,6 +9233,8 @@ function game_loop(time) {
   update_finds(dt);
   update_smokes(dt);
   update_barrels(dt);
+  update_loot(dt);
+  update_gates(dt);
   update_bounty(list);
   update_grenades(dt, list);
   if (note_until && time > note_until) {
@@ -8825,7 +9313,8 @@ $(document).on('keydown keyup', e => {
   if (!me || paused) return;
   if (e.code === 'KeyP' && first) set_auto(!auto);
   if (auto || victory) return;
-  if (first && (e.code.startsWith('Control') || e.code === 'KeyC')) me.sitting = !me.sitting;
+  if (first && (e.code.startsWith('Control') || e.code === 'KeyC')) sit_down();
+  if (first && e.code === 'KeyX') use_door();
   if (first && e.code === 'KeyR') start_reload();
   if (first && e.code === 'KeyG') throw_grenade();
   if (first && e.code === 'KeyQ') change_weapon();
@@ -8898,7 +9387,8 @@ const is_turned = () => by_touch && !!me && innerHeight > innerWidth;
 const press_pad = {
   shoot(down) { mouse_down = down; },
   jump(down) { keys.space = down; },
-  sit(down) { if (down) me.sitting = !me.sitting; },
+  sit(down) { if (down) sit_down(); },
+  door(down) { if (down) use_door(); },
   grenade(down) { if (down) throw_grenade(); },
   reload(down) { if (down) start_reload(); },
   swap(down) { if (down) change_weapon(); },
@@ -9031,7 +9521,7 @@ if (location.pathname.endsWith('/game.html')) $('#home_link').show();
 
 // Connects to one room. It keeps the list of peers up to date, and sends only what has changed.
 function open_room(name) {
-  const others = {}, sent = {}, taken = {};
+  const others = {}, sent = {}, taken = {}, open_doors = new Set();
   let socket = null, my_name = null, host = null, server_match = null, asked = null, tries = 0, closed = false, first = null, version = 0, entered = 0;
   // The match as the server tells it, with the moment on this page's own clock at which it began.
   const keep_match = message => {
@@ -9050,6 +9540,12 @@ function open_room(name) {
   };
   // Things that were taken: the moment at which each of them is back.
   const set_taken = list => { Object.keys(taken).forEach(item => delete taken[item]); Object.entries(list || {}).forEach(([item, left]) => taken[item] = performance.now() + left * 1000); };
+  // Doors that somebody has opened. While a map is still being made, they wait here.
+  const set_doors = list => {
+    open_doors.clear();
+    (list || []).forEach(i => open_doors.add(i));
+    if (!building && match && match.id === server_match?.id) gates.forEach(gate => set_gate(gate, open_doors.has(gate.i), false));
+  };
   const send = message => { if (socket?.readyState === 1) socket.send(JSON.stringify(message)); };
   const got = {
     hello(message) {
@@ -9057,6 +9553,7 @@ function open_room(name) {
       [my_name, host, tries, version] = [message.peer, message.host, 0, message.version || 1];
       keep_match(message.match);
       set_taken(message.match?.taken);
+      set_doors(message.match?.doors);
       Object.entries(message.people).forEach(([peer, news]) => take(peer, news));
       show_peers();
       first?.done(result);
@@ -9089,6 +9586,7 @@ function open_room(name) {
     begin(message) {
       set_taken(message.taken);
       keep_match(message);
+      set_doors(message.doors);
       Object.values(others).forEach(other => Object.assign(other, { player: null, bots: null, hits: {}, by: null, log: null, match: server_match }));
       got.again();
       show_peers();
@@ -9098,6 +9596,7 @@ function open_room(name) {
       got.again();
       set_taken(message.taken);
       keep_match(message);
+      set_doors(message.doors);
       Object.values(others).forEach(other => other.match = server_match);
       show_peers();
       asked?.({ ...server_match, joined: message.joined, watch: message.watch });
@@ -9108,6 +9607,10 @@ function open_room(name) {
       const barrel = barrels[message.item - first_barrel];
       // Whoever hit it already has its explosion.
       if (barrel && match?.id === server_match?.id && last_time - barrel.blown_at > 3000) blow_barrel(barrel, false);
+    },
+    door({ i, open }) {
+      if (open) open_doors.add(i); else open_doors.delete(i);
+      if (!building && match && match.id === server_match?.id) set_gate(gates[i], open, false);
     },
     yours: message => take_find(message.item),
     again: () => Object.keys(sent).forEach(part => delete sent[part])
@@ -9148,6 +9651,9 @@ function open_room(name) {
     back_left: () => version < 6 || closed || server_match?.mode !== 'circle' || server_match.over || fell_in !== server_match.id ? 0 : rejoin_time - 3 - (performance.now() - server_match.began) / 1000,
     taken,
     take: item => send({ t: 'take', m: match?.id, item }),
+    // From version 9 on, the server knows the doors, the chests and the boxes from the plane.
+    door: (i, open) => send({ t: 'door', m: match?.id, i, open }),
+    open_doors: () => open_doors,
     // Asks for a match. The answer is the match that is already going on, or a new one with this map code.
     start: (code, mode, rule) => new Promise(done => {
       asked = done;
@@ -9174,11 +9680,11 @@ function open_room(name) {
   return new Promise((done, fail) => { first = { done, fail }; connect(); });
 }
 
-// Pages with the small old map would see other walls than this one, so they never meet in one room. The server knows version 2 rooms by another name,
+// Older pages have other walls or no doors, so they never meet this one in a room. The server gives every version of the map rooms with a name of their own,
 // and the room of an invitation is the same six letters moved on by some places.
-const map_version = 2;
+const map_version = 3;
 const invited_room = () => [...friends_room].map((letter, i) => { const all = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'; return all[(all.indexOf(letter) + 5 + i + map_version) % 36]; }).join('');
-const room_kinds = { endless: 'PU2', weekly: 'WE2', circle: 'CI2' };
+const room_kinds = { endless: 'PU3', weekly: 'WE3', circle: 'CI3' };
 // Goes to the right room for the chosen way of playing. Returns a message when that is not possible.
 async function enter_room(another = false) {
   if (!server_address) return null;
