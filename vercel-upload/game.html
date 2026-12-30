@@ -2014,7 +2014,7 @@ function add_sandbags({ solid, stand, plain, hide }, lx, lz, count, along_x) {
 
 // ---- Building the tunnels ----
 // Inside, the light of the lamps and of the day at the openings is painted onto the rock.
-const tunnel_material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, map: rock_texture });
+const tunnel_material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, map: paint_texture(256, (u, v) => 0.08 + 0.62 * layers(u, v, 6, 5) + 0.28 * Math.abs(layers(v, u, 10, 4) * 2 - 1)) });
 const day_part = { morning: 0.8, noon: 0.95, sunset: 0.6, night: 0.1 };
 function build_tunnel(t) {
   const main = (u, v) => tunnel_point(t, u, v), branch = (u, v) => tunnel_point(t, v, u * t.side);
