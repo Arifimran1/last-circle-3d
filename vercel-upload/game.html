@@ -25,6 +25,48 @@ canvas{display:block}
 #opening{display:none;position:fixed;left:50%;bottom:27%;transform:translateX(-50%);width:min(230px,44vw);height:26px;line-height:26px;text-align:center;font-size:14px;font-weight:bold;color:#fff;background:rgba(12,16,12,.65);border-radius:4px;overflow:hidden;pointer-events:none}
 #opening b{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(232,163,23,.75)}
 #opening span{position:relative}
+#helping{display:none;position:fixed;left:50%;bottom:27%;transform:translateX(-50%);width:min(280px,50vw);height:28px;line-height:28px;text-align:center;font-size:14px;font-weight:bold;color:#fff;background:rgba(12,16,12,.65);border-radius:4px;overflow:hidden;pointer-events:none;white-space:nowrap}
+#helping b{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(46,170,120,.85);transition:width .12s}
+#helping[data-look=bad] b{background:rgba(200,50,35,.8)}
+#helping span{position:relative}
+.touch #helping{bottom:34%}
+/* The partner: a box under the small map, a sign above the head, marks, and what was said. */
+#mate{display:none;width:150px;box-sizing:border-box;padding:6px 10px;border-radius:4px;border-left:4px solid #3fe0a5;background:rgba(12,16,12,.6);color:#fff;font-size:13px;line-height:1.3}
+.teams #mate{display:block}
+#mate b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mate i{display:block;height:4px;margin-top:3px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}
+#mate i u{display:block;height:100%;background:#3ddc55}
+#mate #mate_armor{background:#5db7ff}
+#mate.down{border-color:#ff5a3c}
+#mate.down #mate_life{background:#ff5a3c}
+#mate.down #mate_text{color:#ff9a7a;font-weight:bold}
+#mate.gone{border-color:#888;color:#c3cabb}
+#mate.gone i{display:none}
+#pins,.pin{position:fixed;left:0;top:0;pointer-events:none}
+#pins{z-index:1}
+.pin{display:none;text-align:center;font-size:12px;font-weight:bold;line-height:1.1;color:#3fe0a5;white-space:nowrap;text-shadow:0 0 3px #000,0 1px 2px #000}
+.pin b{display:block;font-size:17px}
+.pin[data-look=down]{color:#ff6a4a;font-size:15px}
+.pin[data-look=down] b{font-size:30px;line-height:.8}
+.pin[data-look=place]{color:#ffd23c}
+.pin[data-look=enemy]{color:#ff4a3a}
+.pin[data-look=enemy] b{font-size:26px}
+.scoped #pins{display:none}
+#said{position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:1;pointer-events:none;text-align:center}
+#said p{width:max-content;margin:0 auto 4px;padding:4px 12px;border-radius:4px;background:rgba(12,16,12,.66);color:#fff;font-weight:bold;font-size:16px}
+#said b{margin-right:8px;color:#3fe0a5}
+#said .own{font-size:13px;opacity:.85}
+#said .own b{color:#ffd23c}
+#talk{display:none;position:fixed;left:50%;bottom:24%;transform:translateX(-50%);z-index:3;width:min(520px,88vw);padding:8px;box-sizing:border-box;border-radius:6px;background:rgba(12,16,12,.72);text-align:center;touch-action:none}
+#talk button{width:calc(50% - 8px);margin:4px;padding:8px;background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.35)}
+#talk small{margin-right:8px;color:#ffd23c;font-size:15px}
+.touch #talk{left:44%;bottom:auto;top:62px;width:min(400px,56vw)}
+.touch #talk button{min-height:46px;font-size:13px}
+.touch #talk small{display:none}
+.touch #said{top:52px}
+.touch #said p{font-size:13px;padding:3px 9px}
+.touch #mate{width:112px;padding:3px 7px;font-size:11px}
+.fall .mate{color:#3fe0a5;font-weight:bold}
 #door_note{position:fixed;left:50%;bottom:20%;transform:translateX(-50%);font-size:15px;font-weight:bold;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none}
 .touch #door_note{display:none}
 .touch #opening{bottom:34%}
@@ -65,6 +107,16 @@ input,button{font:bold 15px monospace;padding:9px;border-radius:4px;border:2px s
 #language_button{position:absolute;right:10px;top:10px;margin:0;padding:7px 10px;font-size:13px}
 .bangla,.bangla button,.bangla input{font-family:"Noto Sans Bengali","Nirmala UI","Kohinoor Bangla","Bangla Sangam MN",Vrinda,sans-serif}
 #map_line:empty{display:none}
+#new_button{position:absolute;left:10px;top:10px;margin:0;padding:7px 10px;font-size:13px}
+#new_button.fresh::after{content:'';position:absolute;right:-5px;top:-5px;width:12px;height:12px;border-radius:50%;background:#d8402f;box-shadow:0 0 0 2px var(--panel)}
+@media(max-width:420px){#new_button,#language_button{padding:6px 7px;font-size:11px}#menu #message{margin-top:32px}}
+#releases_box .about{margin:4px 0 8px;font-size:14px}
+#releases_box h3{margin:14px 0 4px;text-align:left}
+#releases_box ul{margin:0;padding-left:20px;text-align:left}
+#releases_go{position:sticky;bottom:-20px;margin:8px -20px 0;padding:6px 20px 12px;background:var(--panel)}
+#releases_box li{margin:6px 0;font-size:14px;line-height:1.45}
+#releases_go a{display:inline-block;margin:4px;padding:9px;font:bold 15px monospace;color:inherit}
+.bangla #releases_go a{font-family:inherit}
 #map_problem{color:#c0392b;font-size:13px;min-height:1.2em}
 #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#20301f;color:#f2f5e9;text-align:center;padding:20px;box-sizing:border-box}
 #loading h2{margin:0;font-size:32px}
@@ -110,10 +162,10 @@ input,button{font:bold 15px monospace;padding:9px;border-radius:4px;border:2px s
 #card dd{margin:0 0 2px;font-size:20px;font-weight:bold}
 #card div{display:flex;flex-direction:column-reverse}
 #card p{margin:10px 0 0;font-size:13px}
-#board,#progress,#turn,#lost{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(12,16,12,.55)}
-#board,#progress{z-index:5}
-#board_box,#progress_box{width:min(520px,94%);max-height:94vh;overflow:auto;padding:20px;box-sizing:border-box;background:var(--panel);border-radius:4px;text-align:center}
-#board_box h2,#progress_box h2{margin:0 0 8px}
+#board,#progress,#releases,#turn,#lost{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(12,16,12,.55)}
+#board,#progress,#releases{z-index:5}
+#board_box,#progress_box,#releases_box{width:min(520px,94%);max-height:94vh;overflow:auto;padding:20px;box-sizing:border-box;background:var(--panel);border-radius:4px;text-align:center}
+#board_box h2,#progress_box h2,#releases_box h2{margin:0 0 8px}
 #progress_box h3{margin:16px 0 6px;font-size:16px}
 #progress_box p{margin:8px 0;font-size:13px}
 #progress_box #rank_text{font-size:16px;font-weight:bold}
@@ -149,8 +201,8 @@ input,button{font:bold 15px monospace;padding:9px;border-radius:4px;border:2px s
 .pad{position:absolute;right:calc(var(--edge) + var(--x) * 1px);bottom:calc(var(--floor) + var(--y) * 1px);width:56px;height:56px;margin:0;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(12,16,12,.5);color:#fff;font:bold 12px monospace;display:flex;align-items:center;justify-content:center;touch-action:none}
 .pad.down{background:rgba(232,163,23,.85)}
 .pad[data-does=shoot]{width:84px;height:84px;font-size:15px;background:rgba(192,57,43,.6)}
-.pad[data-does=door],.pad[data-does=scope],.pad[data-does=swap],.pad[data-does=wave],.pad[data-does=laugh],.pad[data-does=dance]{display:none}
-.near_door .pad[data-does=door],.has_sniper .pad[data-does=scope],.has_second .pad[data-does=swap],.emotes .pad[data-does=wave],.emotes .pad[data-does=laugh],.emotes .pad[data-does=dance]{display:flex}
+.pad[data-does=mark],.pad[data-does=talk],.pad[data-does=door],.pad[data-does=scope],.pad[data-does=swap],.pad[data-does=wave],.pad[data-does=laugh],.pad[data-does=dance]{display:none}
+.teams .pad[data-does=mark],.teams .pad[data-does=talk],.near_door .pad[data-does=door],.has_sniper .pad[data-does=scope],.has_second .pad[data-does=swap],.emotes .pad[data-does=wave],.emotes .pad[data-does=laugh],.emotes .pad[data-does=dance]{display:flex}
 .lefty .pad{right:auto;left:calc(var(--other) + var(--x) * 1px)}
 .lefty #stick{left:auto;right:calc(var(--edge) + 22px)}
 .touch input{font-size:16px}
@@ -179,7 +231,7 @@ input,button{font:bold 15px monospace;padding:9px;border-radius:4px;border:2px s
 .touch #headshot{top:21%;font-size:30px}
 .touch #streak{top:auto;bottom:27%;font-size:18px}
 .touch.turned #turn{display:flex}
-.touch #menu,.touch #settings_box,.touch #board_box,.touch #progress_box{max-height:96vh;max-height:96dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.touch #menu,.touch #settings_box,.touch #board_box,.touch #progress_box,.touch #releases_box{max-height:96vh;max-height:96dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #outside{display:none;position:fixed;inset:0;z-index:0;pointer-events:none;box-shadow:inset 0 0 16vmin rgba(255,50,30,.75)}
 /* Low life, a hit, where it came from, who took you out, and the list of who took out whom. */
 #hurt_screen,#hit_screen{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 36%,rgba(175,0,0,.38) 72%,rgba(130,0,0,.85) 100%)}
@@ -257,21 +309,28 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
   <button class="pad" data-does="scope" style="--x:138;--y:128">Scope</button>
   <button class="pad" data-does="smoke" style="--x:164;--y:66">Smoke</button>
   <button class="pad" data-does="emote" style="--x:226;--y:66">Emote</button>
+  <button class="pad" data-does="mark" style="--x:72;--y:194">Mark</button>
+  <button class="pad" data-does="talk" style="--x:138;--y:190">Talk</button>
   <button class="pad" data-does="wave" style="--x:226;--y:126">Wave</button>
   <button class="pad" data-does="laugh" style="--x:226;--y:186">Laugh</button>
   <button class="pad" data-does="dance" style="--x:226;--y:246">Dance</button>
 </div>
 <div id="ammo"><span id="ammo_name"></span><span id="ammo_loaded"></span><span id="ammo_spare"></span><span id="ammo_bombs"><svg viewBox="0 0 15 17" aria-hidden="true"><path d="M5 0h5v3H5zM7.500 3.500a6 6.500 0 1 0 .01 0z"/></svg> <span id="ammo_grenades"></span> <svg class="smoke" viewBox="0 0 15 17" aria-hidden="true"><path d="M4 14a3.500 3.500 0 0 1-.5-6.900A4.200 4.200 0 0 1 11.500 6 4 4 0 0 1 11 14z"/></svg> <span id="ammo_smokes"></span></span></div>
-<div id="corner"><canvas id="map" width="360" height="360"></canvas><div id="hud"></div></div>
+<div id="corner"><canvas id="map" width="360" height="360"></canvas><div id="hud"></div><div id="mate"><b></b><i><u id="mate_life"></u></i><i><u id="mate_armor"></u></i><span id="mate_text"></span></div></div>
+<div id="pins" aria-hidden="true"></div>
+<div id="said" role="status"></div>
+<div id="talk"></div>
 <div id="life"><span>&#9829;</span><div id="life_bars"><div id="armor_bar"><div></div></div><div id="life_bar"><div id="life_fill"></div></div></div><div id="life_value"></div><div id="armor"><svg viewBox="0 0 16 18" aria-hidden="true"><path d="M8 0l8 3v5c0 5-3.500 8.500-8 10C3.500 16.500 0 13 0 8V3z"/></svg><b></b></div><div id="life_note"></div></div>
 <div id="note"></div>
 <div id="opening" role="status"><b></b><span></span></div>
+<div id="helping" role="status"><b></b><span></span></div>
 <div id="door_note"></div>
 <button id="menu_button">Menu<span class="for_keys">&nbsp;(Esc)</span></button>
 <button id="auto_button">Auto play: off (P)</button>
 <button id="sound_button">Sound: on (M)</button>
 <div id="watch"><span id="watch_text"></span><button id="watch_next">Next player</button><button id="watch_back">Play again</button><button id="watch_stop">Stop watching</button></div>
 <div id="menu">
+  <button id="new_button">What's new</button>
   <button id="language_button" lang="bn">বাংলা</button>
   <h2 id="message">Last Circle 3D</h2>
   <p id="news" aria-live="polite"></p>
@@ -285,7 +344,7 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
     <button class="mode" data-mode="online">Play online</button><button class="mode" data-mode="friends">Play with friends</button><button class="mode" data-mode="alone">Play alone</button><button class="mode" data-mode="daily">Map of the day</button>
   </div>
   <div id="friends_box"><p id="friends_text"></p><input id="room_link" readonly><button id="copy_link">Copy</button></div>
-  <div id="rules"><button class="choice" data-set="rules" data-value="winner">One winner</button><button class="choice" data-set="rules" data-value="endless">Endless</button><button class="choice" data-set="rules" data-value="weekly">Weekly mode</button><p id="rules_note"></p></div>
+  <div id="rules"><button class="choice" data-set="rules" data-value="winner">One winner</button><button class="choice" data-set="rules" data-value="teams">Teams of two</button><button class="choice" data-set="rules" data-value="endless">Endless</button><button class="choice" data-set="rules" data-value="weekly">Weekly mode</button><p id="rules_note"></p></div>
   <p id="daily_box">One map a day, the same for everyone, with its own leaderboard. The circle gets smaller, bots are normal, and the last one wins.</p>
   <input id="map_code" maxlength="6" placeholder="Map code (optional)" autocomplete="off" spellcheck="false">
   <div id="map_problem"></div>
@@ -298,6 +357,11 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
   <p>Your headshots kill at once, but a shotgun has no headshots. A kill drops ammo: pick it up within 15 seconds. Snipers lie on roofs with stairs, watchtowers, high hills and at front doors. Shotguns lie in houses and in a tunnel. On the small map, snipers are blue and shotguns are orange.</p>
   <p>Doors open when you walk against them. Close one behind you, and nobody can see or shoot through it. Most houses have a chest: stand beside it for a moment to get ammo, armour and more. A plane drops three supply boxes. Orange smoke shows where they land, and they hold the best things.</p>
   <p>Armour is the blue bar. It takes the damage of shots and explosions before your life does, but not of headshots and not outside of the circle.</p>
+  <p>Some bots wear armour too. You can see it: they have a blue vest.</p>
+  <p>In "Teams of two", the last team wins. Without life you are down: you can only crawl, but your partner can stand beside you for three seconds and help you up. Nobody can hurt their own partner. When you play alone, a bot is your partner, and with friends the first two who start are a team, then the next two.</p>
+  <p>A bot as a partner follows you and does what you say: "Wait here" makes it stay, "Come to me" calls it back, and it goes to every place you mark.</p>
+  <p class="for_keys">In a team, Z or the middle mouse button marks the place or the enemy you aim at. V opens the phrases, and 1 to 8 choose one.</p>
+  <p class="for_touch">In a team, Mark shows your partner the place or the enemy you aim at, and Talk opens the phrases.</p>
   <p>You can go into every house and shoot through the windows. Tunnels lead through the hills. On a watchtower or a high hill with a red cloth, jump to ride the zipline, and jump again to let go. You can't shoot while you ride, but everyone can shoot at you.</p>
   <p>Nobody can see through smoke, not even bots. The player with the most kills has a bounty: a gold star on the small map shows where they are, and the reward is three times as much ammo. A golden chicken hides on every map. Listen for it!</p>
   <p>To heal, hide where no enemy can see you: behind walls and stones, standing in the corn, or sitting in a bush. The villagers are only working there, so nobody can hurt them.</p>
@@ -348,9 +412,11 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
   <p>This is only saved in this browser. Lives with auto play don't count.</p>
   <button id="progress_close">Close</button>
 </div></div>
+<div id="releases"><div id="releases_box"></div></div>
 <div id="turn"><svg viewBox="0 0 84 84" aria-hidden="true"><rect x="28" y="8" width="28" height="50" rx="5"/><path d="M14 52a30 30 0 0 0 44 22M58 74l-9-7M58 74l-10 6"/></svg>Turn your phone</div>
 <button id="lost">The picture was lost.<br>Tap to reload</button>
 <div id="loading"><p>Creating map...</p><h2 id="loading_name"></h2><div id="loading_about"></div><div id="loading_bar"><div id="loading_fill"></div></div><div id="loading_step"></div></div>
+<script src="releases.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -401,7 +467,7 @@ const bot_levels = {
 
 // What the player has chosen. It is kept for the next visit.
 const settings = { level: 'easy', arrows: 'move', mouse: 1, volume: 1, graphics: 'auto', effects: 'on', shake: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on', touch: 1, hand: 'right', rules: 'winner', language: /^bn/i.test(navigator.language) ? 'bn' : 'en' };
-const setting_choices = { graphics: ['auto', 'low', 'medium', 'high'], effects: ['on', 'off'], shake: ['on', 'off'], hand: ['right', 'left'], rules: ['winner', 'endless', 'weekly'], language: ['en', 'bn'] };
+const setting_choices = { graphics: ['auto', 'low', 'medium', 'high'], effects: ['on', 'off'], shake: ['on', 'off'], hand: ['right', 'left'], rules: ['winner', 'teams', 'endless', 'weekly'], language: ['en', 'bn'] };
 try {
   const saved = JSON.parse(localStorage.getItem('last_circle_settings')) || {};
   if (bot_levels[saved.level]) settings.level = saved.level;
@@ -439,11 +505,13 @@ const hit_times = {};
 let shown_hud = null, kills_shown = false, auto = false, replay_left = 0, note_until = 0;
 
 // "low" goes from 0 (standing) to 1 (sitting). It lowers the body, the rifle and the head.
-const height_drop = p => (p.low || 0) * 0.62;
+// Somebody who is down crawls on hands and knees.
+const height_drop = p => p.down ? 1.2 : (p.low || 0) * 0.62;
 const aim_height = p => gun_height - height_drop(p);
 // In one of the weekly modes everyone has a giant head. It is bigger to look at and just as much easier to hit.
 const head_scale = () => match?.rule === 'giant' ? 1.9 : 1, head_size = () => 0.28 * head_scale();
 function head_of(p) {
+  if (p.down) return { x: p.x + Math.sin(p.angle) * 0.85, y: (p.y || 0) + 1.02, z: p.z + Math.cos(p.angle) * 0.85 };
   const body = meshes[p.id]?.userData, drop = body?.drop ?? height_drop(p), forward = Math.sin(body?.lean || 0) * (1 - drop * 0.2);
   return { x: p.x + Math.sin(p.angle) * forward, y: (p.y || 0) + 2.02 + 0.21 * head_scale() - drop, z: p.z + Math.cos(p.angle) * forward };
 }
@@ -4228,10 +4296,12 @@ function all_players() {
   if (with_circle()) bots.forEach(b => b.generation || list.push(b));
   else bots.slice(0, Math.max(0, total_players - list.length)).forEach(b => list.push(b));
   list.forEach(p => {
-    if (p !== me && !is_bot(p.id)) { if (Array.isArray(p.shield)) shields[p.id] = p.shield; else delete shields[p.id]; }
+    if (is_bot(p.id)) { if (!shields[p.id] && wears_armor(p.id)) shields[p.id] = [0, bot_armor]; }
+    else if (p !== me) { if (Array.isArray(p.shield)) shields[p.id] = p.shield; else delete shields[p.id]; }
     p.health = Math.max(0, Math.min(full_life(p.id), full_life(p.id) - damage_taken(p.id)));
     p.armor = shields[p.id] ? armor_left(p.id) : 0;
   });
+  if (match?.teams) read_teams(list);
   // Whoever has already won can't be hurt any more.
   if (me && victory) me.health = Math.max(1, me.health);
   return list;
@@ -4257,6 +4327,8 @@ function make_bot(i, generation) {
 // 0 is in, 1 is out, and 2 means that a real player took its place.
 const with_circle = () => match?.mode === 'circle';
 function make_room() {
+  // In teams everyone has a seat, and the bot of that seat goes when the player is really there.
+  if (match.teams) return [...humans(), ...(me ? [me] : [])].forEach(p => { const bot = bots[seat_of(p.id)]; if (bot) bot.generation = 2; });
   const wanted = room?.entered?.() || 1, people = [...humans(), ...(me ? [me] : [])], space = bot => Math.min(...people.map(p => flat_distance(p, bot)));
   for (let gone = bots.filter(b => b.generation === 2).length; gone < wanted; gone++) {
     const bot = bots.filter(b => !b.generation).sort((a, b) => space(b) - space(a))[0];
@@ -4287,8 +4359,9 @@ const hits_obstacle = (x, y, z, margin = 0) => near_obstacles(x, z).some(o => {
 });
 const hits_solid = (x, y, z, margin = 0) => y < land(x, z) + margin || hits_obstacle(x, y, z, margin);
 const in_leaves = (x, y, z) => near_obstacles(x, z).some(o => o.crown && y > o.base + o.crown_bottom - 0.3 && y < o.base + o.top + 0.3 && Math.hypot(x - o.x, z - o.z) < o.crown + 0.3);
+// Shots fly past a partner.
 const player_at = (x, y, z, shooter, list) => list.find(p => p !== shooter && p.health > 0
-  && Math.hypot(p.x - x, p.z - z) < 1 && y > (p.y || 0) - 0.1 && y < (p.y || 0) + 2.18 + 0.42 * head_scale() - height_drop(p));
+  && Math.hypot(p.x - x, p.z - z) < 1 && !same_team(p, shooter) && y > (p.y || 0) - 0.1 && y < (p.y || 0) + 2.18 + 0.42 * head_scale() - height_drop(p));
 
 const direction_of = (angle, tilt) => ({ x: Math.sin(angle) * Math.cos(tilt), y: Math.sin(tilt), z: Math.cos(angle) * Math.cos(tilt) });
 
@@ -4330,12 +4403,12 @@ function fire(shooter, damage, list, range = 45) {
     if (is_safe(victim)) return;
     const level = bot_level();
     damage = !headshot ? level.damage : level.deadly ? tough(victim) + 1 : level.damage * 2;
-  } else if (bots_rest && is_bot(shooter.id)) damage *= 0.4;
+  } else if (bots_rest && is_bot(shooter.id) && !shooter.ally) damage *= 0.4;
   else if (headshot) damage = tough(victim) + 1;
   if (only_heads(shooter) && !headshot) return;
   blame(victim, shooter.id, shooter === me ? me.weapon : 0, headshot);
   hits[victim.id] = (hits[victim.id] || 0) + damage;
-  if (is_bot(shooter.id) && tough(victim) <= damage) shooter.kills++;
+  if (is_bot(shooter.id) && !match.teams && tough(victim) <= damage) shooter.kills++;
   if (shooter !== me) return;
   hit_times[victim.id] = last_time;
   stats.hit++;
@@ -4344,7 +4417,7 @@ function fire(shooter, damage, list, range = 45) {
   play_sound(headshot ? 'bell' : 'pop', me, { volume: headshot ? 0.5 : 0.45 });
   show_hit(killed || headshot);
   if (headshot) flash_text('#headshot', 'HEADSHOT!');
-  if (killed) own_kill(victim, headshot);
+  if (killed) took_out(victim, list, headshot);
 }
 
 // The shotgun: one shot in the middle and the others in a ring around it. It has no headshots, because one small shot in the head would be too strong.
@@ -4369,7 +4442,7 @@ function fire_shotgun(kind, list) {
     hit_times[victim.id] = last_time;
     if (tough(victim) > damage) return;
     killed = true;
-    own_kill(victim, false);
+    took_out(victim, list, false);
   });
   play_sound('pop', me, { volume: 0.45 });
   show_hit(killed);
@@ -4408,7 +4481,7 @@ const tracer_material = new THREE.MeshLambertMaterial({ color: real_color(0xffe6
 const new_gear = () => ({ weapon: 0, guns: [{ loaded: weapons[0].magazine, spare: weapons[0].spare }, null, null], grenades: start_grenades, smokes: start_smokes, gold: false, reloading: 0, empty_time: 0, shots: 0, thrown: null, smoke: null, emote: null });
 const has_rounds = gun => !!gun && gun.loaded + gun.spare > 0;
 let scope_held = false, scope_tapped = false;
-const scope_on = () => !!me && !auto && me.weapon === 1 && me.reloading <= 0 && (scope_held || scope_tapped);
+const scope_on = () => !!me && !auto && !me.down && me.weapon === 1 && me.reloading <= 0 && (scope_held || scope_tapped);
 
 function start_reload() {
   const gun = me.guns[me.weapon], kind = weapons[me.weapon];
@@ -4418,6 +4491,7 @@ function start_reload() {
 }
 
 function use_weapon(number) {
+  if (me.down) return;
   if (!me.guns[number]) return show_note(number === 1 ? 'Find a sniper on a roof or at a front door' : 'Find a shotgun at a front door', 2000);
   if (number === me.weapon) return;
   me.weapon = number;
@@ -4592,11 +4666,12 @@ function log_fall(id, { by, how, head }) {
   add_fall(id, by, how, head);
 }
 
-const falls = [], fall_time = 6;
+const falls = [], fall_time = 6, kill_ways = ['rifle', 'sniper', 'shotgun', 'grenade', 'barrel_kill'];
 const gun_icon = '<path d="M0 3h15V1.500h1.500V3H22v2h-7l-1 1.500h-3L10 10H7l1-3.500H5L3.500 11H0z"/>', blast_icon = '<path d="M11 0l1.600 3.300L16 1.500l-.8 3.500 3.800.8L16 7.800l2 3-4-.6L11 12l-3-1.800-4 .6 2-3-3-2 3.800-.8L6 1.500l3.400 1.800z"/>', ring_icon = '<path d="M11 0a6 6 0 1 0 .01 0zm0 2.200a3.800 3.800 0 1 1-.01 0z"/>';
 const way_icons = [gun_icon, gun_icon, gun_icon, blast_icon, blast_icon, ring_icon, gun_icon];
 function add_fall(victim, by, how, head) {
-  const who = id => $('<span>').addClass(is_bot(id) ? 'bot' : id.startsWith(`${my_peer()}_`) ? 'own' : 'real').text(name_of(id));
+  if (match?.teams && by && by !== victim) count_team_kill(victim, by, how, !!head);
+  const who = id => $('<span>').addClass(id.startsWith(`${my_peer()}_`) ? 'own' : match?.teams && team_of(id) === my_team() ? 'mate' : is_bot(id) ? 'bot' : 'real').text(name_of(id));
   const line = $('<div class="fall">').toggleClass('head', !!head).append(by && by !== victim ? who(by) : '', `<svg viewBox="0 0 22 12">${way_icons[how] || gun_icon}</svg>`, who(victim));
   $('#feed').append(line);
   falls.push({ line, left: fall_time, real: !is_bot(victim) || (!!by && !is_bot(by)) });
@@ -4694,7 +4769,7 @@ function drop_pack(victim, bombs, wanted) {
   pack ||= packs.reduce((a, b) => a.left < b.left ? a : b);
   Object.assign(pack, { x: victim.x, y: floor_at(victim.x, victim.z, victim.y || 0), z: victim.z, bombs, wanted, left: pack_time });
 }
-const touches = (o, wide) => flat_distance(o, me) < wide && Math.abs(o.y - me.y) < 1.7;
+const touches = (o, wide) => !me.down && flat_distance(o, me) < wide && Math.abs(o.y - me.y) < 1.7;
 function update_packs(dt) {
   packs.forEach(pack => {
     if (pack.left <= 0) return;
@@ -4727,7 +4802,7 @@ function add_grenade({ x, y, z, dx, dy, dz }, id, smoke = false) {
 }
 function throw_grenade(smoke = false) {
   const left = smoke ? 'smokes' : 'grenades', sent = smoke ? 'smoke' : 'thrown';
-  if (me.zip) return;
+  if (me.zip || me.down) return;
   if (!me[left]) return show_note(smoke ? 'No smoke bombs left' : 'No grenades left');
   if (last_time - (me.thrown_at ?? -1e9) < 700) return;
   me[left]--;
@@ -4816,6 +4891,8 @@ function blow_up(g, list) {
   const mine = me?.id === g.id;
   let hit = false, killed = false;
   list.forEach(p => {
+    // A partner is safe, but not whoever threw it.
+    if (match.teams && p.id !== g.id && p.team === team_of(g.id)) return;
     let hurt = p.health > 0 ? blast_hurts(g, p) : 0;
     // A bot can hit a barrel too. Then the level counts, as it does for its shots.
     if (is_bot(g.id) && !is_bot(p.id)) hurt *= is_safe(p) ? 0 : bot_level().damage / bot_damage;
@@ -4827,8 +4904,8 @@ function blow_up(g, list) {
     hit_times[p.id] = last_time;
     if (tough(p) > hurt) return;
     killed = true;
-    stats.blasts++;
-    own_kill(p, false, g.barrel ? 'barrel_kill' : 'grenade');
+    if (!match.teams) stats.blasts++;
+    took_out(p, list, false, g.barrel ? 'barrel_kill' : 'grenade');
   });
   if (!hit) return;
   show_hit(killed);
@@ -5047,10 +5124,11 @@ const count_alive = list => list.filter(p => p.health > 0).length;
 function check_end(list, dt) {
   if (!with_circle() || match.over || !(me || watching())) return;
   const left = list.filter(p => p.health > 0);
-  if (left.length > 1) return end_wait = 0;
+  if ((match.teams ? teams_left(list) : left.length) > 1) return end_wait = 0;
   if ((end_wait += dt) < (room?.decides?.() && !match.bots_only ? 3 : watching() ? 1.2 : 0)) return;
   match.over = true;
-  if (me && left[0] === me) return win_match();
+  if (me && left.includes(me)) return win_match(left.length > 1);
+  if (match.teams && left.length && left[0].team === my_team()) { share_win(); return stop_watching('Your team won the match!'); }
   if (watching()) stop_watching(left[0] ? `${full_name(left[0].id)} won the match` : 'Nobody was left');
 }
 // The winner puts the rifle away and dances, while the camera goes around.
@@ -5065,6 +5143,7 @@ function show_winner(dt) {
 }
 function win_match(together = false) {
   if (!me || victory) return;
+  me.down = 0;
   victory = 4.5;
   me.emote_at = -1e9;
   start_emote(2);
@@ -5084,13 +5163,18 @@ function hear_over(id, winners) {
   match.over = true;
   const mine = winners.some(({ peer }) => peer === my_peer()), names = winners.map(({ name }) => name).join(' and ');
   if (me) return mine ? win_match(winners.length > 1) : end_game();
-  if (watching()) return stop_watching(`${names} won the match`);
-  if (mine && stats && fell_in === id && !stats.won) {
-    stats.won = true;
-    stats.place = 1;
-    show_card();
-    if (kills_shown) $('#message').text('You won together!');
-  } else $('#news').text(`${names} won the match`);
+  if (watching()) { if (mine && match.teams) share_win(); return stop_watching(`${names} won the match`); }
+  if (mine && stats && fell_in === id && !stats.won) share_win(); else $('#news').text(`${names} won the match`);
+}
+
+// The others won for this player too.
+function share_win() {
+  if (!stats || stats.won || fell_in !== match.id) return;
+  stats.won = true;
+  stats.place = 1;
+  if (match.teams) deed('win');
+  show_card();
+  if (kills_shown) $('#message').text('You won together!');
 }
 
 // ---- Coming back after being out ----
@@ -5108,7 +5192,8 @@ function show_way_back() {
 // ---- Watching the others after being out, or while waiting for the next match ----
 const watching = () => !!death_view?.watching;
 let watched = null, watched_gone = 0;
-const can_watch = list => [...list.filter(p => !is_bot(p.id)), ...list.filter(p => is_bot(p.id))].filter(p => p.health > 0 && p !== me);
+// The partner comes first, and then the real players.
+const can_watch = list => { const place = p => match?.teams && p.team === my_team() ? 0 : is_bot(p.id) ? 2 : 1; return list.filter(p => p.health > 0 && p !== me).sort((a, b) => place(a) - place(b)); };
 function start_watching() {
   replay_left = 0;
   watched = null;
@@ -5287,6 +5372,375 @@ function give_armor(amount) {
   me.armor = shields[me.id][1];
 }
 
+// Some bots wear armour, in every kind of match. The code of the map decides which ones, so every page knows it without asking.
+const bot_armor = 50;
+function wears_armor(id) {
+  const [, slot, generation] = String(id).split('_');
+  return !!match && (match.code + slot * 5 + generation * 3) % 4 === 0;
+}
+
+// ---- Teams of two ----
+// Everyone has a seat, in the order of coming in. Two seats next to each other are one team. The bot with the number of a seat plays there until a real player comes.
+// Without life, somebody with a partner on their feet is not out yet: they are down, crawl, and lose the rest of their life slowly. A partner who stays close helps them up.
+// The page of a player decides this for that player, and the page that moves the bots decides it for the bots.
+const down_part = 0.5, down_time = 25, up_part = 0.4, help_time = 3, help_reach = 2.4, crawl_speed = 2.2;
+const seat_of = id => (room?.seats?.() || [my_peer()]).indexOf(String(id).split('_')[0]);
+function team_of(id) {
+  if (is_bot(id)) return Number(id.split('_')[1]) >> 1;
+  const seat = seat_of(id);
+  return seat < 0 ? id : seat >> 1;
+}
+const my_team = () => team_of(`${my_peer()}_0`);
+function same_team(a, b) { return !!match?.teams && a !== b && a.team !== undefined && a.team === b.team; }
+const is_up = p => p.health > 0 && !p.down && !p.falling;
+const teams_left = list => new Set(list.filter(p => p.health > 0).map(p => p.team)).size;
+const fallen_mate = (p, list) => list.find(other => other.down && other.health > 0 && same_team(other, p));
+// Bots leave somebody who is down alone. Only hard bots don't.
+const is_spared = p => !!p.down && !bot_level().deadly;
+let fall_seen = {};
+// Who belongs together, who may fall instead of being out, and whom a bot follows.
+function read_teams(list) {
+  const teams = {};
+  list.forEach(p => { p.falling = false; (teams[p.team = team_of(p.id)] ||= []).push(p); });
+  Object.values(teams).forEach(team => {
+    const up = team.filter(is_up), person = team.find(p => !is_bot(p.id));
+    team.forEach(p => {
+      if (is_bot(p.id)) {
+        p.ally = !!person;
+        const lead = person || (p.slot % 2 ? team.find(other => other !== p) : null);
+        p.lead = lead && is_up(lead) ? lead : null;
+      }
+      if (p.health > 0) delete fall_seen[p.id];
+      else if (!p.down && up.length && last_time - (fall_seen[p.id] ||= last_time) < 2500) Object.assign(p, { falling: true, health: 1 });
+    });
+  });
+}
+function reset_team() {
+  fall_seen = {};
+  marks.mine = marks.theirs = null;
+  Object.keys(heard).forEach(id => delete heard[id]);
+  said.splice(0).forEach(({ line }) => line.remove());
+  mate_before = null;
+  if (match.teams) bots.forEach((bot, i) => { if (i % 2) Object.assign(bot, near_place(bots[i - 1])); });
+}
+function near_place(p) {
+  const way = Math.random() * 6.283, { x, z } = point_at(nearest_open({ x: p.x + Math.sin(way) * 3, z: p.z + Math.cos(way) * 3 }));
+  return { x, y: land(x, z), z };
+}
+// Everyone starts beside their partner, a real one if there is one.
+function place_at_mate() {
+  read_host();
+  const team = all_players().filter(p => p.health > 0 && p.team === my_team()), mate = team.find(p => !is_bot(p.id)) || team.find(p => seat_of(`${my_peer()}_0`) !== p.slot) || team[0];
+  return mate && !outside(mate) ? near_place(mate) : null;
+}
+
+function set_life(p, value) {
+  give_life(p.id, damage_taken(p.id) - (full_life(p.id) - value));
+  p.health = value;
+}
+function go_down(p) {
+  Object.assign(p, { down: 1, down_at: last_time, downed_by: last_blow(p), help: 0, alone: 0, falling: false, shooting: false });
+  set_life(p, full_life(p.id) * down_part);
+  if (is_bot(p.id)) {
+    Object.assign(p, { sees: false, target_id: null, pitch: 0 });
+    set_state(p, 'roam');
+    return bot_say(p, words.help);
+  }
+  Object.assign(me, { zip: null, slide: 0, sitting: false, reloading: 0 });
+  scope_held = scope_tapped = mouse_down = false;
+  show_note('You are down! Crawl to cover', 3000);
+  play_sound('hurt', me, { volume: 0.9, rate: 0.6 });
+  add_shake(0.8);
+}
+function get_up(p) {
+  Object.assign(p, { down: 0, help: 0, calm: 0 });
+  set_life(p, full_life(p.id) * up_part);
+  p.old_health = p.last_life = tough(p);
+  if (is_bot(p.id)) { set_state(p, 'roam'); return bot_say(p, words.thanks); }
+  me.felt_life = tough(me);
+  show_note('You are back on your feet!', 2500);
+  play_sound('heal', me, { volume: 0.8 });
+}
+// Whoever is out because of somebody's shot counts for the one who made the last shot, or for the one who brought them down.
+function final_blow(p) {
+  const last = blames[p.id];
+  return !p.down ? last_blow(p) : last && last.at > p.down_at + 800 ? last : p.downed_by || last_blow(p);
+}
+function update_fallen(p, list, dt) {
+  if (p.falling) go_down(p);
+  if (!p.down) return;
+  const team = list.filter(other => same_team(other, p)), up = team.filter(is_up);
+  if (up.length) { p.alone = 0; p.mate_id = up[0].id; } else {
+    // Nobody is left to help. A partner who only lost the connection gets a moment to come back.
+    p.alone = (p.alone || 0) + dt;
+    if (team.length || !p.mate_id || damage_taken(p.mate_id) >= full_life(p.mate_id) || p.alone > 4) return set_life(p, 0);
+  }
+  const helper = up.find(other => flat_distance(other, p) < help_reach && Math.abs((other.y || 0) - (p.y || 0)) < (is_bot(other.id) ? 5 : 1.8) && !other.zip && !other.shooting && !(last_time - other.last_shot < 400));
+  p.help = helper ? Math.min(1, (p.help || 0) + dt / help_time) : Math.max(0, (p.help || 0) - dt / 2);
+  // The rest of a burst doesn't count.
+  if (last_time - p.down_at < 800) set_life(p, full_life(p.id) * down_part);
+  else if (!helper) give_life(p.id, -Math.min(p.health, full_life(p.id) * down_part / down_time * dt));
+  if (p.help >= 1) get_up(p);
+}
+// With teams, a kill only counts when somebody is really out. The list of who took out whom says so on every page.
+function took_out(victim, list, headshot, how) {
+  if (!match.teams) return how ? own_kill(victim, headshot, how) : own_kill(victim, headshot);
+  if (!victim.down && list.some(other => same_team(other, victim) && is_up(other))) flash_text('#streak', 'Enemy down!');
+}
+function count_team_kill(victim, by, how, headshot) {
+  if (is_bot(by)) { const bot = bots[by.split('_')[1]]; if (bot) bot.kills++; return; }
+  if (!me || by !== me.id || victim === me.id) return;
+  const place = meshes[victim]?.position || bots[victim.match(/^bot_(\d+)/)?.[1]] || me;
+  if (how === by_grenade || how === by_barrel) stats.blasts++;
+  own_kill({ id: victim, x: place.x, y: place.y, z: place.z }, headshot, kill_ways[how]);
+}
+
+// ---- What bots do for their partner ----
+function crawl_to_mate(p, list, dt) {
+  p.low = 1;
+  p.pitch = 0;
+  const mate = list.find(other => same_team(other, p) && is_up(other));
+  if (mate && flat_distance(mate, p) > 2.6) walk_to(p, point_at(nearest_open(mate)), crawl_speed / p.pace, list, dt);
+  if (p !== me) return;
+  jump_and_fall(dt, false);
+  yaw += turn_between(yaw, me.angle) * Math.min(1, dt * 7);
+  place_camera();
+  me.shooting = false;
+}
+// An enemy who is close comes first.
+function wants_to_help(bot, target, list) {
+  if (bot.state === 'help' || (bot.state === 'escape' && bot.health < 25) || (target && flat_distance(target, bot) < 22)) return false;
+  const mate = fallen_mate(bot, list);
+  bot.close = false;
+  return !!mate && flat_distance(mate, bot) < 95;
+}
+// Stays close to somebody, runs when far behind, waits where it was told to, and looks around there.
+function follow_mate(bot, list, dt) {
+  if (bot.order && last_time > bot.order.until) bot.order = null;
+  const place = bot.order || bot.lead;
+  bot.kneel = false;
+  if (!place || (!bot.order && outside(place))) return bot.from = null, false;
+  if (!bot.goal || !bot.from || flat_distance(bot.from, place) > (bot.order ? 0.5 : 2.5)) {
+    const space = bot.order ? 0.8 : 3.2, way = bot.stand ??= Math.random() * 6.283;
+    bot.from = { x: place.x, z: place.z };
+    bot.goal = point_at(nearest_open({ x: place.x + Math.sin(way) * space, z: place.z + Math.cos(way) * space }));
+    bot.there = false;
+  }
+  bot.pause = 0;
+  if (!bot.there) {
+    bot.there = walk_to(bot, bot.goal, Math.max(4.5, Math.min(run_speed - 1.5, flat_distance(bot, bot.goal) * 1.1)), list, dt);
+    return true;
+  }
+  if ((bot.look_left = (bot.look_left || 0) - dt) <= 0) {
+    bot.look_left = 1 + Math.random() * 2;
+    bot.look_way = (bot.lead || bot).angle + (Math.random() - 0.5) * 3.5;
+    if (Math.random() < 0.15) bot.stand = Math.random() * 6.283;
+  }
+  turn_to(bot, bot.look_way, dt * 0.4);
+  bot.kneel = !!bot.lead && bot.lead.low > 0.5;
+  return true;
+}
+// What a partner says or marks is an order for a bot.
+function read_orders(list) {
+  list.forEach(bot => {
+    if (!bot.ally) return;
+    if (bot.answer && last_time > bot.answer.at) { bot_say(bot, bot.answer.kind); bot.answer = null; }
+    const boss = list.find(p => !is_bot(p.id) && same_team(p, bot)), answer = kind => bot.answer = { kind, at: last_time + 600 };
+    if (!boss) return;
+    if (boss.say && bot.last_words !== `${boss.id} ${boss.say.n}`) {
+      bot.last_words = `${boss.id} ${boss.say.n}`;
+      if (!bot.down) hear_order(bot, boss, boss.say.kind, list, answer);
+    }
+    if (boss.mark && bot.last_mark !== `${boss.id} ${boss.mark.n}`) {
+      bot.last_mark = `${boss.id} ${boss.mark.n}`;
+      if (!bot.down) see_mark(bot, boss.mark, list, answer);
+    }
+  });
+}
+function hear_order(bot, boss, kind, list, answer) {
+  if (kind === words.well) answer(words.thanks);
+  if (![words.help, words.come, words.wait, words.go, words.enemy].includes(kind)) return;
+  bot.order = kind === words.wait ? { x: boss.x, z: boss.z, until: last_time + 120000 } : null;
+  answer(words.ok);
+  if (kind === words.enemy) return look_there(bot, { x: boss.x + Math.sin(boss.angle) * 22, z: boss.z + Math.cos(boss.angle) * 22 });
+  const last = blames[boss.id], enemy = kind === words.help && last && last_time - last.at < 6000 && list.find(p => p.id === last.by && p.health > 0);
+  if (enemy) { bot.target_id = enemy.id; return look_there(bot, enemy); }
+  if (!bot.sees) set_state(bot, 'roam');
+}
+function see_mark(bot, mark, list, answer) {
+  answer(words.ok);
+  if (!mark.enemy) { bot.order = { x: mark.x, z: mark.z, until: last_time + 30000 }; if (!bot.sees) set_state(bot, 'roam'); return; }
+  const enemy = list.filter(p => p.health > 0 && !same_team(p, bot) && p !== bot && flat_distance(p, mark) < 5).sort((a, b) => flat_distance(a, mark) - flat_distance(b, mark))[0];
+  if (enemy) bot.target_id = enemy.id;
+  look_there(bot, mark);
+}
+function look_there(bot, place) {
+  bot.last_seen = { x: place.x, y: place.y ?? land(place.x, place.z), z: place.z };
+  if (!bot.sees) set_state(bot, 'hunt', point_at(nearest_open(place)));
+}
+
+// ---- Phrases and marks. Only the partner gets them, and a phrase is sent as a number, so everyone reads it in their own language. ----
+const phrases = ['Help me!', 'Come to me', 'Wait here', 'Let\'s go!', 'Enemy here!', 'OK!', 'Thank you!', 'Well done!'];
+const words = { help: 0, come: 1, wait: 2, go: 3, enemy: 4, ok: 5, thanks: 6, well: 7 };
+const marks = { mine: null, theirs: null }, heard = {}, said = [], place_mark_time = 30, enemy_mark_time = 8, words_time = 3000;
+let mate_before = null, talk_open = 0;
+function bot_say(bot, kind) {
+  if (!bot.ally) return;
+  bot.say = { n: (bot.say?.n || 0) + 1, kind };
+  bot.say_at = last_time;
+}
+function open_talk(on = !talk_open) {
+  talk_open = on && match?.teams && me ? last_time + 6000 : 0;
+  $('#talk').toggle(!!talk_open);
+}
+function say_words(kind) {
+  open_talk(false);
+  if (!me || !match?.teams || victory || last_time - (me.say_at ?? -1e9) < 800) return;
+  me.say = { n: (me.say?.n || 0) + 1, kind };
+  me.say_at = last_time;
+  show_words(me.name, kind, true);
+}
+function show_words(name, kind, own = false) {
+  const line = $('<p>').toggleClass('own', own).append($('<b>').text(name), $('<span>').text(phrases[kind]));
+  $('#said').append(line);
+  said.push({ line, left: 4 });
+  if (said.length > 3) said.shift().line.remove();
+  play_sound('pop', me, { volume: own ? 0.25 : 0.6, rate: own ? 1.6 : 1.25 });
+}
+// Marks what is under the crosshair: an enemy who can be seen, or the place there.
+function place_mark() {
+  if (!me || !match?.teams || victory || last_time - (me.mark_at ?? -1e9) < 500) return;
+  const list = all_players(), { eye, look } = place_camera(), way = p => {
+    const dx = p.x - eye.x, dy = (p.y || 0) + (p.down ? 0.5 : 1.2) - eye.y, dz = p.z - eye.z, far = Math.hypot(dx, dy, dz) || 1;
+    return Math.acos(Math.min(1, (dx * look.x + dy * look.y + dz * look.z) / far)) - 0.6 / far;
+  };
+  const enemy = list.filter(p => p !== me && p.health > 0 && !same_team(p, me)).map(p => ({ p, off: way(p) })).filter(({ off }) => off < 0.035).sort((a, b) => a.off - b.off).find(({ p }) => can_see(me, p))?.p;
+  let place = enemy && { x: enemy.x, y: enemy.y || 0, z: enemy.z };
+  for (let far = 3; far < 170 && !place; far += 0.5) {
+    const x = eye.x + look.x * far, y = eye.y + look.y * far, z = eye.z + look.z * far;
+    if (Math.max(Math.abs(x), Math.abs(z)) > half_size - 1) break;
+    if (hits_solid(x, y, z)) place = { x, y, z };
+  }
+  if (!place) return show_note('Aim at the ground or an enemy', 1800);
+  const fine = n => Math.round(n * 10) / 10;
+  me.mark = { n: (me.mark?.n || 0) + 1, enemy: enemy ? 1 : 0, x: fine(place.x), y: fine(place.y), z: fine(place.z) };
+  me.mark_at = last_time;
+  show_mark('mine', me.mark);
+}
+function show_mark(whose, { enemy, x, y, z }) {
+  marks[whose] = { enemy: !!enemy, x, y, z, left: enemy ? enemy_mark_time : place_mark_time };
+  play_sound('click', me, { volume: 0.6, rate: enemy ? 0.7 : 1.4 });
+}
+function update_team(list, dt, hosting) {
+  if (!match?.teams || !(me || death_view)) return;
+  list.forEach(p => { if (p === me || (hosting && is_bot(p.id))) update_fallen(p, list, dt); });
+  if (hosting) read_orders(list);
+  if (talk_open && last_time > talk_open) open_talk(false);
+  Object.keys(marks).forEach(whose => { if (marks[whose] && (marks[whose].left -= dt) <= 0) marks[whose] = null; });
+  for (let i = said.length - 1; i >= 0; i--) if ((said[i].left -= dt) <= 0) said.splice(i, 1)[0].line.remove();
+  const mate = me && list.find(p => p.health > 0 && same_team(p, me));
+  if (!mate) return mate_before = null;
+  const news = (what, now, tell) => {
+    const key = `${mate.id} ${what}`;
+    if (!now || heard[key] === now.n) return;
+    heard[key] = now.n;
+    tell(now);
+  };
+  news('say', mate.say, ({ kind }) => {
+    show_words(is_bot(mate.id) ? name_of(mate.id) : mate.name, kind);
+    if (kind !== words.enemy || !is_bot(mate.id)) return;
+    // A bot also shows where: the nearest enemy in front of it.
+    const enemy = list.filter(p => p.health > 0 && !same_team(p, mate) && p !== mate && flat_distance(p, mate) < 45 && Math.abs(turn_between(mate.angle, Math.atan2(p.x - mate.x, p.z - mate.z))) < 0.7).sort((a, b) => flat_distance(a, mate) - flat_distance(b, mate))[0];
+    if (enemy) show_mark('theirs', { enemy: 1, x: enemy.x, y: enemy.y || 0, z: enemy.z });
+  });
+  news('mark', mate.mark, mark => show_mark('theirs', mark));
+  // Help that worked gives points.
+  const near = flat_distance(mate, me) < help_reach + 0.6;
+  if (mate_before?.id === mate.id) {
+    if (!mate_before.down && mate.down) { show_note('Your partner is down!', 3000); play_sound('hurt', me, { volume: 0.7, rate: 0.8 }); }
+    if (mate_before.down && !mate.down && near && !me.down) { deed('revive'); show_note('Partner is up again | +20 points', 2500); play_sound('heal', me, { volume: 0.7 }); }
+  }
+  mate_before = { id: mate.id, down: !!mate.down };
+}
+
+// The partner's life, signs that stay visible through walls, and the bar for helping.
+const pin_place = new THREE.Vector3();
+let shown_team = '', shown_help = '';
+const pins = Object.fromEntries(['mate', 'mine', 'theirs'].map(name => [name, { box: $('<div class="pin">').addClass(name).append('<b>', '<span>').appendTo('#pins'), text: null, seen: false }]));
+function draw_pin(pin, place, look, icon, text) {
+  const seen = !!place;
+  if (seen !== pin.seen) pin.box.css('display', (pin.seen = seen) ? 'block' : 'none');
+  if (!seen) return;
+  if (pin.text !== look + icon + text) {
+    pin.text = look + icon + text;
+    pin.box.attr('data-look', look).children('b').text(icon);
+    pin.box.children('span').text(text);
+  }
+  pin_place.set(place.x, place.y, place.z).applyMatrix4(camera.matrixWorldInverse);
+  const behind = pin_place.z > -0.1;
+  pin_place.applyMatrix4(camera.projectionMatrix);
+  let x = pin_place.x * (behind ? -1 : 1), y = pin_place.y * (behind ? -1 : 1);
+  const wide = 1 - 90 / innerWidth, high = 1 - 110 / innerHeight, over = Math.max(Math.abs(x) / wide, Math.abs(y) / high);
+  // Out of view, it stays at the edge of the screen on the right side.
+  if (behind || over > 1) { x /= over || 1; y /= over || 1; }
+  pin.box[0].style.transform = `translate(${((x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-100%)`;
+}
+function draw_team(list, dt) {
+  const on = !!match?.teams && !!me && !victory, mate = on ? list.find(p => p.health > 0 && same_team(p, me)) : null;
+  const away = o => `${Math.round(flat_distance(o, me))} m`, left = p => Math.ceil(p.health / (full_life(p.id) * down_part / down_time));
+  const state = !on ? '' : !mate ? 'Partner: out' : `${is_bot(mate.id) ? full_name(mate.id) : mate.name}#${Math.round(mate.health / full_life(mate.id) * 50)}#${Math.round((mate.armor || 0) / most_armor * 50)}#${mate.down ? `Down! ${left(mate)} s` : away(mate)}`;
+  if (state !== shown_team) {
+    if (!!state !== !!shown_team) { $('body').toggleClass('teams', !!state); if (!state) open_talk(false); }
+    shown_team = state;
+    const [name, life = 0, armor = 0, text = ''] = state.split('#');
+    $('#mate').toggleClass('down', !!mate?.down).toggleClass('gone', !mate).children('b').text(name);
+    $('#mate_life').css('width', `${life * 2}%`);
+    $('#mate_armor').css('width', `${armor * 2}%`);
+    $('#mate_text').text(text);
+  }
+  camera.updateMatrixWorld();
+  const at = mate && (meshes[mate.id]?.position || mate);
+  draw_pin(pins.mate, mate && { x: at.x, y: at.y + (mate.down ? 1.5 : 2.75), z: at.z }, mate?.down ? 'down' : 'up', mate?.down ? '+' : '\u25bc', mate ? (mate.down ? `Help! ${away(mate)}` : away(mate)) : '');
+  ['mine', 'theirs'].forEach(whose => { const mark = on && marks[whose]; draw_pin(pins[whose], mark ? { x: mark.x, y: mark.y + (mark.enemy ? 2.3 : 0.6), z: mark.z } : null, mark?.enemy ? 'enemy' : 'place', mark?.enemy ? '!' : '\u25c6', mark ? away(mark) : ''); });
+  const mate_name = mate ? (is_bot(mate.id) ? name_of(mate.id) : mate.name) : '', helps = mate?.down && !me.down && flat_distance(mate, me) < help_reach;
+  const bar = !on ? '' : me.down ? me.help > 0.01 ? `${mate_name} is helping you#${Math.round(me.help * 50)}#good` : `You are down: ${left(me)} s#${Math.round(me.health / (player_life * down_part) * 50)}#bad` : helps ? `Helping ${mate_name}. Stay close#${Math.round((mate.help || 0) * 50)}#good` : '';
+  if (bar === shown_help) return;
+  shown_help = bar;
+  const [text, part, look] = bar.split('#');
+  $('#helping').css('display', bar ? 'block' : 'none').attr('data-look', look || '').children('b').css('width', `${(part || 0) * 2}%`);
+  $('#helping span').text(text);
+}
+// On the small map the partner is a green dot and stays at the edge when far away. Marks are yellow for a place and red for an enemy.
+function draw_team_map(list, ink, place, middle) {
+  const at_edge = (o, room_left) => { const { x, y } = place(o), far = Math.hypot(x - middle, y - middle), part = Math.min(1, (middle - room_left) / (far || 1)); return { x: middle + (x - middle) * part, y: middle + (y - middle) * part }; };
+  ink.strokeStyle = '#1b1f18';
+  Object.values(marks).forEach(mark => {
+    if (!mark) return;
+    const { x, y } = at_edge(mark, 22);
+    ink.fillStyle = mark.enemy ? '#ff4a3a' : '#ffd23c';
+    ink.beginPath();
+    [[0, -14], [11, 0], [0, 14], [-11, 0]].forEach(([dx, dy]) => ink.lineTo(x + dx, y + dy));
+    ink.closePath();
+    ink.stroke();
+    ink.fill();
+  });
+  const mate = list.find(p => p !== me && p.health > 0 && p.team === my_team());
+  if (!mate) return;
+  const { x, y } = at_edge(mate, 20);
+  ink.fillStyle = mate.down ? '#ff6a4a' : '#3fe0a5';
+  ink.beginPath();
+  ink.arc(x, y, 11, 0, 7);
+  ink.stroke();
+  ink.fill();
+  if (!mate.down) return;
+  ink.fillStyle = '#fff';
+  ink.fillRect(x - 7, y - 2, 14, 4);
+  ink.fillRect(x - 2, y - 7, 4, 14);
+}
+phrases.forEach((text, kind) => $('<button>').append($('<small class="for_keys">').text(kind + 1), $('<span>').text(text)).appendTo('#talk').on('click', function () { this.blur(); say_words(kind); }));
+// A second finger makes no click on a phone, so the touch itself counts.
+$('#talk')[0].addEventListener('touchstart', e => { const button = e.target.closest('button'); if (!button) return; e.preventDefault(); say_words($(button).index()); }, { passive: false });
+
 // ---- Loot: chests in the houses, and boxes that a plane supplies. Whoever stands beside one for a moment opens it. ----
 const chests = [], supplies = [], drop_fall = 9, drop_warning = 16, chest_time = 0.8, drop_time = 2.6;
 let opening = null, opened_part = 0, shown_opening = '';
@@ -5421,7 +5875,7 @@ function fly_plane(drop, time) {
   play_sound('engine', { x, z }, { volume: 0.7, reach: 260 });
 }
 function open_loot(dt) {
-  const list = me && !victory && !me.zip ? [...chests.filter(o => o.there && is_free(o, o.item) && in_reach(o, 2.15)), ...supplies.filter(o => o.landed && in_reach(o, 2.7, 1.1))] : [];
+  const list = me && !victory && !me.zip && !me.down ? [...chests.filter(o => o.there && is_free(o, o.item) && in_reach(o, 2.15)), ...supplies.filter(o => o.landed && in_reach(o, 2.7, 1.1))] : [];
   const next = list.sort((a, b) => flat_distance(a, me) - flat_distance(b, me))[0] || null, long = next && next.item >= first_drop ? drop_time : chest_time;
   if (next !== opening) { opening = next; opened_part = 0; }
   if (next && last_time - next.asked_at > 1500) opened_part += dt / long;
@@ -5557,7 +6011,7 @@ function update_bounty(list) {
 // ---- A wave, a laugh and a dance ----
 const emote_times = [2.2, 2.6, 4.5];
 function start_emote(kind) {
-  if (last_time - (me.emote_at ?? -1e9) < 900) return;
+  if (me.down || last_time - (me.emote_at ?? -1e9) < 900) return;
   me.emote = { n: (me.emote?.n || 0) + 1, kind };
   me.emote_at = last_time;
 }
@@ -6463,6 +6917,7 @@ function hold_rifle(body, p, dt) {
   const weapon = tool_models[p.weapon] ? p.weapon : 0, material = p.gold ? gold_material : model_material;
   if (tool.material !== material) tool.material = material;
   wear_hat(body, p);
+  wear_vest(body, p);
   if (body.weapon !== weapon) {
     body.weapon = weapon;
     tool.geometry = tool_models[weapon];
@@ -6486,6 +6941,20 @@ function hold_rifle(body, p, dt) {
   if (body.flash.visible) body.flash.rotation.z = Math.random() * 6;
   show_emote(body, p, dt);
   if (p.zip) hang_on(body, p);
+  if (body.fallen > 0.02) lean_on_hands(body);
+}
+
+// The gun is on the back, and the hands are on the ground.
+function lean_on_hands(body) {
+  const { tool, bones } = body, part = body.fallen, step = Math.sin(body.stride * Math.PI * 2) * 0.13 * Math.min(1, body.speed / 0.8), mix = (from, to) => from + (to - from) * part;
+  body.emote = null;
+  bones[chest].rotation.set(0, step * 0.5 * part, 0);
+  bones[head].rotation.set(-0.75 * part, 0, 0);
+  tool.position.set(mix(tool.position.x, 0.18), mix(tool.position.y, 0.93), mix(tool.position.z, -0.12));
+  tool.rotation.set(mix(tool.rotation.x, 0.1), mix(tool.rotation.y, 0.15), mix(tool.rotation.z, 1.4));
+  read_chest(body);
+  [-1, 1].forEach(side => place_hand(body, side, grip.set(mix(side * 0.2, side * 0.24), mix(1.3, 0.08), mix(0.35, 0.78 + side * step))));
+  body.flash.visible = false;
 }
 
 // Both hands on the cable, and the gun on the back. The sound tells everyone nearby.
@@ -6600,7 +7069,13 @@ function animate_body(mesh, p, dt) {
     const part = body.slide, side = i ? 0.15 : -0.13;
     place_foot(leg, side * 0.3 * part, (0.12 + i * 0.16) - (1.2 - drop), 0.35 + (i ? 0.22 : 0.5) * part, -0.5 * part);
   });
-  body.lean = body.ahead * 0.011 * (1 - body.slide) + low * 0.16 + body.ready * 0.07 - body.slide * 0.5;
+  // Down: on hands and knees.
+  body.fallen = (body.fallen || 0) + ((p.down ? 1 : 0) - (body.fallen || 0)) * Math.min(1, dt * 9);
+  if (body.fallen > 0.02) body.legs.forEach((leg, i) => {
+    const part = body.fallen, step = Math.sin((body.stride + i * 0.5) * Math.PI * 2) * 0.16 * moving;
+    place_foot(leg, (i ? 0.03 : -0.03) * part, 0.1 - (1.2 - drop), -0.5 * part + step * part, 0.9 * part);
+  });
+  body.lean = (body.ahead * 0.011 * (1 - body.slide) + low * 0.16 + body.ready * 0.07 - body.slide * 0.5) * (1 - body.fallen) + body.fallen * 1.2;
   body.torso.position.y = 1.2 - drop;
   body.torso.rotation.set(body.lean, Math.sin(body.stride * Math.PI * 2) * 0.07 * moving, -body.side * 0.006);
   if (p.work) do_work(body, p, dt);
@@ -6651,6 +7126,23 @@ function wear_hat(body, p) {
   body.hat.castShadow = false;
   body.hat.visible = !!wanted;
   if (wanted) body.hat.geometry = hat_models[wanted];
+}
+
+// Whoever has armour left wears a vest, so everyone can see it.
+const vest_model = (() => {
+  const model = make_model(), dark = 0x2c3a4a, plate = 0x3d5570;
+  model.add(new THREE.CylinderGeometry(0.248, 0.222, 0.42, 20, 1, true), dark, [0, 0.13, 0], [1, 1, 0.78]);
+  [0.175, -0.18].forEach(z => { model.add(cube, plate, [0, 0.16, z], [0.27, 0.3, 0.045]); model.add(cube, 0x5db7ff, [0, 0.23, z * 1.16], [0.2, 0.035, 0.02]); });
+  [-0.13, 0.13].forEach(x => model.add(cube, dark, [x, 0.375, 0], [0.075, 0.035, 0.32]));
+  return model.finish();
+})();
+function wear_vest(body, p) {
+  const wanted = p.armor > 0;
+  if (!!body.vest_on === wanted) return;
+  body.vest_on = wanted;
+  body.vest ||= shape(vest_model, model_material, 0, 0, 0, body.bones[chest]);
+  body.vest.castShadow = false;
+  body.vest.visible = wanted;
 }
 
 function make_mesh(type) {
@@ -6759,7 +7251,7 @@ function update_deaths(dt) {
 function draw_label(mesh, p) {
   const { label, canvas } = mesh.userData;
   const show_life = last_time - hit_times[p.id] < 2500, name = is_bot(p.id) && !show_life && killer?.id !== p.id ? '' : String(p.name).slice(0, 12);
-  label.visible = p !== me && (!!name || show_life);
+  label.visible = p !== me && (!!name || show_life) && !(me && same_team(p, me));
   const text = `${name}|${show_life ? `${Math.ceil(p.health)} ${Math.ceil(p.armor || 0)}` : ''}`;
   if (!label.visible || mesh.userData.text === text) return;
   mesh.userData.text = text;
@@ -7415,10 +7907,10 @@ function look_around(bot, list) {
   // Bots that are out of the match, or run away, don't count for that. A bot always fights back, and never ignores somebody right next to it.
   const attacks = (other, p) => other !== bot && other.sees && other.target_id === p.id && other.health > 0 && other.state !== 'escape' && other.state !== 'hide' && list.includes(other);
   const has_reason = p => (bot.angry_id === p.id && last_time < bot.angry_until) || flat_distance(p, bot) < 8;
-  const may_attack = p => !is_bot(bot.id) || (is_bot(p.id) && (!bots_rest || flat_distance(p, bot) < 5)) || (!is_bot(p.id) && !is_safe(p) && (has_reason(p)
+  const may_attack = p => !is_bot(bot.id) || (is_bot(p.id) && (!bots_rest || bot.ally || flat_distance(p, bot) < 5 || (p.ally && has_reason(p)))) || (!is_bot(p.id) && !is_safe(p) && (has_reason(p)
     || ((p.id === known || flat_distance(p, bot) < level.sight) && ((p.id === known && bot.sees) || bots.filter(other => attacks(other, p)).length < level.group))));
   const found = list
-    .filter(p => p !== bot && p.health > 0 && flat_distance(p, bot) < 45 && may_attack(p))
+    .filter(p => p !== bot && p.health > 0 && !same_team(p, bot) && !is_spared(p) && flat_distance(p, bot) < 45 && may_attack(p))
     .map(p => ({ p, score: flat_distance(p, bot) - (p.id === known ? 9 : 0) + p.health * 0.04 }))
     .sort((a, b) => a.score - b.score).slice(0, 5)
     .find(({ p }) => (p.id === known || flat_distance(p, bot) < 6
@@ -7427,20 +7919,22 @@ function look_around(bot, list) {
     bot.reaction = 0.22 + Math.random() * 0.3 + flat_distance(found.p, bot) * 0.006 + against(bot, found.p.id).slow;
     bot.aim_error = 0.16;
   }
+  if (found && bot.ally && !bot.sees && last_time > (bot.next_call || 0)) { bot.next_call = last_time + 15000; bot_say(bot, words.enemy); }
   bot.sees = !!found;
   if (found) bot.target_id = found.p.id;
 }
 
 function feel_hit(bot, list) {
-  const hurt = bot.health < bot.old_health;
-  bot.old_health = bot.health;
+  // The armour counts too, or a bot with armour wouldn't notice the first shots.
+  const now = tough(bot), hurt = now < bot.old_health;
+  bot.old_health = now;
   if (!hurt) return;
-  const others = list.filter(p => p !== bot && p.health > 0).sort((a, b) => flat_distance(a, bot) - flat_distance(b, bot));
+  const others = list.filter(p => p !== bot && p.health > 0 && !same_team(p, bot)).sort((a, b) => flat_distance(a, bot) - flat_distance(b, bot));
   // An older page doesn't say who fired. Then the bot suspects the nearest player it can see.
   const last = blames[bot.id], attacker = others.find(p => p.id === bot.hit_by) || (last && last_time - last.at < 500 && others.find(p => p.id === last.by)) || others.find(p => !bots.includes(p) && can_see(p, bot)) || others[0];
   bot.hit_by = null;
   if (!attacker) return;
-  if (!is_bot(attacker.id)) { bot.angry_id = attacker.id; bot.angry_until = last_time + 8000; }
+  if (!is_bot(attacker.id) || attacker.ally) { bot.angry_id = attacker.id; bot.angry_until = last_time + 8000; }
   const surprised = !bot.sees, target = list.find(p => p.id === bot.target_id);
   if (surprised || !target || flat_distance(attacker, bot) < flat_distance(target, bot)) {
     bot.target_id = attacker.id;
@@ -7605,10 +8099,11 @@ function fight(bot, target, list, dt) {
 const bot_states = {
   // Wander between places, stopping now and then to look around.
   roam(bot, target, list, dt) {
-    if (bot.health < 70 && bot.escape_again <= 0) {
-      const others = list.filter(p => p !== bot && p.health > 0).sort((a, b) => flat_distance(a, bot) - flat_distance(b, bot));
+    if (bot.health < 70 && bot.escape_again <= 0 && !bot.behind) {
+      const others = list.filter(p => p !== bot && p.health > 0 && !same_team(p, bot)).sort((a, b) => flat_distance(a, bot) - flat_distance(b, bot));
       if (others[0]) return run_for_cover(bot, bot.last_seen || others[0]);
     }
+    if (match?.teams && follow_mate(bot, list, dt)) return;
     if (!bot.goal) bot.goal = roam_goal(bot);
     if (bot.pause > 0) {
       bot.pause -= dt;
@@ -7635,7 +8130,7 @@ const bot_states = {
   },
   // Go where the enemy was last seen, then give up.
   hunt(bot, target, list, dt) {
-    if (!bot.goal || bot.state_time > 9 || !is_good_place(bot.goal) || walk_to(bot, bot.goal, 7, list, dt)) {
+    if (!bot.goal || bot.state_time > 9 || (bot.lead && !bot.ally && flat_distance(bot.lead, bot) > 42) || !is_good_place(bot.goal) || walk_to(bot, bot.goal, 7, list, dt)) {
       bot.target_id = null;
       set_state(bot, 'roam');
     }
@@ -7645,6 +8140,15 @@ const bot_states = {
     if (bot.state_time > 7 || walk_to(bot, bot.goal, 9, list, dt)) {
       stay_hidden(bot);
     }
+  },
+  // Go to the partner who is down, and stay there until the partner is up again.
+  help(bot, target, list, dt) {
+    const mate = fallen_mate(bot, list), range = target ? flat_distance(target, bot) : 99;
+    if (!mate || bot.state_time > 40) return set_state(bot, 'roam');
+    if (range < 20 && !bot.close) return set_state(bot, 'fight');
+    bot.close = flat_distance(bot, mate) < 1.9;
+    if (bot.close) return turn_to(bot, Math.atan2(mate.x - bot.x, mate.z - bot.z), dt);
+    walk_to(bot, point_at(nearest_open(mate)), 11, list, dt);
   },
   // Run into the circle, and shoot at whoever is close on the way.
   enter(bot, target, list, dt) {
@@ -7669,6 +8173,8 @@ const bot_states = {
 // Every bot leaves for the next circle at another moment. Whoever is in a fight stays until the edge comes close.
 function must_enter(bot, target) {
   if (!ring || (ring.r < 7 && flat_distance(bot, ring) < 8)) return false;
+  // Whoever follows somebody comes into the circle that way.
+  if (bot.lead && is_good_place(bot.lead) && flat_distance(bot, bot.lead) < 45) return false;
   if (outside(bot)) return true;
   if (is_good_place(bot)) return false;
   bot.early ??= 4 + Math.random() * 15;
@@ -7681,10 +8187,11 @@ function update_bots(list, dt) {
   searched = false;
   bots.forEach(bot => {
     if (!list.includes(bot)) return;
-    if (bot.health <= 0) log_fall(bot.id, last_blow(bot));
+    if (bot.health <= 0) log_fall(bot.id, final_blow(bot));
     if (bot.health <= 0 && with_circle()) return bot.generation = 1;
     if (bot.health <= 0) return Object.assign(bot, make_bot(bot.slot, bot.generation + 1));
     bot.shooting = false;
+    if (bot.down) return crawl_to_mate(bot, list, dt);
     think(bot, list, dt);
     heal_in_hiding(bot, list, dt);
   });
@@ -7698,7 +8205,7 @@ function think(bot, list, dt) {
     bot.look_again = 0.2 + Math.random() * 0.1;
     look_around(bot, list);
   }
-  let target = bot.sees && list.find(p => p.id === bot.target_id && p.health > 0) || null;
+  let target = bot.sees && list.find(p => p.id === bot.target_id && p.health > 0 && !is_spared(p)) || null;
   // A hurt bot inside a plant keeps still, unless the enemy comes close.
   if (target && bot.state === 'hide' && bot.health < 90 && flat_distance(target, bot) > 6 && in_plants(bot.x, bot.y + 0.8, bot.z)) target = null;
   if (target) {
@@ -7711,21 +8218,30 @@ function think(bot, list, dt) {
   else bot.pitch = 0;
   // A bot on the run keeps running. Any other bot that sees an enemy fights.
   if (bot.state !== 'enter' && must_enter(bot, target)) set_state(bot, 'enter', spawn(safe_area()));
-  if (target && !['fight', 'escape', 'enter'].includes(bot.state)) set_state(bot, 'fight');
+  // The partner of a player doesn't get lost in a fight far away: it comes back, unless the enemy is close.
+  if (bot.ally && bot.lead && !bot.order) {
+    const far = flat_distance(bot, bot.lead);
+    bot.behind = far > (bot.behind ? 12 : 27) && !(target && flat_distance(target, bot) < 13);
+    if (bot.behind && ['fight', 'hunt', 'hide', 'escape'].includes(bot.state)) set_state(bot, 'roam');
+  } else bot.behind = false;
+  if (target && !bot.behind && !['fight', 'escape', 'enter', 'help'].includes(bot.state)) set_state(bot, 'fight');
+  if (match?.teams && wants_to_help(bot, target, list)) set_state(bot, 'help');
   if (bot !== me && bot.reloading > 0 && (bot.reloading -= dt) <= 0) bot.ammo = magazine;
   const before = { x: bot.x, z: bot.z }, bomb = bomb_near(bot);
   if (bomb) run_from_bomb(bot, bomb, list, dt);
   else bot_states[bot.state](bot, target, list, dt);
   bot.stepped = flat_distance(before, bot) / dt;
-  const sit = bot.state === 'hide' || bot.post?.phase === 'down' || (bot.state === 'roam' && bot.pause > 0 && bot.sits) || (bot.reloading > 0 && !bot.stepped) || (bot.state === 'fight' && !bot.post && bot.plan && !bot.plan.speed && (bot.sits || bot.plan.kneel));
+  const sit = bot.state === 'hide' || (bot.state === 'help' && bot.close) || (bot.state === 'roam' && bot.kneel) || bot.post?.phase === 'down' || (bot.state === 'roam' && bot.pause > 0 && bot.sits) || (bot.reloading > 0 && !bot.stepped) || (bot.state === 'fight' && !bot.post && bot.plan && !bot.plan.speed && (bot.sits || bot.plan.kneel));
   bot.low += ((sit ? 1 : 0) - bot.low) * Math.min(1, dt * 9);
 }
 
 function read_host() {
   const host = peers.find(p => p.peer === host_peer());
   if (!host || host.sameTab || !in_my_match(host) || !Array.isArray(host.presence.bots)) return;
-  host.presence.bots.forEach(([x, z, angle, generation, low = 0, pitch = 0, shooting = 0, bot_kills = 0], i) => {
-    if (bots[i]) Object.assign(bots[i], { kills: bot_kills, x, y: land(x, z), z, angle, generation, low, pitch, shooting, id: `bot_${i}_${with_circle() ? 0 : generation}` });
+  host.presence.bots.forEach(([x, z, angle, generation, low = 0, pitch = 0, shooting = 0, bot_kills = 0, down = 0, said = 0, armor_from = 0], i) => {
+    if (!bots[i]) return;
+    Object.assign(bots[i], { down: down > 0 ? 1 : 0, help: Math.max(0, down - 1), say: said ? { n: Math.floor(said / 10), kind: said % 10 } : null, kills: bot_kills, x, y: land(x, z), z, angle, generation, low, pitch, shooting, id: `bot_${i}_${with_circle() ? 0 : generation}` });
+    if (wears_armor(bots[i].id)) shields[bots[i].id] = [armor_from, bot_armor];
   });
 }
 
@@ -7768,8 +8284,8 @@ function sync(time) {
   const is_host = me && host_peer() === my_peer(), just = (thing, at) => last_time - at < 1500 ? thing : null;
   room.presence({
     match: match && { id: match.id, code: match.code, age: round(match_age()) },
-    player: me && { id: me.id, name: me.name, type: me.type, x: fine(me.x), y: fine(me.y), z: fine(me.z), angle: fine(me.angle), pitch: fine(me.pitch), low: round(me.low), shooting: me.shooting, weapon: me.weapon === 1 ? 1 : 0, gun: me.weapon, zip: me.zip ? 1 : 0, slide: me.slide > 0 ? 1 : 0, shield: shields[me.id] ? shields[me.id].map(fine) : null, shots: me.shots, kills, thrown: just(me.thrown, me.thrown_at), smoke: just(me.smoke, me.smoke_at), emote: just(me.emote, me.emote_at), ...(me.gold && { gold: true }), ...(me.hat && { hat: me.hat }) },
-    bots: is_host ? bots.map(b => [fine(b.x), fine(b.z), fine(b.angle), b.generation, round(b.low), fine(b.pitch), last_time - b.last_shot < 300 ? 1 : 0, b.kills]) : null,
+    player: me && { id: me.id, name: me.name, type: me.type, x: fine(me.x), y: fine(me.y), z: fine(me.z), angle: fine(me.angle), pitch: fine(me.pitch), low: round(me.low), shooting: me.shooting, weapon: me.weapon === 1 ? 1 : 0, gun: me.weapon, zip: me.zip ? 1 : 0, slide: me.slide > 0 ? 1 : 0, shield: shields[me.id] ? shields[me.id].map(fine) : null, shots: me.shots, kills, thrown: just(me.thrown, me.thrown_at), smoke: just(me.smoke, me.smoke_at), emote: just(me.emote, me.emote_at), ...(match?.teams && { down: me.down ? 1 : 0, help: fine(me.help || 0), say: last_time - me.say_at < words_time ? me.say : null, mark: last_time - me.mark_at < words_time ? me.mark : null }), ...(me.gold && { gold: true }), ...(me.hat && { hat: me.hat }) },
+    bots: is_host ? bots.map(b => [fine(b.x), fine(b.z), fine(b.angle), b.generation, round(b.low), fine(b.pitch), last_time - b.last_shot < 300 ? 1 : 0, b.kills, b.down ? fine(1 + (b.help || 0)) : 0, b.say && last_time - b.say_at < words_time ? b.say.n * 10 + b.say.kind : 0, fine(shields[b.id]?.[0] || 0)]) : null,
     hits: Object.fromEntries(Object.entries(hits).filter(([, value]) => value).map(([id, value]) => [id, fine(value)])),
     by: recent_blames(), log: recent_log()
   }).catch(() => {});
@@ -7818,7 +8334,7 @@ async function start_game() {
   }
   const name = player_name(), back = with_circle() && fell_in === match.id;
   ring = with_circle() ? circle_at(match_age()) : null;
-  me = { ...(back ? spawn_away(safe_area(), all_players()) : spawn(safe_area())), id: `${my_peer()}_${++life}`, name, type: selected, hat: chosen_hat(), fall_speed: 0, grounded: true, angle: yaw, pitch: 0, low: 0, sitting: false, speed_x: 0, speed_z: 0, calm: 0, shooting: false, ...new_gear() };
+  me = { ...((match.teams && place_at_mate()) || (back ? spawn_away(safe_area(), all_players()) : spawn(safe_area()))), id: `${my_peer()}_${++life}`, name, type: selected, hat: chosen_hat(), fall_speed: 0, grounded: true, angle: yaw, pitch: 0, low: 0, sitting: false, speed_x: 0, speed_z: 0, calm: 0, shooting: false, ...new_gear() };
   stats = new_stats();
   cooldown = 0;
   shake = 0;
@@ -7829,7 +8345,7 @@ async function start_game() {
   pitch = start_pitch;
   let_go();
   catch_mouse();
-  show_note(back ? 'Back in the match!' : joined_other_map ? `${plan.name}. A match was already going on.` : match.rule ? `${plan.name}. ${weekly_notes[match.rule]}` : with_circle() ? `${plan.name}. The last one wins!` : plan.name, 3500);
+  show_note(back ? 'Back in the match!' : joined_other_map ? `${plan.name}. A match was already going on.` : match.rule ? `${plan.name}. ${weekly_notes[match.rule]}` : match.teams ? `${plan.name}. The last team wins!` : with_circle() ? `${plan.name}. The last one wins!` : plan.name, 3500);
 }
 
 // Only one question at a time: a second one in the same moment makes some browsers let go of the mouse again.
@@ -7957,6 +8473,11 @@ const bangla = {
   'Settings': 'সেটিংস',
   'How to play': 'কীভাবে খেলবে',
   'About the game': 'গেমটি সম্পর্কে',
+  'What\'s new': 'নতুন কী আছে',
+  'All versions': 'সব সংস্করণ',
+  'New': 'নতুন',
+  'Better': 'আরও ভালো',
+  'Fixed': 'ঠিক হয়েছে',
   'Back in the match!': 'তুমি আবার ম্যাচে ফিরেছ!',
   'The last one left wins. When you play with other people, you can come back with "Play again" in the first five minutes. After that, everyone has one life. Stay inside the circle: it is blue on the small map, and the white one shows where it will close. Outside of it you lose life and can\'t heal. In an endless match there is no circle, and everyone comes back.': 'শেষ পর্যন্ত যে টিকে থাকে, সে জেতে। অন্যদের সাথে খেললে প্রথম পাঁচ মিনিটে “আবার খেলো” চেপে ফিরে আসতে পারো। এরপর সবার একটি মাত্র জীবন। বৃত্তের ভেতরে থাকো: ছোট ম্যাপে বৃত্তটি নীল, আর সাদা বৃত্ত দেখায় এটি কোথায় ছোট হবে। বাইরে থাকলে জীবন কমে, আর জীবন ফেরেও না। শেষহীন ম্যাচে কোনো বৃত্ত নেই, আর সবাই আবার ফিরে আসে।',
   'WASD or the arrow keys to move. Hold Shift to run. Mouse to turn and aim. Space to jump. Click or F to shoot. R to reload. Hold the right mouse button to look through the sniper\'s scope. Tap Ctrl or C to sit, and tap again to stand. While you run, the same key makes you slide. X opens or closes a door.': 'চলতে WASD বা তীর চিহ্নের বোতাম। দৌড়াতে Shift চেপে রাখো। ঘুরতে ও তাক করতে মাউস। লাফ দিতে Space। গুলি করতে ক্লিক বা F। রিলোড করতে R। স্নাইপারের স্কোপ দিয়ে দেখতে মাউসের ডান বোতাম চেপে রাখো। বসতে Ctrl বা C চাপো, আবার চাপলে দাঁড়াবে। দৌড়ানোর সময় এই কী চাপলে পিছলে যাবে। X দিয়ে দরজা খোলা বা বন্ধ করা যায়।',
@@ -7967,6 +8488,33 @@ const bangla = {
   'Doors open when you walk against them. Close one behind you, and nobody can see or shoot through it. Most houses have a chest: stand beside it for a moment to get ammo, armour and more. A plane drops three supply boxes. Orange smoke shows where they land, and they hold the best things.': 'দরজার দিকে হাঁটলে দরজা খুলে যায়। পেছনে দরজা বন্ধ করলে কেউ এর ভেতর দিয়ে দেখতে বা গুলি করতে পারবে না। বেশিরভাগ বাড়িতে একটি সিন্দুক আছে: পাশে একটু দাঁড়ালেই গুলি, বর্ম আর আরও অনেক কিছু পাবে। একটি প্লেন তিনটি রসদের বাক্স ফেলে। কোথায় নামবে তা কমলা ধোঁয়া দেখায়, আর সবচেয়ে ভালো জিনিস থাকে এগুলোতেই।',
   'Armour is the blue bar. It takes the damage of shots and explosions before your life does, but not of headshots and not outside of the circle.': 'নীল দাগটি হলো বর্ম। গুলি আর বিস্ফোরণের ক্ষতি আগে বর্মে লাগে, তারপর জীবনে। তবে হেডশট আর বৃত্তের বাইরের ক্ষতি বর্ম ঠেকায় না।',
   'Door': 'দরজা',
+  'Some bots wear armour too. You can see it: they have a blue vest.': 'কিছু বটও বর্ম পরে। দেখলেই বুঝবে: তাদের গায়ে নীল ভেস্ট থাকে।',
+  'In "Teams of two", the last team wins. Without life you are down: you can only crawl, but your partner can stand beside you for three seconds and help you up. Nobody can hurt their own partner. When you play alone, a bot is your partner, and with friends the first two who start are a team, then the next two.': '“দুজনের দল” ম্যাচে শেষ দল জেতে। জীবন শেষ হলে তুমি পড়ে যাও: তখন শুধু হামাগুড়ি দিতে পারো, তবে সঙ্গী তিন সেকেন্ড পাশে দাঁড়ালে তোমাকে তুলতে পারে। নিজের সঙ্গীর ক্ষতি করা যায় না। একা খেললে একটি বট তোমার সঙ্গী হয়, আর বন্ধুদের সাথে খেললে যে দুজন আগে শুরু করে তারা এক দল, তারপরের দুজন আরেক দল।',
+  'A bot as a partner follows you and does what you say: "Wait here" makes it stay, "Come to me" calls it back, and it goes to every place you mark.': 'সঙ্গী বট তোমার পেছনে চলে আর তোমার কথা শোনে: “এখানে দাঁড়াও” বললে থেকে যায়, “আমার কাছে এসো” বললে ফিরে আসে, আর তুমি যে জায়গা দেখাও সেখানে যায়।',
+  'In a team, Z or the middle mouse button marks the place or the enemy you aim at. V opens the phrases, and 1 to 8 choose one.': 'দলে খেললে, যে জায়গা বা শত্রুর দিকে তাক করেছ তা দেখাতে Z বা মাউসের মাঝের বোতাম চাপো। V চাপলে কথার তালিকা খোলে, আর ১ থেকে ৮ চেপে একটি বেছে নাও।',
+  'In a team, Mark shows your partner the place or the enemy you aim at, and Talk opens the phrases.': 'দলে খেললে “দেখাও” বোতাম সঙ্গীকে দেখায় তুমি কোন জায়গা বা শত্রুর দিকে তাক করেছ, আর “বলো” বোতাম কথার তালিকা খোলে।',
+  'Mark': 'দেখাও',
+  'Talk': 'বলো',
+  'Teams of two': 'দুজনের দল',
+  'The last team wins. Your partner can help you up when you are down. Until a real player comes, a bot is your partner.': 'শেষ দল জেতে। তুমি পড়ে গেলে সঙ্গী তোমাকে তুলতে পারে। আসল খেলোয়াড় না আসা পর্যন্ত একটি বট তোমার সঙ্গী।',
+  'The last team wins!': 'শেষ দল জিতবে!',
+  'You are down! Crawl to cover': 'তুমি পড়ে গেছ! আড়ালে যাও',
+  'You are back on your feet!': 'তুমি আবার উঠে দাঁড়িয়েছ!',
+  'Your partner is down!': 'তোমার সঙ্গী পড়ে গেছে!',
+  'Partner is up again': 'সঙ্গী আবার উঠেছে',
+  'Aim at the ground or an enemy': 'মাটি বা শত্রুর দিকে তাক করো',
+  'Enemy down!': 'শত্রু পড়ে গেছে!',
+  'Partner: out': 'সঙ্গী: আউট',
+  'Your team won the match!': 'তোমার দল ম্যাচ জিতেছে!',
+  'Matches in teams don\'t count for the leaderboard.': 'দলের ম্যাচ লিডারবোর্ডে গোনা হয় না।',
+  'Help me!': 'আমাকে বাঁচাও!',
+  'Come to me': 'আমার কাছে এসো',
+  'Wait here': 'এখানে দাঁড়াও',
+  'Let\'s go!': 'চলো যাই!',
+  'Enemy here!': 'এখানে শত্রু!',
+  'OK!': 'ঠিক আছে!',
+  'Thank you!': 'ধন্যবাদ!',
+  'Well done!': 'দারুণ!',
   'X: close the door': 'X: দরজা বন্ধ করো',
   'X: open the door': 'X: দরজা খোলো',
   'Someone is standing in the door': 'দরজায় কেউ দাঁড়িয়ে আছে',
@@ -8167,6 +8715,13 @@ const bangla_lines = [
   [/^(.+) \(bot\) won the match$/, '$1 (বট) ম্যাচ জিতেছে'],
   [/^Bounty on (.+) \(bot\): (\d+) kills$/, '$1 (বট)-এর মাথার দাম: $2 কিল'],
   [/^Alive (\d+)$/, 'বেঁচে আছে $1'],
+  [/^Teams (\d+)$/, 'দল $1'],
+  [/^(\d+) m$/, '$1 মি'],
+  [/^Down! (\d+) s$/, 'পড়ে গেছে! $1 সে'],
+  [/^Help! (\d+) m$/, 'বাঁচাও! $1 মি'],
+  [/^You are down: (\d+) s$/, 'তুমি পড়ে গেছ: $1 সে'],
+  [/^(.+) is helping you$/, '$1 তোমাকে তুলছে'],
+  [/^Helping (.+)\. Stay close$/, '$1-কে তুলছ। পাশে থাকো'],
   [/^Kills (\d+)$/, 'কিল $1'],
   [/^Headshots (\d+)$/, 'হেডশট $1'],
   [/^Circle closes in ([\d:]+)$/, 'বৃত্ত ছোট হবে $1 পরে'],
@@ -8176,6 +8731,7 @@ const bangla_lines = [
   [/^Map code (\w+)$/, 'ম্যাপ কোড $1'],
   [/^Room (\w+)$/, 'রুম $1'],
   [/^(\d+) left$/, '$1 জন বাকি'],
+  [/^Place (\d+) of (\d+) teams$/, '$2 দলের মধ্যে $1 নম্বর'],
   [/^Place (\d+) of (\d+)$/, '$2 জনের মধ্যে $1 নম্বর'],
   [/^New rounds in (\d+) s$/, '$1 সেকেন্ডে নতুন গুলি'],
   [/^(\d+) rounds left in your pocket$/, 'পকেটে $1টি গুলি বাকি ছিল'],
@@ -8346,7 +8902,8 @@ function set_auto(on) {
 function play_auto(list, dt) {
   me.zip = null;
   me.slide = 0;
-  think(me, list, dt);
+  if (me.down) crawl_to_mate(me, list, dt);
+  else think(me, list, dt);
   jump_and_fall(dt, me.stuck_time > 0.25);
   yaw += turn_between(yaw, me.angle) * Math.min(1, dt * 7);
   pitch += (start_pitch + me.pitch - pitch) * Math.min(1, dt * 4);
@@ -8357,7 +8914,7 @@ function play_auto(list, dt) {
 // Sits down or stands up. Whoever is running slides first.
 const slide_time = 0.8;
 function sit_down() {
-  if (me.zip) return;
+  if (me.zip || me.down) return;
   if (!me.sitting && me.grounded && Math.hypot(me.speed_x, me.speed_z) > 12 && last_time > (me.slide_again || 0)) {
     me.slide = slide_time;
     me.slide_again = last_time + 1700;
@@ -8392,7 +8949,15 @@ function play_by_hand(list, dt) {
   const forward = limit((keys.w ? 1 : 0) - (keys.s ? 1 : 0) + (aiming ? 0 : arrow_forward) + stick.forward), side = limit((keys.d ? 1 : 0) - (keys.a ? 1 : 0) + (aiming ? 0 : arrow_side) + stick.side), length = Math.hypot(forward, side) || 1;
   const running = keys.shiftleft || keys.shiftright || stick.push >= 1;
   if (running && (forward || side) && !me.slide) me.sitting = false;
-  me.low += ((me.sitting ? 1 : 0) - me.low) * Math.min(1, dt * 10);
+  me.low += ((me.sitting || me.down ? 1 : 0) - me.low) * Math.min(1, dt * 10);
+  if (me.down) {
+    walk_on(dt, forward, side, length, false);
+    jump_and_fall(dt, false);
+    place_camera();
+    me.space_held = !!keys.space;
+    on_target = me.shooting = false;
+    return;
+  }
   // One press of the button is one jump on or off a cable.
   const pressed = keys.space && !me.space_held;
   me.space_held = !!keys.space;
@@ -8415,7 +8980,7 @@ function play_by_hand(list, dt) {
   me.shooting = last_time - me.last_shot < 250;
 }
 function walk_on(dt, forward, side, length, running) {
-  const speed = (me.sitting ? sit_speed : running ? run_speed : walk_speed) * (stick.push > 0 ? Math.min(1, 0.35 + stick.push * 0.65) : 1);
+  const speed = (me.down ? crawl_speed : me.sitting ? sit_speed : running ? run_speed : walk_speed) * (stick.push > 0 ? Math.min(1, 0.35 + stick.push * 0.65) : 1);
 
   // Speed builds up and dies down over a moment instead of jumping, with less control in the air.
   const push_x = (Math.sin(yaw) * forward - Math.cos(yaw) * side) / length * speed - me.speed_x;
@@ -8430,9 +8995,10 @@ function walk_on(dt, forward, side, length, running) {
 }
 
 // Life only comes back in hiding: no enemy can see the player, and there was no shot or hit for a while.
-const is_hidden = (p, list) => !list.some(other => other !== p && other.health > 0 && flat_distance(other, p) < 45 && can_see(other, p));
+const is_hidden = (p, list) => !list.some(other => other !== p && !same_team(other, p) && other.health > 0 && flat_distance(other, p) < 45 && can_see(other, p));
 
 function heal_in_hiding(p, list, dt) {
+  if (p.down) return p.healing = false;
   const shooting = p === me ? me.shooting : last_time - p.last_shot < 200;
   p.calm = shooting || tough(p) < p.last_life ? 0 : p.calm + dt;
   p.last_life = tough(p);
@@ -8446,17 +9012,19 @@ function heal_in_hiding(p, list, dt) {
 
 function end_game() {
   if (stats.circle) {
-    stats.place = stats.won ? 1 : count_alive(all_players().filter(p => p !== me)) + 1;
+    const others = all_players().filter(p => p !== me);
+    stats.place = stats.won ? 1 : (match.teams ? teams_left(others.filter(p => p.team !== me.team)) : count_alive(others)) + 1;
     stats.won = stats.place === 1;
     stats.total = Math.max(total_players, room?.entered?.() || 0);
+    if (match.teams) stats.total = Math.ceil(stats.total / 2);
   }
-  const blow = !stats.won && me.health <= 0 ? last_blow(me) : null;
+  const blow = !stats.won && me.health <= 0 ? final_blow(me) : null;
   if (stats.circle) stats.by_circle = blow ? blow.how === by_circle : !stats.won && outside(me);
   killer = null;
   if (blow) { log_fall(me.id, blow); show_killer(blow); }
   if (stats.won) deed('win');
   // Only once in a match, or coming back again and again would be the easiest way to get points.
-  if (stats.circle && stats.place <= 10 && top_in !== match.id) { top_in = match.id; deed('top'); }
+  if (stats.circle && stats.place <= (match.teams ? 5 : 10) && top_in !== match.id) { top_in = match.id; deed('top'); }
   if (stats.daily) deed('daily');
   if (match.rule) deed('weekly');
   death_view = { x: me.x, y: me.y, z: me.z, left: victory ? 0 : death_time };
@@ -8492,14 +9060,14 @@ function show_card() {
   $('#card_title').text(titles.find(([, fits]) => fits(stats))[0]);
   $('#card dl').empty().append([['Kills', kills], ['Headshots', stats.heads], ['Accuracy', stats.fired ? `${Math.min(100, Math.round(stats.hit / stats.fired * 100))}%` : '-'], ['Time alive', clock(stats.time)], ['Best streak', stats.best]]
     .map(([name, value]) => $('<div>').append($('<dt>').text(name), $('<dd>').text(value))));
-  $('#card_place').text(stats.circle ? `Place ${stats.place} of ${stats.total}` : '');
+  $('#card_place').text(stats.circle ? `Place ${stats.place} of ${stats.total}${match?.teams ? ' teams' : ''}` : '');
   $('#card_killer').empty();
   if (killer?.title) $('#card_killer').append([killer.title, ...killer.more].map((text, i) => [i ? ' \u00b7 ' : '', $('<span>').text(text)]).flat());
   $('#card_rank').text('');
   const rank = rank_now();
   $('#card_points').text(stats.auto ? '' : `${rank > stats.rank ? 'New rank! | ' : ''}+${stats.points} points | ${ranks[rank][1]}${stats.missions ? ` | Missions done: ${stats.missions}` : ''}`);
   $('#card_dare').text(dare_result());
-  $('#challenge_button').toggle(kills > 0 && !!page_address && !match.rule).text('Challenge a friend');
+  $('#challenge_button').toggle(kills > 0 && !!page_address && !match.rule && !match.teams).text('Challenge a friend');
   $('#watch_button').toggle(stats.circle && !stats.won && !match.over && can_watch(all_players()).length > 1);
   $('#card').show();
 }
@@ -8507,7 +9075,7 @@ function show_card() {
 // ---- Missions, ranks, badges and hats. All of it is only kept in this browser, so there are no accounts. ----
 const ranks = [[0, 'Newcomer'], [200, 'Scout'], [600, 'Fighter'], [1500, 'Sergeant'], [3000, 'Captain'], [6000, 'Major'], [10000, 'Colonel'], [18000, 'General'], [30000, 'Legend']];
 // Points for the things a player does. Everything else is only counted.
-const deed_points = { kill: 10, head: 5, win: 100, top: 20, bounty: 20, chicken: 20, mission: 50 };
+const deed_points = { revive: 20, kill: 10, head: 5, win: 100, top: 20, bounty: 20, chicken: 20, mission: 50 };
 const mission_list = [
   ['kill', 8, 'Get 8 kills'], ['head', 4, 'Get 4 kills with headshots'], ['sniper', 2, 'Get 2 kills with the sniper'], ['shotgun', 3, 'Get 3 kills with the shotgun'],
   ['grenade', 2, 'Get 2 kills with grenades'], ['barrel', 3, 'Blow up 3 barrels'], ['chicken', 1, 'Find the golden chicken'], ['bounty', 1, 'Take a bounty'],
@@ -8585,6 +9153,28 @@ function show_progress() {
   $('#badges').empty().append(badge_list.map(([name, goal, title, about]) => task(title, about, progress.deeds[name], goal)));
   $('#progress').css('display', 'flex');
 }
+// ---- What is new in this version. The list is in releases.js, and the page "What's new" shows all versions. ----
+const newest = typeof releases === 'undefined' ? null : releases[0], version_name = 'last_circle_version';
+if (newest) {
+  [newest.name, newest.about, ...['added', 'better', 'fixed'].flatMap(part => newest[part] || [])].forEach(([from, to]) => bangla[from] = to);
+  bangla[`Version ${newest.version}`] = `সংস্করণ ${newest.version}`;
+}
+// A red dot shows that there is something new since the last visit. A new player has nothing to catch up on.
+try {
+  const known = localStorage.getItem(version_name), was_here = !!localStorage.getItem('last_circle_player');
+  if (newest && !known && !was_here) localStorage.setItem(version_name, newest.version);
+  else if (newest && known !== newest.version) $('#new_button').addClass('fresh');
+} catch (error) {}
+$('#new_button').toggle(!!newest).on('click', function () {
+  this.blur();
+  $(this).removeClass('fresh');
+  try { localStorage.setItem(version_name, newest.version); } catch (error) {}
+  const list = (title, lines) => lines ? [$('<h3>').text(title), $('<ul>').append(lines.map(([text]) => $('<li>').text(text)))] : [];
+  $('#releases_box').empty().append($('<h2>').text(newest.name[0]), $('<p class="about">').append($('<b>').text(`Version ${newest.version}`)), $('<p class="about">').text(newest.about[0]),
+    ...list('New', newest.added), ...list('Better', newest.better), ...list('Fixed', newest.fixed),
+    $('<p id="releases_go">').append($('<a href="whats-new.html" target="_blank" rel="noopener">').text('All versions'), $('<button>').text('Close').on('click', () => $('#releases').hide())));
+  $('#releases').css('display', 'flex').scrollTop(0);
+});
 $('#progress_button').on('click', function () { this.blur(); show_progress(); });
 $('#progress_close').on('click', function () { this.blur(); $('#progress').hide(); });
 
@@ -8665,6 +9255,7 @@ async function send_score() {
   if (!server_address || !kills) return;
   if (helped) return $('#card_rank').text('Lives with auto play don\'t count for the leaderboard.');
   if (match.rule) return $('#card_rank').text('Weekly matches don\'t count for the leaderboard.');
+  if (match.teams) return $('#card_rank').text('Matches in teams don\'t count for the leaderboard.');
   if (friends) return $('#card_rank').text('Matches in friends\' rooms don\'t count for the leaderboard.');
   const life_now = life;
   try {
@@ -8816,7 +9407,7 @@ function draw_map(list) {
   ink.lineWidth = 4;
   // Enemies only show for a moment after they shoot.
   list.forEach(p => {
-    if (p === me || p.health <= 0) return;
+    if (p === me || p.health <= 0 || (me && same_team(p, me))) return;
     if (p.shooting) shot_times[p.id] = last_time;
     const age = last_time - Math.max(shot_times[p.id] || -Infinity, p.last_shot || -Infinity);
     if (age > 1500) return;
@@ -8902,6 +9493,8 @@ function draw_map(list) {
     ink.fill();
   }
 
+  if (match?.teams) draw_team_map(list, ink, place, middle);
+
   // The player is the arrow in the middle, and golden with a bounty.
   ink.fillStyle = me && me.id === bounty ? '#ffc21f' : '#fff';
   ink.strokeStyle = '#1b1f18';
@@ -8915,6 +9508,7 @@ function draw_map(list) {
 function life_note() {
   if (!me) return '';
   if (outside(me) && !victory) return 'Outside the circle: you lose life!';
+  if (me.down) return '';
   // With friends, another player's computer may be moving the bots at another level.
   if (is_safe(me) && (!room || same_for_all() || host_peer() === my_peer())) return `Bots leave you alone for ${Math.ceil(safe_left[me.id])} s, or until you shoot`;
   if (me.healing) return 'Healing';
@@ -9122,13 +9716,13 @@ function meet_others() {
 // Alone, the clock of the match stands still together with the game.
 const hold_clock = time => { if (match) match.began += time; };
 
-function new_match(running, code, mode = 'endless', rule = null) {
+function new_match(running, code, mode = 'endless', rule = null, teams = false) {
   reset_barrels();
   reset_loot();
   // All doors begin closed. In a match that is already going on, the server knows which ones are open.
   set_all_gates(gate => !!running && !!room?.open_doors?.().has(gate.i));
-  match = running ? { id: running.id, code, began: running.began, mode: running.mode || 'endless', rule: weekly_rules.includes(running.rule) ? running.rule : null, watch: !!running.watch, over: !!running.over }
-    : { id: `${code_text(code)}_${Math.random().toString(36).slice(2, 10)}`, code, began: performance.now(), mode, rule };
+  match = running ? { id: running.id, code, began: running.began, mode: running.mode || 'endless', rule: weekly_rules.includes(running.rule) ? running.rule : null, teams: !!running.teams, watch: !!running.watch, over: !!running.over }
+    : { id: `${code_text(code)}_${Math.random().toString(36).slice(2, 10)}`, code, began: performance.now(), mode, rule, teams };
   end_wait = 0;
   ring = null;
   start_sky();
@@ -9146,6 +9740,7 @@ function new_match(running, code, mode = 'endless', rule = null) {
   forget_blames();
   Object.keys(meshes).forEach(id => { remove_mesh(meshes[id]); delete meshes[id]; });
   bots = Array.from({ length: total_players }, (_, i) => make_bot(i, 0));
+  reset_team();
 }
 
 const wanted_mode = () => settings.rules === 'endless' ? 'endless' : 'circle';
@@ -9157,10 +9752,11 @@ async function prepare_match() {
   if (dare_now() && typed && typed !== dare.code) dare = null;
   const day_map = play_mode === 'daily' ? daily_code(today()) : null, wanted = day_map || typed || dare_now()?.code, wish = wanted || (played ? new_code(plan) : world.code);
   const mode = day_map ? 'circle' : dare_now()?.mode || wanted_mode(), rule = !day_map && !dare_now() && settings.rules === 'weekly' ? weekly_rule() : null;
+  const teams = !day_map && !dare_now() && settings.rules === 'teams' && (!room || !!room.start);
   // The room server decides: either there is a match already, or a new one starts with the wished map.
-  let running = room?.start ? await room.start(wish, mode, rule) : running_match();
+  let running = room?.start ? await room.start(wish, mode, rule, teams) : running_match();
   // Nobody has to watch strangers: online, there is always another match to play in.
-  for (let tries = 0; running?.watch && play_mode === 'online' && tries < 3; tries++) running = await enter_room(true) ? null : await room.start(wish, mode, rule);
+  for (let tries = 0; running?.watch && play_mode === 'online' && tries < 3; tries++) running = await enter_room(true) ? null : await room.start(wish, mode, rule, teams);
   if (room?.start && !running) throw new Error('no answer');
   joined_other_map = !!running?.joined && !!wanted && running.code !== wanted;
   // Making the map takes a while, and the match goes on in that time.
@@ -9171,7 +9767,7 @@ async function prepare_match() {
   }
   const code = running ? running.code : wish;
   if (code !== world.code && code !== world.asked) await build_world(code);
-  new_match(running, world.code, mode, rule);
+  new_match(running, world.code, mode, rule, teams);
   // It can end while the map is still being made.
   if (running && room?.is_over?.()) match.over = true;
   Object.assign(match, { code_of_day: day_map, code_wished: code });
@@ -9198,6 +9794,7 @@ function game_loop(time) {
   read_blames(list);
   update_circle(dt, list, hosting);
   update_event();
+  update_team(list, dt, hosting);
   if (hosting && (me || death_view)) update_bots(list, dt);
 
   if (me && tough(me) < (me.felt_life ?? player_life) - 1) add_shake(0.35);
@@ -9275,11 +9872,12 @@ function game_loop(time) {
 
   const where = room?.start && play_mode === 'friends' ? ` | Room ${friends_room}` : '';
   const real = (me ? humans() : peers.filter(p => !p.sameTab && p.presence.player)).length + (me ? 1 : 0);
-  const fight = !me ? '' : with_circle() ? `Alive ${count_alive(list)}${by_touch ? '\n' : ' | '}Kills ${kills} | Headshots ${stats.heads}\n${circle_text()}` : `Kills ${kills} | Headshots ${stats.heads}`;
+  const fight = !me ? '' : with_circle() ? `${match.teams ? `Teams ${teams_left(list)} | ` : ''}Alive ${count_alive(list)}${by_touch ? '\n' : ' | '}Kills ${kills} | Headshots ${stats.heads}\n${circle_text()}` : `Kills ${kills} | Headshots ${stats.heads}`;
   const hud = by_touch && me ? fight : `${me ? `${fight}\n` : ''}Real players ${real} | Bots ${with_circle() ? bots.filter(b => !b.generation).length : Math.max(0, total_players - real)}${me ? `\n${plan.name} | Map code ${code_text(world.code)}${where}` : ''}`;
   if (hud !== shown_hud) $('#hud').text(shown_hud = hud);
   if (quality > 0) build_more(me ? 3 : 14);
   draw_life();
+  draw_team(list, dt);
   draw_hits(dt);
   draw_ammo();
   // On slow computers and phones the small map is drawn less often.
@@ -9315,6 +9913,9 @@ $(document).on('keydown keyup', e => {
   if (auto || victory) return;
   if (first && (e.code.startsWith('Control') || e.code === 'KeyC')) sit_down();
   if (first && e.code === 'KeyX') use_door();
+  if (first && e.code === 'KeyZ') place_mark();
+  if (first && e.code === 'KeyV') open_talk();
+  if (first && talk_open && /^Digit[1-8]$/.test(e.code)) return say_words(Number(e.code[5]) - 1);
   if (first && e.code === 'KeyR') start_reload();
   if (first && e.code === 'KeyG') throw_grenade();
   if (first && e.code === 'KeyQ') change_weapon();
@@ -9359,6 +9960,7 @@ $([renderer.domElement, $('#touch')[0]]).on('contextmenu', e => e.preventDefault
   if (auto) return;
   if (e.button === 0) mouse_down = true;
   if (e.button === 2) scope_held = true;
+  if (e.button === 1 && me && !paused && !victory) { e.preventDefault(); place_mark(); }
   catch_mouse();
 });
 $(window).on('mouseup', e => { if (e.button === 0) mouse_down = false; if (e.button === 2) scope_held = false; }).on('blur pagehide', let_go);
@@ -9389,11 +9991,13 @@ const press_pad = {
   jump(down) { keys.space = down; },
   sit(down) { if (down) sit_down(); },
   door(down) { if (down) use_door(); },
+  mark(down) { if (down) place_mark(); },
+  talk(down) { if (down) open_talk(); },
   grenade(down) { if (down) throw_grenade(); },
   reload(down) { if (down) start_reload(); },
   swap(down) { if (down) change_weapon(); },
   smoke(down) { if (down) throw_grenade(true); },
-  emote(down) { if (down) $('body').toggleClass('emotes'); },
+  emote(down) { if (down) { open_talk(false); $('body').toggleClass('emotes'); } },
   wave(down) { if (down) choose_emote(0); },
   laugh(down) { if (down) choose_emote(1); },
   dance(down) { if (down) choose_emote(2); },
@@ -9423,6 +10027,7 @@ function let_go() {
   drop_stick();
   $('.pad').removeClass('down');
   $('body').removeClass('emotes');
+  open_talk(false);
 }
 function finger_down(finger) {
   const button = finger.target.closest?.('.pad'), left = finger.clientX < innerWidth / 2;
@@ -9516,16 +10121,17 @@ let play_mode = !server_address ? 'alone' : invited_to ? 'friends' : ['alone', '
 if (read_code(page_wish.get('map'))) $('#map_code').val(page_wish.get('map').trim().toUpperCase());
 if (invited_to === null && play_mode === 'alone') dare = read_dare(page_wish);
 if (dare) settings.level = dare.level;
-if (['winner', 'endless', 'weekly'].includes(page_wish.get('rules'))) settings.rules = page_wish.get('rules');
+if (['winner', 'teams', 'endless', 'weekly'].includes(page_wish.get('rules'))) settings.rules = page_wish.get('rules');
 if (location.pathname.endsWith('/game.html')) $('#home_link').show();
 
 // Connects to one room. It keeps the list of peers up to date, and sends only what has changed.
 function open_room(name) {
   const others = {}, sent = {}, taken = {}, open_doors = new Set();
-  let socket = null, my_name = null, host = null, server_match = null, asked = null, tries = 0, closed = false, first = null, version = 0, entered = 0;
+  let socket = null, my_name = null, host = null, server_match = null, asked = null, tries = 0, closed = false, first = null, version = 0, entered = 0, seats = [];
   // The match as the server tells it, with the moment on this page's own clock at which it began.
   const keep_match = message => {
-    server_match = message && { id: message.id, code: message.code, age: message.age, began: performance.now() - message.age * 1000, mode: message.mode, rule: message.rule, over: !!message.over };
+    server_match = message && { id: message.id, code: message.code, age: message.age, began: performance.now() - message.age * 1000, mode: message.mode, rule: message.rule, teams: !!message.teams, over: !!message.over };
+    seats = message?.seats || [];
     entered = message?.entered || 0;
   };
   const show_peers = () => {
@@ -9612,6 +10218,7 @@ function open_room(name) {
       if (open) open_doors.add(i); else open_doors.delete(i);
       if (!building && match && match.id === server_match?.id) set_gate(gates[i], open, false);
     },
+    seats(message) { if (message.m === server_match?.id) seats = message.seats; },
     yours: message => take_find(message.item),
     again: () => Object.keys(sent).forEach(part => delete sent[part])
   };
@@ -9644,6 +10251,8 @@ function open_room(name) {
     // From version 3 on, the server knows matches with a circle and says who won.
     decides: () => version >= 3 && !closed && socket?.readyState === 1,
     entered: () => entered,
+    // In a match with teams: who has come in, in this order. Two next to each other are one team.
+    seats: () => seats,
     is_over: () => !!server_match?.over,
     // False when this page could only watch the match that is going on there.
     joinable: () => server_match?.mode !== 'circle' || server_match.over || result.back_left() > 0 || (fell_in !== server_match.id && performance.now() - server_match.began < (join_time - 5) * 1000),
@@ -9655,9 +10264,9 @@ function open_room(name) {
     door: (i, open) => send({ t: 'door', m: match?.id, i, open }),
     open_doors: () => open_doors,
     // Asks for a match. The answer is the match that is already going on, or a new one with this map code.
-    start: (code, mode, rule) => new Promise(done => {
+    start: (code, mode, rule, teams) => new Promise(done => {
       asked = done;
-      send({ t: 'start', code, mode, ...(rule && { rule }) });
+      send({ t: 'start', code, mode, ...(rule && { rule }), ...(teams && { teams: true }) });
       setTimeout(() => { if (asked === done) { asked = null; done(null); } }, 6000);
     }),
     async presence(now) {
@@ -9682,13 +10291,13 @@ function open_room(name) {
 
 // Older pages have other walls or no doors, so they never meet this one in a room. The server gives every version of the map rooms with a name of their own,
 // and the room of an invitation is the same six letters moved on by some places.
-const map_version = 3;
+const map_version = 4;
 const invited_room = () => [...friends_room].map((letter, i) => { const all = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'; return all[(all.indexOf(letter) + 5 + i + map_version) % 36]; }).join('');
-const room_kinds = { endless: 'PU3', weekly: 'WE3', circle: 'CI3' };
+const room_kinds = { endless: 'PU4', weekly: 'WE4', circle: 'CI4', teams: 'TE4' };
 // Goes to the right room for the chosen way of playing. Returns a message when that is not possible.
 async function enter_room(another = false) {
   if (!server_address) return null;
-  const mode = ['endless', 'weekly'].includes(settings.rules) ? settings.rules : 'circle', kind = room_kinds[mode], alone = play_mode === 'alone' || play_mode === 'daily', old = room?.name || '';
+  const mode = ['endless', 'weekly', 'teams'].includes(settings.rules) ? settings.rules : 'circle', kind = room_kinds[mode], alone = play_mode === 'alone' || play_mode === 'daily', old = room?.name || '';
   const right = play_mode === 'friends' ? old === invited_room() : old.length > 6 && old.startsWith(kind) && !another && room.joinable();
   if (!alone && room?.open?.() && right) return null;
   if (room?.start) { room.close(); room = null; }
@@ -9721,7 +10330,7 @@ function show_mode() {
   $('#daily_box').toggle(play_mode === 'daily');
   $('#map_code').toggle(play_mode !== 'daily');
   $('#rules').toggle(play_mode !== 'daily' && !dare_now());
-  $('#rules_note').text(settings.rules === 'endless' ? 'No circle and no end. Bots come back, and so do you.' : settings.rules === 'weekly' ? weekly_texts[weekly_rule()] : 'The last one wins. With others, you can come back for five minutes.');
+  $('#rules_note').text(settings.rules === 'endless' ? 'No circle and no end. Bots come back, and so do you.' : settings.rules === 'teams' ? 'The last team wins. Your partner can help you up when you are down. Until a real player comes, a bot is your partner.' : settings.rules === 'weekly' ? weekly_texts[weekly_rule()] : 'The last one wins. With others, you can come back for five minutes.');
   $('.choice[data-set=rules]').each(function () { $(this).toggleClass('active', settings.rules === this.dataset.value); });
   show_dare();
   $('#map_problem').text('');

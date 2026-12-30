@@ -2,7 +2,7 @@
 
 A 3D battle royale shooter that runs in the browser, on computers and phones. Up to 28 players enter a match, a circle closes in, and the last one alive wins. Bots fill the empty places.
 
-**[Play it now](https://last-circle-3d-one.vercel.app/)**: no install and no account.
+**[Play it now](https://last-circle-3d-one.vercel.app/)**: no install and no account. **[What's new](https://last-circle-3d-one.vercel.app/whats-new.html)** lists every version.
 
 ![A soldier in an autumn valley with a church, a barn and hay bales](vercel-upload/assets/share.jpg)
 
@@ -12,8 +12,9 @@ A 3D battle royale shooter that runs in the browser, on computers and phones. Up
 - **Generated maps** of 240 by 240 metres: a six-character code always builds the same valley, so maps can be shared
 - **Open houses, tunnels and watchtowers:** every ground floor can be entered, tunnels lead through the hills, and ziplines run from high places down to the villages
 - **Doors, chests and supply drops:** a closed door stops shots and looks, chests in the houses hold ammo and armour, and a plane drops three boxes with the best things
-- **Armour and sliding:** armour takes damage before life does, and a player who sits down while running slides
-- **Three kinds of match:** one winner, endless, and a weekly mode with a changing rule
+- **Armour and sliding:** armour takes damage before life does, some bots wear it too, and a player who sits down while running slides
+- **Teams of two:** a partner can help a fallen player up, mark places and enemies, and send short messages that everyone reads in their own language. A bot fills an empty place in a team and follows orders
+- **Four kinds of match:** one winner, teams of two, endless, and a weekly mode with a changing rule
 - **Come back after being out:** with other people, "Play again" puts a player back in the same match during the first five minutes
 - **Map of the day** with its own leaderboard
 - **Rifle, sniper, shotgun, grenades, smoke bombs** and barrels that explode
@@ -35,6 +36,8 @@ A 3D battle royale shooter that runs in the browser, on computers and phones. Up
 | Space | Jump |
 | C or Ctrl | Sit or stand, and slide while running |
 | X | Open or close a door |
+| Z or middle mouse button | In a team: mark a place or an enemy |
+| V, then 1 to 8 | In a team: send a phrase |
 | R | Reload |
 | Q, mouse wheel or 1 2 3 | Change weapon |
 | G / E | Grenade / smoke bomb |
@@ -66,6 +69,8 @@ On a phone, the left thumb moves and the right thumb aims. The other actions hav
 vercel-upload/
   index.html        Home page
   game.html         The whole game
+  whats-new.html    Every version and what is new in it
+  releases.js       The list of versions. A new version goes at the top
   assets/           Pictures and font
 room-server/
   src/index.js      Rooms, lobby and leaderboard

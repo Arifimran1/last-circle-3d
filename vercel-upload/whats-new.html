@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// Vercel Web Analytics: counts page views on the real website only. The codes of rooms and maps, and the name in a challenge, are taken out of the address first.
+if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  window.va('beforeSend', event => {
+    const url = new URL(event.url);
+    ['room', 'map', 'by', 'beat'].forEach(name => url.searchParams.delete(name));
+    return { ...event, url: url.toString() };
+  });
+  const script = document.createElement('script');
+  script.defer = true;
+  script.src = '/_vercel/insights/script.js';
+  document.head.append(script);
+}
+</script>
+<title>What's new in Last Circle 3D</title>
+<meta name="description" content="Every version of Last Circle 3D, and what is new in it.">
+<meta property="og:title" content="What's new in Last Circle 3D">
+<meta property="og:description" content="Every version of the game, and what is new in it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://last-circle-3d-one.vercel.app/whats-new.html">
+<meta property="og:image" content="https://last-circle-3d-one.vercel.app/assets/share-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Imran Arif">
+<meta name="theme-color" content="#1f2a1d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f2a1d'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e8a317' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23fbfcf6'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;src:url(assets/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light;--paper:#fbfcf6;--ink:#1f2a1d;--soft:#4c5a48;--amber:#e8a317;--line:#cdd3c1;--side:max(5vw,18px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Archivo,'Segoe UI',Arial,sans-serif;overflow-x:clip}
+img{display:block;max-width:100%}
+h1,h2,h3,p,ul{margin:0;padding:0}
+h1,h2{font-weight:850;font-stretch:118%;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(38px,4.6vw,60px)}
+h2{font-size:clamp(26px,3vw,38px)}
+h3{font-size:16px;font-weight:750}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #1766d1;outline-offset:3px}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:16px;height:62px;padding:0 var(--side);background:var(--ink);color:var(--paper)}
+header a{text-decoration:none}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:850;font-stretch:116%;white-space:nowrap}
+.logo svg{width:28px;height:28px;flex:none}
+#language{min-height:42px;padding:0 14px;border:2px solid var(--paper);border-radius:4px;background:transparent;font-weight:700;font-size:16px;flex:none}
+#language:hover{color:var(--amber);border-color:var(--amber)}
+.play{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:42px;padding:0 18px;border-radius:4px;background:var(--amber);color:var(--ink);font-weight:800;font-size:16px;text-decoration:none;flex:none}
+.play::before{content:'';border:7px solid transparent;border-left:11px solid;border-right:0}
+.play:hover{background:#f4b32f}
+.bangla,.bangla h1,.bangla h2{font-family:Archivo,'Noto Sans Bengali','Nirmala UI','Kohinoor Bangla','Bangla Sangam MN',Vrinda,sans-serif;letter-spacing:0;line-height:1.4}
+main{max-width:1080px;margin:0 auto;padding:clamp(40px,6vw,80px) var(--side) 60px}
+.lead{max-width:60ch;margin-top:14px;color:var(--soft)}
+/* The number stays in view while its version is being read. */
+.release{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 40px;padding:44px 0;border-top:3px solid var(--ink)}
+.release:first-of-type{margin-top:44px}
+.number{position:sticky;top:92px;align-self:start}
+.number b{display:block;font-size:56px;font-weight:850;font-stretch:112%;line-height:1;letter-spacing:-.02em}
+.number time{display:block;margin-top:10px;color:var(--soft);font-size:16px}
+.number span{display:inline-block;margin-top:12px;padding:3px 10px;border-radius:4px;background:var(--amber);font-size:14px;font-weight:750}
+.release .about{margin-top:10px;color:var(--soft)}
+.release img{width:100%;height:auto;margin-top:22px;border-radius:6px;background:#cfd8c4}
+.release h3{margin-top:24px}
+.release ul{margin-top:8px;padding-left:1.15em}
+.release li{margin-top:7px}
+.release li::marker{color:#a86f05}
+footer{display:flex;flex-wrap:wrap;gap:8px 28px;padding:26px var(--side);background:var(--ink);color:#c3ccba;font-size:15px}
+footer .credit{flex-basis:100%}
+@media(max-width:760px){
+  .release{grid-template-columns:minmax(0,1fr);padding:34px 0}
+  .number{position:static;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:12px}
+  .number b{font-size:42px}
+  .number time,.number span{margin:0}
+}
+@media(max-width:480px){
+  header{gap:8px}
+  .logo{font-size:14px;font-stretch:100%;overflow:hidden}
+  .logo svg{display:none}
+  #language{padding:0 9px;font-size:14px}
+  .play{padding:0 12px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="#e8a317" stroke-width="4"/><circle cx="16" cy="16" r="3.4" fill="#fbfcf6"/></svg>Last Circle 3D</a>
+  <button id="language" lang="bn"></button>
+  <a class="play" id="play" href="game.html"></a>
+</header>
+<main>
+  <h1 id="title">What's new</h1>
+  <p class="lead" id="lead"></p>
+  <div id="list"></div>
+</main>
+<footer><a id="home" href="./"></a><p class="credit"><span id="credit"></span> · <a href="https://arifimran1.github.io/" id="portfolio"></a> · <a href="https://www.linkedin.com/in/arifimran1/">LinkedIn</a> · <a href="https://github.com/Arifimran1">GitHub</a></p></footer>
+<script src="releases.js"></script>
+<script>
+const find = id => document.getElementById(id), make = (tag, text, name) => Object.assign(document.createElement(tag), text && { textContent: text }, name && { className: name });
+// The game and the home page keep the language in the same place.
+const settings_name = 'last_circle_settings';
+const read_settings = () => { try { return JSON.parse(localStorage.getItem(settings_name)) || {}; } catch (error) { return {}; } };
+let language = ['en', 'bn'].includes(read_settings().language) ? read_settings().language : /^bn/i.test(navigator.language) ? 'bn' : 'en';
+const texts = {
+  title: ['What\'s new', 'নতুন কী আছে'], lead: ['Every version of the game, and what changed in it.', 'গেমের প্রতিটি সংস্করণ, আর তাতে কী বদলেছে।'],
+  play: ['Play now', 'এখনই খেলো'], home: ['About the game', 'গেম সম্পর্কে'], portfolio: ['Portfolio', 'পোর্টফোলিও'],
+  credit: ['Built by Imran Arif, Senior Software Engineer', 'তৈরি করেছেন Imran Arif, সিনিয়র সফটওয়্যার ইঞ্জিনিয়ার']
+};
+const parts = [['added', ['New', 'নতুন']], ['better', ['Better', 'আরও ভালো']], ['fixed', ['Fixed', 'ঠিক হয়েছে']]];
+function show() {
+  const say = ([english, bangla]) => language === 'bn' ? bangla : english;
+  document.documentElement.lang = language;
+  document.title = language === 'bn' ? 'Last Circle 3D-তে নতুন কী আছে' : 'What\'s new in Last Circle 3D';
+  document.body.classList.toggle('bangla', language === 'bn');
+  find('language').textContent = language === 'bn' ? 'English' : 'বাংলা';
+  find('language').lang = language === 'bn' ? 'en' : 'bn';
+  Object.entries(texts).forEach(([id, text]) => find(id).textContent = say(text));
+  find('list').replaceChildren(...releases.map((release, i) => {
+    const block = make('section', '', 'release'), number = make('div', '', 'number'), words = make('div'), day = make('time', new Date(`${release.date}T12:00:00`).toLocaleDateString(language === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }));
+    block.id = `v${release.version}`;
+    day.dateTime = release.date;
+    number.append(make('b', release.version), day);
+    if (!i) number.append(make('span', say(['Newest version', 'সবচেয়ে নতুন'])));
+    words.append(make('h2', say(release.name)), make('p', say(release.about), 'about'));
+    if (release.picture) words.append(Object.assign(make('img'), { src: `assets/${release.picture}`, width: 960, height: 540, alt: say(release.name), loading: i > 1 ? 'lazy' : 'eager' }));
+    parts.forEach(([part, title]) => {
+      if (!release[part]) return;
+      const list = make('ul');
+      list.append(...release[part].map(text => make('li', say(text))));
+      words.append(make('h3', say(title)), list);
+    });
+    block.append(number, words);
+    return block;
+  }));
+}
+find('language').onclick = () => {
+  language = language === 'bn' ? 'en' : 'bn';
+  try { localStorage.setItem(settings_name, JSON.stringify({ ...read_settings(), language })); } catch (error) {}
+  show();
+};
+show();
+// Whoever reads this page has seen the newest version, so the game doesn't point to it any more.
+try { localStorage.setItem('last_circle_version', releases[0].version); } catch (error) {}
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+</script>
+</body>
+</html>

@@ -11,7 +11,7 @@ const finds = 30, chicken = 6, first_chest = 15, find_back = 90000, chicken_back
 // and how close together two players have to be out to share the win.
 // Whoever is out can come back into the match until "rejoin_time". After that, being out is final, so the end of a match still counts.
 const join_time = 120000, come_back = 10000, same_moment = 600, rejoin_time = 300000;
-const server_version = 9; // The game page reads it to know what this server can do. The address of the server shows it too.
+const server_version = 10; // The game page reads it to know what this server can do. The address of the server shows it too.
 
 function origin_allowed(request, env) {
   const allowed = String(env.ALLOWED_ORIGINS || '').split(',').map(text => text.trim().replace(/\/$/, '')).filter(Boolean);
@@ -26,7 +26,7 @@ export default {
     // Quick play: a room where people are playing and there is still a place.
     if (pathname === '/find') {
       const wish = new URL(request.url).searchParams;
-      const room = await env.LOBBY.get(env.LOBBY.idFromName('lobby')).find((/^[2-9]$/.test(wish.get('map')) ? { circle: `CI${wish.get('map')}`, weekly: `WE${wish.get('map')}`, endless: `PU${wish.get('map')}` } : { circle: 'CIR', weekly: 'WEK' })[wish.get('mode')] || 'PUB', wish.get('not') || '');
+      const room = await env.LOBBY.get(env.LOBBY.idFromName('lobby')).find((/^[2-9]$/.test(wish.get('map')) ? { circle: `CI${wish.get('map')}`, teams: `TE${wish.get('map')}`, weekly: `WE${wish.get('map')}`, endless: `PU${wish.get('map')}` } : { circle: 'CIR', weekly: 'WEK' })[wish.get('mode')] || 'PUB', wish.get('not') || '');
       return Response.json({ room }, { headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } });
     }
     if (pathname === '/top') return top_scores(new URL(request.url).searchParams.get('level'), env);
@@ -154,7 +154,7 @@ const random_name = length => Array.from(crypto.getRandomValues(new Uint8Array(l
 
 // Knows how many people are in every open room. Rooms of friends are never in this list.
 export class Lobby extends DurableObject {
-  // Rooms whose name starts with CI play matches with one winner, and WE is the same with the special rule of the week. The others, with PU, are endless.
+  // Rooms whose name starts with CI play matches with one winner, TE is the same with teams of two, and WE with the special rule of the week. The others, with PU, are endless.
   // Pages with the large map use names with the version of their map (CI2, CI3, ...), and the oldest pages use CIR, WEK and PUB, because they would see different walls.
   async find(kind, not) {
     const now = Date.now(), rooms = [...await this.ctx.storage.list()].map(([name, value]) => ({ name, ...value }));
@@ -183,7 +183,9 @@ function clean_player(player, peer) {
     weapon: player.weapon === 1 ? 1 : 0, ...(Number.isInteger(player.shots) && { shots: number(player.shots, 1e6) }), thrown: clean_throw(player.thrown),
     // Newer pages also send these. An older page doesn't know them and leaves them alone, so "weapon" stays as it was.
     ...([0, 1, 2].includes(player.gun) && { gun: player.gun }), ...(clean_throw(player.smoke) && { smoke: clean_throw(player.smoke) }),
-    ...(clean_emote(player.emote) && { emote: clean_emote(player.emote) }), ...(player.kills > 0 && Number.isInteger(player.kills) && { kills: number(player.kills) }), ...(player.gold === true && { gold: true }), ...(player.zip === 1 && { zip: 1 }), ...(player.slide === 1 && { slide: 1 }), ...(clean_shield(player.shield) && { shield: clean_shield(player.shield) }),
+    ...(clean_emote(player.emote) && { emote: clean_emote(player.emote) }),
+    // In a team: lying on the ground, how far the help is, the last phrase and the last mark on the map.
+    ...(player.down === 1 && { down: 1, help: Math.max(0, number(player.help, 1)) }), ...(clean_words(player.say) && { say: clean_words(player.say) }), ...(clean_mark(player.mark) && { mark: clean_mark(player.mark) }), ...(player.kills > 0 && Number.isInteger(player.kills) && { kills: number(player.kills) }), ...(player.gold === true && { gold: true }), ...(player.zip === 1 && { zip: 1 }), ...(player.slide === 1 && { slide: 1 }), ...(clean_shield(player.shield) && { shield: clean_shield(player.shield) }),
     ...(player.hat > 0 && Number.isInteger(player.hat) && { hat: number(player.hat, 50) })
   };
 }
@@ -196,7 +198,10 @@ function clean_throw(thrown) {
 }
 // A wave, a laugh or a dance: which one it is, and a number that is new every time.
 const clean_emote = emote => emote && Number.isInteger(emote.n) && [0, 1, 2].includes(emote.kind) ? { n: number(emote.n, 1e6), kind: emote.kind } : null;
-const clean_bots = bots => Array.isArray(bots) && bots.length <= most_players ? bots.map(bot => Array.isArray(bot) ? bot.slice(0, 8).map(value => number(value, 1e6)) : [0, 0, 0, 0]) : null;
+// A phrase is only a number, so every page shows it in its own language.
+const clean_words = words => words && Number.isInteger(words.n) && Number.isInteger(words.kind) && words.kind >= 0 && words.kind < 8 ? { n: number(words.n, 1e6), kind: words.kind } : null;
+const clean_mark = mark => mark && Number.isInteger(mark.n) ? { n: number(mark.n, 1e6), enemy: mark.enemy === 1 ? 1 : 0, x: number(mark.x, 200), y: number(mark.y, 200), z: number(mark.z, 200) } : null;
+const clean_bots = bots => Array.isArray(bots) && bots.length <= most_players ? bots.map(bot => Array.isArray(bot) ? bot.slice(0, 11).map(value => number(value, 1e6)) : [0, 0, 0, 0]) : null;
 function clean_hits(hits) {
   const clean = {};
   if (hits && typeof hits === 'object') Object.entries(hits).slice(0, 2500).forEach(([id, value]) => { if (/^[a-z0-9_]{3,24}$/.test(id) && Number.isFinite(value)) clean[id] = value; });
@@ -223,6 +228,7 @@ export class Room extends DurableObject {
   out = new Map(); // Who is out of this match with a circle, and since when. They can come back for some time.
   away = new Map(); // Players who lost their connection a moment ago. They may still come back.
   bots_left = null;
+  bot_teams = new Set(); // The teams that still have a bot in the match.
   end_timer = null;
   match = null;
   host = null;
@@ -279,9 +285,11 @@ export class Room extends DurableObject {
 
   match_now = () => this.match && {
     id: this.match.id, code: this.match.code, age: (Date.now() - this.match.began) / 1000, taken: this.taken_now(), doors: [...this.doors],
-    ...(this.circle() && { mode: 'circle', ...(this.match.rule && { rule: this.match.rule }), entered: this.match.entered.length, over: this.match.over || null })
+    ...(this.circle() && { mode: 'circle', ...(this.match.rule && { rule: this.match.rule }), entered: this.match.entered.length, over: this.match.over || null, ...(this.match.teams && { teams: true, seats: this.match.entered }) })
   };
   circle = () => this.match?.mode === 'circle';
+  // Everyone has a seat in the order of coming in. Two seats next to each other are one team, and a bot sits where nobody has come in.
+  team_of = peer => this.match.entered.indexOf(peer) >> 1;
   may_play = peer => !this.circle() || (this.match.entered.includes(peer) && !this.out.has(peer));
   taken_now = () => Object.fromEntries(Object.entries(this.taken).map(([item, back]) => [item, (back - Date.now()) / 1000]).filter(([, left]) => left > 0));
   send(socket, message) {
@@ -292,7 +300,7 @@ export class Room extends DurableObject {
   }
   tell_lobby() {
     const closes = this.circle() && !this.match.over ? this.match.began + join_time - 5000 : 0;
-    if (/^(PUB|CIR|WEK|(PU|CI|WE)[2-9]).{6}$/.test(this.name || '')) this.ctx.waitUntil(this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).report(this.name, this.people.size, closes));
+    if (/^(PUB|CIR|WEK|(PU|CI|WE|TE)[2-9]).{6}$/.test(this.name || '')) this.ctx.waitUntil(this.env.LOBBY.get(this.env.LOBBY.idFromName('lobby')).report(this.name, this.people.size, closes));
   }
 
   async webSocketMessage(socket, text) {
@@ -332,7 +340,7 @@ export class Room extends DurableObject {
   }
 
   // Someone wants to play. While others are playing they join that match, and otherwise a new match starts with their map.
-  async start(socket, person, { code, mode, rule }) {
+  async start(socket, person, { code, mode, rule, teams }) {
     // Someone who is still making the map counts as playing.
     const now = Date.now(), { peer } = person;
     const running = this.match && !this.match.over && [...this.people.values()].some(other => other !== person && (other.player || now - other.starting < 30000));
@@ -340,14 +348,15 @@ export class Room extends DurableObject {
       if (!Number.isInteger(code) || code < 1 || code > highest_code) return;
       const kind = this.name.length > 6 ? this.name.slice(0, 2) : '', with_circle = kind ? kind !== 'PU' : mode === 'circle';
       // In public rooms the week decides about the special rule, and with friends the player who starts.
-      const special = kind === 'WE' ? weekly_rule(now) : !kind && with_circle && weekly_rules.includes(rule) ? rule : null;
-      this.match = { id: random_name(10), code, began: now, ...(with_circle && { mode: 'circle', entered: [peer] }), ...(special && { rule: special }) };
+      const special = kind === 'WE' ? weekly_rule(now) : !kind && with_circle && weekly_rules.includes(rule) ? rule : null, in_teams = kind ? kind === 'TE' : with_circle && !special && teams === true;
+      this.match = { id: random_name(10), code, began: now, ...(with_circle && { mode: 'circle', entered: [peer] }), ...(special && { rule: special }), ...(in_teams && { teams: true }) };
       this.left.clear();
       this.out.clear();
       this.away.clear();
       this.taken = {};
       this.doors.clear();
       this.bots_left = null;
+      this.bot_teams.clear();
       this.people.forEach((other, line) => {
         other.player = null; other.bots = null; other.hits = {}; other.news = { player: null, hits: {} };
         other.starting = 0;
@@ -360,6 +369,10 @@ export class Room extends DurableObject {
     } else if (this.circle() && mode && !this.match.entered.includes(peer) && now - this.match.began < join_time) {
       // In the first two minutes, people can still come in. They take the place of a bot.
       this.match.entered.push(peer);
+      if (this.match.teams) {
+        const text = JSON.stringify({ t: 'seats', m: this.match.id, seats: this.match.entered });
+        this.people.forEach((other, line) => { if (other !== person) this.send(line, text); });
+      }
       this.send_soon();
     } else if (this.circle() && mode && this.out.has(peer) && now - this.match.began < rejoin_time) {
       // Someone who was out comes back with a new life. No other bot has to go for that.
@@ -405,6 +418,7 @@ export class Room extends DurableObject {
         person.news.bots = person.bots;
         // The fourth number says if a bot is still in the match.
         this.bots_left = person.bots.filter(bot => bot[3] === 0).length;
+        if (this.match.teams) this.bot_teams = new Set(person.bots.flatMap((bot, i) => bot[3] === 0 ? [i >> 1] : []));
       }
     }
     if (Object.keys(person.news).length) {
@@ -419,10 +433,17 @@ export class Room extends DurableObject {
     const now = Date.now(), list = [...this.people.values()].filter(person => person.player || (now - person.starting < 60000 && this.may_play(person.peer)));
     return [...list.map(person => ({ peer: person.peer, name: person.player?.name || 'Player' })), ...[...this.away].map(([peer, { name }]) => ({ peer, name }))];
   }
+  // How many are left: teams in a match with teams, and otherwise everyone counts.
+  sides_left() {
+    const people = this.still_in();
+    if (!people.length) return 0;
+    if (this.bots_left === null) return most_players;
+    return this.match.teams ? new Set([...people.map(({ peer }) => this.team_of(peer)), ...this.bot_teams]).size : people.length + this.bots_left;
+  }
   // It is over when one is left, or when only bots are left. Two players can be out at almost the same time, so it waits a moment.
   check_end() {
     if (!this.circle() || this.match.over || this.end_timer) return;
-    const at_end = () => { const people = this.still_in().length; return !people || people + (this.bots_left ?? most_players) < 2; };
+    const at_end = () => this.sides_left() < 2;
     if (!at_end()) return;
     const { id } = this.match;
     this.end_timer = setTimeout(() => {
@@ -435,6 +456,11 @@ export class Room extends DurableObject {
     if (!winners.length && !this.bots_left) {
       const last = Math.max(...[...this.out.values()].map(({ at }) => at));
       winners = [...this.out].filter(([, { at }]) => at && last - at <= same_moment).map(([peer, { name }]) => ({ peer, name }));
+    }
+    // A team wins together, also when one of the two is out already.
+    if (this.match.teams && winners.length) {
+      const teams = new Set(winners.map(({ peer }) => this.team_of(peer)));
+      this.out.forEach(({ name }, peer) => { if (teams.has(this.team_of(peer)) && !winners.some(winner => winner.peer === peer)) winners.push({ peer, name }); });
     }
     this.match.over = { winners };
     const text = JSON.stringify({ t: 'over', m: this.match.id, winners });
