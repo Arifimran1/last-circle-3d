@@ -11,7 +11,7 @@ const finds = 30, chicken = 6, first_chest = 15, find_back = 90000, chicken_back
 // and how close together two players have to be out to share the win.
 // Whoever is out can come back into the match until "rejoin_time". After that, being out is final, so the end of a match still counts.
 const join_time = 120000, come_back = 10000, same_moment = 600, rejoin_time = 300000;
-const server_version = 10; // The game page reads it to know what this server can do. The address of the server shows it too.
+const server_version = 11; // The game page reads it to know what this server can do. The address of the server shows it too.
 
 function origin_allowed(request, env) {
   const allowed = String(env.ALLOWED_ORIGINS || '').split(',').map(text => text.trim().replace(/\/$/, '')).filter(Boolean);
@@ -186,7 +186,9 @@ function clean_player(player, peer) {
     ...(clean_emote(player.emote) && { emote: clean_emote(player.emote) }),
     // In a team: lying on the ground, how far the help is, the last phrase and the last mark on the map.
     ...(player.down === 1 && { down: 1, help: Math.max(0, number(player.help, 1)) }), ...(clean_words(player.say) && { say: clean_words(player.say) }), ...(clean_mark(player.mark) && { mark: clean_mark(player.mark) }), ...(player.kills > 0 && Number.isInteger(player.kills) && { kills: number(player.kills) }), ...(player.gold === true && { gold: true }), ...(player.zip === 1 && { zip: 1 }), ...(player.slide === 1 && { slide: 1 }), ...(clean_shield(player.shield) && { shield: clean_shield(player.shield) }),
-    ...(player.hat > 0 && Number.isInteger(player.hat) && { hat: number(player.hat, 50) })
+    ...(player.hat > 0 && Number.isInteger(player.hat) && { hat: number(player.hat, 50) }),
+    // The rewards of the season that somebody wears: paint of the gun, color of the shots, color of the smoke, and the dance.
+    ...(Array.isArray(player.wear) && player.wear.length === 4 && player.wear.every(n => Number.isInteger(n) && n >= 0 && n <= 50) && { wear: player.wear })
   };
 }
 // Armour: from which amount of damage on it begins, and how much it can take.

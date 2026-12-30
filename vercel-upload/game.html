@@ -169,8 +169,31 @@ input,button{font:bold 15px monospace;padding:9px;border-radius:4px;border:2px s
 #progress_box h3{margin:16px 0 6px;font-size:16px}
 #progress_box p{margin:8px 0;font-size:13px}
 #progress_box #rank_text{font-size:16px;font-weight:bold}
-#rank_bar{height:12px;background:rgba(128,128,128,.3);border-radius:3px;overflow:hidden}
-#rank_fill{height:100%;background:#e8a317}
+.long_bar{height:12px;background:rgba(128,128,128,.3);border-radius:3px;overflow:hidden}
+#rank_fill,#season_fill{height:100%;background:#e8a317}
+#progress_tabs{display:flex;gap:4px;justify-content:center}
+.page_tab{flex:1;min-width:0;margin:0;padding:9px 4px}
+.page_tab.active{background:#1f2a1d;color:#fff}
+.page{display:none}
+.page.active{display:block}
+#progress_box #season_text{font-size:16px;font-weight:bold}
+#progress_go{position:sticky;bottom:-20px;margin:6px -20px 0!important;padding:4px 20px 10px;background:var(--panel)}
+#progress_button{position:relative}
+#progress_button.fresh::after{content:'';position:absolute;right:-5px;top:-5px;width:12px;height:12px;border-radius:50%;background:#d8402f;box-shadow:0 0 0 2px var(--panel)}
+#days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+#days div{padding:7px 2px;border:2px solid rgba(128,128,128,.4);border-radius:4px;font-size:12px;line-height:1.35}
+#days b{display:block;font-size:15px}
+#days .done{border-color:#2e9e45;background:rgba(46,158,69,.16)}
+#days .next{border-color:#e8a317}
+#rewards{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px}
+#rewards button{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:7px 3px;font-size:11px;line-height:1.25;font-weight:bold}
+#rewards button:disabled{opacity:.62;color:inherit;border-style:dashed;cursor:default}
+#rewards .worn{outline:3px solid #e8a317}
+#rewards small{font-size:11px;font-weight:normal}
+.sample{display:inline-block;width:34px;height:20px;flex:none;vertical-align:middle}
+.sample svg{display:block;width:100%;height:100%}
+.hat .sample{margin-right:6px}
+#card #card_season{font-weight:bold;color:#b06d00}
 .task{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 4px;border-bottom:1px solid rgba(128,128,128,.35);text-align:left;font-size:14px}
 .task small{display:block;font-size:12px;opacity:.8}
 .task b{white-space:nowrap}
@@ -257,6 +280,14 @@ input,button{font:bold 15px monospace;padding:9px;border-radius:4px;border:2px s
 @media(max-width:760px){.touch #feed{right:8px;top:62px}}
 #card #card_killer{margin:0 0 10px;font-size:15px;font-weight:bold}
 #win{display:none;position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);z-index:2;white-space:nowrap;font-weight:bold;font-size:clamp(38px,9vw,96px);color:#ffd23c;pointer-events:none;text-shadow:0 4px 0 rgba(0,0,0,.6),0 0 22px rgba(0,0,0,.6)}
+#scene_box{display:none;position:fixed;inset:0;z-index:2;pointer-events:none;text-align:center;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.6),0 0 12px #000}
+.scene #scene_box{display:block}
+.scene #corner,.scene #life,.scene #ammo,.scene #feed,.scene #note,.scene #killed,.scene #hurt_screen,.scene #outside,.scene #menu_button,.scene #auto_button,.scene #sound_button,.scene #pins,.scene #aim{display:none!important}
+#scene_tag{position:absolute;left:max(18px,env(safe-area-inset-left));top:18px;padding:5px 12px;border-radius:4px;background:#c0392b;font-size:16px;text-shadow:none}
+#scene_title{position:absolute;left:0;right:0;top:4.5vh;margin:0;padding:0 130px;font-weight:bold;font-size:clamp(20px,4vw,44px);color:#ffd23c;overflow-wrap:anywhere}
+#scene_more{position:absolute;left:0;right:0;top:calc(5.5vh + clamp(26px,5vw,56px));margin:0;font-weight:bold;font-size:clamp(13px,1.7vw,19px)}
+#scene_more span+span::before{content:'\00b7';margin:0 .5em}
+#scene_skip{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));min-width:96px;min-height:46px;margin:0;pointer-events:auto;background:rgba(12,16,12,.65);color:#fff;border-color:rgba(255,255,255,.5)}
 #watch{display:none;position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;max-width:96vw;padding:6px 12px;box-sizing:border-box;background:rgba(12,16,12,.75);border-radius:6px;color:#fff;font-weight:bold;text-align:center}
 #watch button{min-height:44px}
 #card #card_place{margin:0 0 10px;font-size:22px;font-weight:bold}
@@ -334,7 +365,7 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
   <button id="language_button" lang="bn">বাংলা</button>
   <h2 id="message">Last Circle 3D</h2>
   <p id="news" aria-live="polite"></p>
-  <div id="card"><h3 id="card_title"></h3><p id="card_place"></p><p id="card_killer"></p><dl></dl><p id="card_points"></p><p id="card_rank"></p><p id="card_dare"></p><p id="card_back"></p><div id="card_more"><button id="challenge_button">Challenge a friend</button><button id="watch_button">Watch the others</button></div></div>
+  <div id="card"><h3 id="card_title"></h3><p id="card_place"></p><p id="card_killer"></p><dl></dl><p id="card_points"></p><p id="card_season"></p><p id="card_rank"></p><p id="card_dare"></p><p id="card_back"></p><div id="card_more"><button id="challenge_button">Challenge a friend</button><button id="film_button">Watch the replay</button><button id="watch_button">Watch the others</button></div></div>
   <div id="dare"><p id="dare_text"></p><button id="dare_stop">Play something else</button></div>
   <p id="map_line"></p>
   <input id="player_name" maxlength="12" placeholder="Your name">
@@ -348,7 +379,7 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
   <p id="daily_box">One map a day, the same for everyone, with its own leaderboard. The circle gets smaller, bots are normal, and the last one wins.</p>
   <input id="map_code" maxlength="6" placeholder="Map code (optional)" autocomplete="off" spellcheck="false">
   <div id="map_problem"></div>
-  <div id="go"><button id="start_button">Start game</button><button id="progress_button">Missions</button><button id="board_button">Leaderboard</button><button id="settings_button">Settings</button></div>
+  <div id="go"><button id="start_button">Start game</button><button id="progress_button">Season</button><button id="board_button">Leaderboard</button><button id="settings_button">Settings</button></div>
   <details id="help"><summary>How to play</summary>
   <p>The last one left wins. When you play with other people, you can come back with "Play again" in the first five minutes. After that, everyone has one life. Stay inside the circle: it is blue on the small map, and the white one shows where it will close. Outside of it you lose life and can't heal. In an endless match there is no circle, and everyone comes back.</p>
   <p class="for_keys">WASD or the arrow keys to move. Hold Shift to run. Mouse to turn and aim. Space to jump. Click or F to shoot. R to reload. Hold the right mouse button to look through the sniper's scope. Tap Ctrl or C to sit, and tap again to stand. While you run, the same key makes you slide. X opens or closes a door.</p>
@@ -357,6 +388,9 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
   <p>Your headshots kill at once, but a shotgun has no headshots. A kill drops ammo: pick it up within 15 seconds. Snipers lie on roofs with stairs, watchtowers, high hills and at front doors. Shotguns lie in houses and in a tunnel. On the small map, snipers are blue and shotguns are orange.</p>
   <p>Doors open when you walk against them. Close one behind you, and nobody can see or shoot through it. Most houses have a chest: stand beside it for a moment to get ammo, armour and more. A plane drops three supply boxes. Orange smoke shows where they land, and they hold the best things.</p>
   <p>Armour is the blue bar. It takes the damage of shots and explosions before your life does, but not of headshots and not outside of the circle.</p>
+  <p>After you are killed, you see the last seconds again from the other side. A tap or the space bar skips it, and you can turn it off in the settings.</p>
+  <p>Every kill, mission and match gives points for the season. A season has 30 levels in eight weeks, and each level has a reward: hats, painted guns, colored shots and smoke, and dances.</p>
+  <p>Play on several days in a row, and the points grow every day. If you miss one day, your row goes on.</p>
   <p>Some bots wear armour too. You can see it: they have a blue vest.</p>
   <p>In "Teams of two", the last team wins. Without life you are down: you can only crawl, but your partner can stand beside you for three seconds and help you up. Nobody can hurt their own partner. When you play alone, a bot is your partner, and with friends the first two who start are a team, then the next two.</p>
   <p>A bot as a partner follows you and does what you say: "Wait here" makes it stay, "Come to me" calls it back, and it goes to every place you mark.</p>
@@ -379,6 +413,7 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
   <div class="setting"><span>Graphics</span><div><button class="choice" data-set="graphics" data-value="auto">Auto</button><button class="choice" data-set="graphics" data-value="low">Low</button><button class="choice" data-set="graphics" data-value="medium">Medium</button><button class="choice" data-set="graphics" data-value="high">High</button></div></div>
   <div class="setting"><span>Light effects</span><div><button class="choice" data-set="effects" data-value="on">On</button><button class="choice" data-set="effects" data-value="off">Off</button></div></div>
   <div class="setting"><span>Screen shake</span><div><button class="choice" data-set="shake" data-value="on">On</button><button class="choice" data-set="shake" data-value="off">Off</button></div></div>
+  <div class="setting"><span>Replay after you are killed</span><div><button class="choice" data-set="film" data-value="on">On</button><button class="choice" data-set="film" data-value="off">Off</button></div></div>
   <div class="setting for_touch"><span>Buttons</span><div><button class="choice" data-set="hand" data-value="right">Right side</button><button class="choice" data-set="hand" data-value="left">Left side</button></div></div>
   <div class="setting for_touch"><span>Auto play</span><div><button class="turn_auto" data-on="1">On</button><button class="turn_auto" data-on="">Off</button></div></div>
   <div class="setting for_touch"><span>Sound</span><div><button class="turn_sound" data-on="1">On</button><button class="turn_sound" data-on="">Off</button></div></div>
@@ -401,18 +436,42 @@ if (location.protocol === 'https:' && !['localhost', '127.0.0.1'].includes(locat
 </div></div>
 <div id="progress"><div id="progress_box">
   <h2>Your progress</h2>
-  <p id="rank_text"></p>
-  <div id="rank_bar"><div id="rank_fill"></div></div>
-  <h3>Missions of today</h3>
-  <div id="missions"></div>
-  <h3>Hats</h3>
-  <div id="hats"></div>
-  <h3>Badges</h3>
-  <div id="badges"></div>
+  <div id="progress_tabs"><button class="page_tab" data-page="season">Season</button><button class="page_tab" data-page="missions">Missions</button><button class="page_tab" data-page="looks">Looks</button><button class="page_tab" data-page="badges">Badges</button></div>
+  <div class="page" data-page="season">
+    <p id="season_text"></p>
+    <div class="long_bar"><div id="season_fill"></div></div>
+    <p id="season_next"></p>
+    <h3>Days in a row</h3>
+    <div id="days"></div>
+    <p>Stay alive for one minute, and the day counts. If you miss one day, your row goes on.</p>
+    <h3>Rewards</h3>
+    <div id="rewards"></div>
+    <p>Rewards stay yours after the season. They only change how you look, and nobody gets stronger.</p>
+  </div>
+  <div class="page" data-page="missions">
+    <p id="rank_text"></p>
+    <div class="long_bar"><div id="rank_fill"></div></div>
+    <h3>Missions of today</h3>
+    <div id="missions"></div>
+  </div>
+  <div class="page" data-page="looks">
+    <h3>Hats</h3>
+    <div id="hats"></div>
+    <h3>Guns</h3>
+    <div id="wear_paint"></div>
+    <h3>Shots</h3>
+    <div id="wear_trail"></div>
+    <h3>Smoke bombs</h3>
+    <div id="wear_smoke"></div>
+    <h3>Dances</h3>
+    <div id="wear_dance"></div>
+  </div>
+  <div class="page" data-page="badges"><div id="badges"></div></div>
   <p>This is only saved in this browser. Lives with auto play don't count.</p>
-  <button id="progress_close">Close</button>
+  <p id="progress_go"><button id="progress_close">Close</button></p>
 </div></div>
 <div id="releases"><div id="releases_box"></div></div>
+<div id="scene_box" role="status"><b id="scene_tag"></b><p id="scene_title"></p><p id="scene_more"></p><button id="scene_skip">Skip</button></div>
 <div id="turn"><svg viewBox="0 0 84 84" aria-hidden="true"><rect x="28" y="8" width="28" height="50" rx="5"/><path d="M14 52a30 30 0 0 0 44 22M58 74l-9-7M58 74l-10 6"/></svg>Turn your phone</div>
 <button id="lost">The picture was lost.<br>Tap to reload</button>
 <div id="loading"><p>Creating map...</p><h2 id="loading_name"></h2><div id="loading_about"></div><div id="loading_bar"><div id="loading_fill"></div></div><div id="loading_step"></div></div>
@@ -466,8 +525,8 @@ const bot_levels = {
 };
 
 // What the player has chosen. It is kept for the next visit.
-const settings = { level: 'easy', arrows: 'move', mouse: 1, volume: 1, graphics: 'auto', effects: 'on', shake: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on', touch: 1, hand: 'right', rules: 'winner', language: /^bn/i.test(navigator.language) ? 'bn' : 'en' };
-const setting_choices = { graphics: ['auto', 'low', 'medium', 'high'], effects: ['on', 'off'], shake: ['on', 'off'], hand: ['right', 'left'], rules: ['winner', 'teams', 'endless', 'weekly'], language: ['en', 'bn'] };
+const settings = { level: 'easy', arrows: 'move', mouse: 1, volume: 1, graphics: 'auto', effects: 'on', shake: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on', film: 'on', touch: 1, hand: 'right', rules: 'winner', language: /^bn/i.test(navigator.language) ? 'bn' : 'en' };
+const setting_choices = { graphics: ['auto', 'low', 'medium', 'high'], effects: ['on', 'off'], shake: ['on', 'off'], film: ['on', 'off'], hand: ['right', 'left'], rules: ['winner', 'teams', 'endless', 'weekly'], language: ['en', 'bn'] };
 try {
   const saved = JSON.parse(localStorage.getItem('last_circle_settings')) || {};
   if (bot_levels[saved.level]) settings.level = saved.level;
@@ -4455,6 +4514,8 @@ function show_note(text, time = 1200) {
 
 // Draws the shot from the rifle's muzzle to the point where it ends.
 function add_tracer(p, end) {
+  // While a replay runs, only the shots of the replay are seen.
+  if (scene_now ? !scene_now.shooting : !film_shot(p, end)) return;
   const forward = direction_of(p.angle, p.pitch || 0);
   const start = new THREE.Vector3(
     p.x - Math.cos(p.angle) * 0.18 + forward.x * 1.4,
@@ -4469,6 +4530,7 @@ function add_tracer(p, end) {
     scene.add(tracer.mesh);
     tracers.push(tracer);
   }
+  tracer.mesh.material = trail_material(p.wear?.[1]);
   tracer.mesh.position.copy(start).add(target).multiplyScalar(0.5);
   tracer.mesh.scale.set(0.08, 0.08, Math.max(0.1, start.distanceTo(target)));
   tracer.mesh.lookAt(target);
@@ -4476,6 +4538,8 @@ function add_tracer(p, end) {
   tracer.life = 0.06;
 }
 const tracer_material = new THREE.MeshLambertMaterial({ color: real_color(0xffe66d), emissive: 0xffc850 });
+const trails = [null, 0x4aa8ff, 0x46e06a, 0xff6ab8, 0xa565ff, 0xffb300], trail_materials = [tracer_material];
+const trail_material = (trail = 0) => !trails[trail] ? tracer_material : trail_materials[trail] ||= new THREE.MeshLambertMaterial({ color: real_color(trails[trail]), emissive: trails[trail] });
 
 // ---- Weapons of the player: magazine, spare ammo, reloading and the sniper's scope ----
 const new_gear = () => ({ weapon: 0, guns: [{ loaded: weapons[0].magazine, spare: weapons[0].spare }, null, null], grenades: start_grenades, smokes: start_smokes, gold: false, reloading: 0, empty_time: 0, shots: 0, thrown: null, smoke: null, emote: null });
@@ -4568,9 +4632,9 @@ function draw_ammo() {
 // The view gets narrow in the scope, and turning gets slower with it.
 const wide_view = 70, scope_view = 20;
 function zoom_camera(dt) {
-  const wanted = scope_on() ? scope_view : wide_view;
+  const wanted = scene_now?.fov || (scope_on() ? scope_view : wide_view);
   if (camera.fov === wanted) return;
-  camera.fov += (wanted - camera.fov) * Math.min(1, dt * 18);
+  camera.fov += (wanted - camera.fov) * Math.min(1, dt * (scene_now ? 4 : 18));
   if (Math.abs(camera.fov - wanted) < 0.3) camera.fov = wanted;
   camera.updateProjectionMatrix();
 }
@@ -4670,6 +4734,7 @@ const falls = [], fall_time = 6, kill_ways = ['rifle', 'sniper', 'shotgun', 'gre
 const gun_icon = '<path d="M0 3h15V1.500h1.500V3H22v2h-7l-1 1.500h-3L10 10H7l1-3.500H5L3.500 11H0z"/>', blast_icon = '<path d="M11 0l1.600 3.300L16 1.500l-.8 3.500 3.800.8L16 7.800l2 3-4-.6L11 12l-3-1.800-4 .6 2-3-3-2 3.800-.8L6 1.500l3.400 1.800z"/>', ring_icon = '<path d="M11 0a6 6 0 1 0 .01 0zm0 2.200a3.800 3.800 0 1 1-.01 0z"/>';
 const way_icons = [gun_icon, gun_icon, gun_icon, blast_icon, blast_icon, ring_icon, gun_icon];
 function add_fall(victim, by, how, head) {
+  count_out(victim);
   if (match?.teams && by && by !== victim) count_team_kill(victim, by, how, !!head);
   const who = id => $('<span>').addClass(id.startsWith(`${my_peer()}_`) ? 'own' : match?.teams && team_of(id) === my_team() ? 'mate' : is_bot(id) ? 'bot' : 'real').text(name_of(id));
   const line = $('<div class="fall">').toggleClass('head', !!head).append(by && by !== victim ? who(by) : '', `<svg viewBox="0 0 22 12">${way_icons[how] || gun_icon}</svg>`, who(victim));
@@ -4708,7 +4773,7 @@ function draw_hits(dt) {
     if ((fall.left -= dt) <= 0) { fall.line.remove(); falls.splice(i, 1); } else if (fall.left < 0.6) fall.line.css('opacity', fall.left / 0.6);
   }
   // The screen turns red below 40% of the life, and more and more so. Right after being out it stays red for a moment.
-  const out = !me && !!death_view && !watching() && !!killer, low = me && !victory ? Math.max(0, 1 - me.health / (player_life * 0.4)) : 0;
+  const out = !me && !!death_view && !watching() && !!killer && !scene_now, low = me && !victory ? Math.max(0, 1 - me.health / (player_life * 0.4)) : 0;
   const red = `${out ? 0.8 : low ? (0.35 + low * 0.6).toFixed(2) : 0}|${low > 0.4 && settings.shake !== 'off'}|${out}`;
   if (red === shown_red) return;
   shown_red = red;
@@ -4728,10 +4793,11 @@ function show_killer({ by, how, head }) {
 
 // ---- What the player did in this life ----
 const level_names = Object.keys(bot_levels);
-const new_stats = () => ({ fired: 0, hit: 0, heads: 0, head_kills: 0, blasts: 0, streak: 0, best: 0, last_kill: -1e9, time: 0, chicken: false, points: 0, missions: 0, rank: rank_now(), auto, friends: play_mode === 'friends' && !!room, level: 2, circle: with_circle(), daily: play_mode === 'daily' ? match.code_of_day : null, won: false, place: 0 });
+const new_stats = () => ({ fired: 0, hit: 0, heads: 0, head_kills: 0, blasts: 0, streak: 0, best: 0, last_kill: -1e9, time: 0, chicken: false, points: 0, missions: 0, levels: [], day_row: 0, rank: rank_now(), auto, friends: play_mode === 'friends' && !!room, level: 2, circle: with_circle(), daily: play_mode === 'daily' ? match.code_of_day : null, won: false, place: 0 });
 let stats = null;
 // The easiest level that was used counts, so nobody can change it at the end.
 function count_life(dt) {
+  if (stats.time < 60 && stats.time + dt >= 60 && !stats.auto) { deed('played'); count_day(); save_progress(); }
   if (stats.time < 180 && stats.time + dt >= 180) deed('survivor');
   stats.time += dt;
   stats.level = Math.min(stats.level, level_names.indexOf(fixed_level() || settings.level));
@@ -4924,6 +4990,7 @@ function make_blast() {
 }
 const blast_ring = new THREE.RingGeometry(0.82, 1, 28).rotateX(-Math.PI / 2), blast_time = 0.7;
 function start_blast({ x, y, z }) {
+  if (scene_now ? !scene_now.shooting : !film_blast(x, y, z)) return;
   const blast = blasts.find(old => old.left <= 0) || (blasts.length < 6 ? make_blast() : blasts[0]);
   blast.left = blast_time;
   blast.parts.forEach(part => { part.position.set(x, y + 0.2, z); part.visible = true; });
@@ -4948,9 +5015,12 @@ const smokes = [];
 function start_smoke(g) {
   g.mesh.visible = false;
   const smoke = smokes.find(old => old.left <= 0) || (smokes.length < 6 ? add_smoke() : smokes.reduce((a, b) => a.left < b.left ? a : b));
+  smoke.mesh.material = smoke_color(looks_of[g.id]?.wear?.[2]);
   Object.assign(smoke, { x: g.x, y: g.y + 1.1, z: g.z, r: 0, left: smoke_time });
   play_sound('smoke', g, { volume: 0.7, reach: 45 });
 }
+const smoke_colors = [null, 0xff7a6e, 0x86e08a, 0x7fb4ff, 0xb98cff], smoke_materials = [];
+const smoke_color = (color = 0) => !smoke_colors[color] ? smoke_material : smoke_materials[color] ||= Object.assign(smoke_material.clone(), { color: real_color(smoke_colors[color]), emissive: real_color(smoke_colors[color]).multiplyScalar(0.1) });
 function add_smoke() {
   const smoke = { mesh: new THREE.Mesh(smoke_model, smoke_material), x: 0, y: 0, z: 0, r: 0, left: 0 };
   smoke.mesh.visible = false;
@@ -5128,8 +5198,9 @@ function check_end(list, dt) {
   if ((end_wait += dt) < (room?.decides?.() && !match.bots_only ? 3 : watching() ? 1.2 : 0)) return;
   match.over = true;
   if (me && left.includes(me)) return win_match(left.length > 1);
-  if (match.teams && left.length && left[0].team === my_team()) { share_win(); return stop_watching('Your team won the match!'); }
-  if (watching()) stop_watching(left[0] ? `${full_name(left[0].id)} won the match` : 'Nobody was left');
+  winners_are(left.map(p => p.id));
+  if (match.teams && left.length && left[0].team === my_team()) { share_win(); return leave_watching('Your team won the match!'); }
+  if (watching()) leave_watching(left[0] ? `${full_name(left[0].id)} won the match` : 'Nobody was left');
 }
 // The winner puts the rifle away and dances, while the camera goes around.
 function show_winner(dt) {
@@ -5144,7 +5215,8 @@ function show_winner(dt) {
 function win_match(together = false) {
   if (!me || victory) return;
   me.down = 0;
-  victory = 4.5;
+  victory = 2.4;
+  winners_are(all_players().filter(p => p === me || (p.health > 0 && same_team(p, me))).sort((a, b) => (b === me) - (a === me)).map(p => p.id));
   me.emote_at = -1e9;
   start_emote(2);
   scope_held = scope_tapped = false;
@@ -5161,9 +5233,10 @@ function hear_over(id, winners) {
   if (!match || match.id !== id || match.over) return;
   if (!winners.length) return match.bots_only = true;
   match.over = true;
+  winners_are(winners.map(({ peer }) => peer === my_peer() && me ? me.id : last_life(peer)).filter(Boolean));
   const mine = winners.some(({ peer }) => peer === my_peer()), names = winners.map(({ name }) => name).join(' and ');
   if (me) return mine ? win_match(winners.length > 1) : end_game();
-  if (watching()) { if (mine && match.teams) share_win(); return stop_watching(`${names} won the match`); }
+  if (watching()) { if (mine && match.teams) share_win(); return leave_watching(`${names} won the match`); }
   if (mine && stats && fell_in === id && !stats.won) share_win(); else $('#news').text(`${names} won the match`);
 }
 
@@ -5176,6 +5249,313 @@ function share_win() {
   show_card();
   if (kills_shown) $('#message').text('You won together!');
 }
+
+// ---- The last seconds are remembered, so a player can see them again from the side of whoever took them out ----
+const film = [], film_long = 6000, film_step = 80, film_shows = 4200, looks_of = {}, out_order = [];
+let film_next = 0, last_film = null;
+function record_film(list) {
+  if (last_time < film_next) return;
+  film_next = last_time + film_step;
+  list.forEach(p => {
+    const look = looks_of[p.id] ||= {}, name = is_bot(p.id) ? name_of(p.id) : p.name;
+    Object.assign(look, { type: p.type, name, hat: p.hat || 0, wear: p.wear });
+  });
+  if (!me) return void (film.length = 0);
+  const near = list.filter(p => p.health > 0 && (p === me || flat_distance(p, me) < 130)), data = new Float32Array(near.length * 7);
+  near.forEach((p, i) => {
+    const mesh = meshes[p.id], at = mesh && mesh.position.lengthSq() ? mesh.position : p;
+    data.set([at.x, at.y || 0, at.z, mesh ? mesh.rotation.y : p.angle, p.pitch || 0, p.low || 0,
+      (p.down ? 1 : 0) + (p.slide > 0 ? 2 : 0) + (p.zip ? 4 : 0) + (p.armor > 0 ? 8 : 0) + (p.reloading > 0 ? 16 : 0) + (p.gold ? 32 : 0) + (p.weapon || 0) * 64], i * 7);
+  });
+  film.push({ at: last_time, ids: near.map(p => p.id), data, shots: [], blasts: [] });
+  while (film[0].at < last_time - film_long) film.shift();
+}
+function film_shot(p, end) { if (me && film.length) film[film.length - 1].shots.push([p.id, end.x, end.y, end.z]); return true; }
+function film_blast(x, y, z) { if (me && film.length) film[film.length - 1].blasts.push({ x, y, z }); return true; }
+// Pauses are left out.
+function cut_film() {
+  let time = 0;
+  return film.map((frame, i) => ({ ...frame, at: time += i ? Math.min(250, frame.at - film[i - 1].at) : 0 }));
+}
+// There is nothing to see when it was the circle, an own bomb, or somebody who was not near in these seconds.
+function keep_film(blow) {
+  last_film = null;
+  if (!blow?.by || blow.by === me.id || auto) return;
+  const frames = me.down && me.down_film && blow === me.down_blow ? me.down_film : cut_film(), end = frames[frames.length - 1]?.at || 0;
+  if (end < 1200 || frames.filter(frame => frame.ids.includes(blow.by)).length < 5) return;
+  last_film = { frames, by: blow.by, own: me.id, title: killer?.title || '', more: killer?.more || [] };
+}
+
+// ---- Scenes: the replay, and the podium at the end of a match. The match goes on behind them, but it isn't drawn. ----
+let scene_now = null, after_death = [];
+function open_scene(scene) {
+  close_scene();
+  scene_now = { bodies: {}, age: 0, shooting: false, fov: wide_view, ...scene };
+  death_view = Object.assign(death_view || {}, { left: 99 });
+  $('#menu').hide();
+  $('#watch').hide();
+  $('body').addClass('scene');
+  $('#scene_tag').text(scene_now.tag || '').toggle(!!scene_now.tag);
+  $('#scene_title').text(scene_now.title);
+  $('#scene_more').empty().append((scene_now.more || []).map(text => $('<span>').text(text)));
+  return true;
+}
+function close_scene() {
+  if (!scene_now) return;
+  Object.values(scene_now.bodies).forEach(remove_mesh);
+  const { stage } = scene_now;
+  if (stage) { scene.remove(stage); stage.children.forEach(part => { if (part.isInstancedMesh) part.dispose(); }); }
+  scene_now = null;
+  $('body').removeClass('scene');
+}
+function end_scene() {
+  const then = scene_now?.then;
+  close_scene();
+  then?.();
+}
+// Whoever still holds the trigger doesn't want to skip anything yet.
+function skip_scene() { if (scene_now && scene_now.age > 0.6) end_scene(); }
+// What comes after being out: first the replay, then the podium when the match is over, and then the menu.
+function next_scene() {
+  while (after_death.length) if (after_death.shift()()) return;
+  show_end_menu();
+}
+function scene_body(p, dt) {
+  const mesh = scene_now.bodies[p.id] ||= make_mesh(p.type || 0);
+  mesh.position.set(p.x, p.y, p.z);
+  mesh.rotation.y = p.angle;
+  animate_body(mesh, p, dt);
+  if (mesh.userData.tag !== p.tag) name_tag(mesh, mesh.userData.tag = p.tag);
+  return mesh;
+}
+function name_tag(mesh, text) {
+  const { label, canvas } = mesh.userData, ink = canvas.getContext('2d');
+  label.visible = !!text;
+  if (!text) return;
+  ink.clearRect(0, 0, 256, 64);
+  ink.font = 'bold 30px sans-serif';
+  ink.textAlign = 'center';
+  ink.lineWidth = 7;
+  ink.lineJoin = 'round';
+  ink.strokeStyle = 'rgba(12,16,12,.85)';
+  ink.fillStyle = '#ffd23c';
+  ink.strokeText(text, 128, 42, 250);
+  ink.fillText(text, 128, 42, 250);
+  label.material.map.needsUpdate = true;
+}
+
+function start_film(then) {
+  if (!last_film) return false;
+  const { frames, by, own, title, more } = last_film, end = frames[frames.length - 1].at, start = Math.max(0, end - film_shows);
+  const i = Math.max(0, frames.findIndex(frame => frame.at >= start));
+  return open_scene({ kind: 'film', tag: 'Replay', title, more, frames, by, own, end, time: frames[i].at, i, people: {}, then });
+}
+function play_film(dt) {
+  const s = scene_now, { frames } = s;
+  // The last moment is slower.
+  s.time += dt * 1000 * (s.time > s.end - 500 && s.time < s.end + 250 ? 0.5 : 1);
+  while (frames[s.i + 1] && frames[s.i + 1].at <= s.time) show_frame(frames[++s.i]);
+  const now = frames[s.i], next = frames[s.i + 1], part = next ? (s.time - now.at) / (next.at - now.at || 1) : 0, seen = {};
+  now.ids.forEach((id, n) => {
+    const p = s.people[id] ||= { id: `film_${id}`, health: 1, tag: id === s.own ? say('You') : '', ...looks_of[id] }, at = n * 7, m = next ? next.ids.indexOf(id) * 7 : -1, value = k => m < 0 ? now.data[at + k] : now.data[at + k] + (next.data[m + k] - now.data[at + k]) * part;
+    const angle = now.data[at + 3], bits = now.data[at + 6];
+    Object.assign(p, { x: value(0), y: value(1), z: value(2), angle: m < 0 ? angle : angle + turn_between(angle, next.data[m + 3]) * part, pitch: value(4), low: value(5),
+      down: bits & 1, slide: bits & 2 ? 1 : 0, zip: bits & 4 ? 1 : 0, armor: bits & 8 ? 1 : 0, reloading: bits & 16 ? 0.5 : 0, gold: !!(bits & 32), weapon: bits >> 6 });
+    p.shooting = last_time - (p.last_shot || -1e9) < 250;
+    seen[id] = true;
+  });
+  const victim = s.people[s.own], by = s.people[s.by];
+  Object.entries(s.people).forEach(([id, p]) => {
+    if (id === s.own && s.time > s.end + 60) {
+      if (s.bodies[p.id]) { start_death(s.bodies[p.id], true); delete s.bodies[p.id]; }
+      return;
+    }
+    if (seen[id]) scene_body(p, dt);
+    else if (s.bodies[p.id]) { remove_mesh(s.bodies[p.id]); delete s.bodies[p.id]; }
+  });
+  if (by && victim) {
+    // From above the right shoulder of the shooter, so the victim is not behind the shooter's head. It looks closer when the victim is far away.
+    const far = flat_distance(by, victim), way = Math.atan2(victim.x - by.x, victim.z - by.z), tilt = Math.max(-0.75, Math.min(0.35, Math.atan2(victim.y - by.y - 1.9, Math.max(4, far)) - 0.1));
+    const soft = s.started ? Math.min(1, dt * 7) : 1;
+    yaw += turn_between(yaw, way) * soft;
+    s.tilt = s.started ? s.tilt + (tilt - s.tilt) * soft : tilt;
+    s.started = true;
+    s.fov = Math.max(20, Math.min(wide_view, wide_view * 11 / Math.max(1, far)));
+    const tag = s.bodies[victim.id]?.userData.label, size = Math.max(1, Math.min(3, far * s.fov / 700));
+    if (tag) { tag.scale.set(3 * size, 0.75 * size, 1); tag.position.y = 2.9 + size * 0.3; }
+    place_camera({ x: by.x, y: by.y, z: by.z, low: by.low, down: by.down }, s.tilt);
+    Object.assign(death_view, { x: by.x, y: by.y, z: by.z });
+  }
+  if (s.time > s.end + 1100) end_scene();
+}
+function show_frame({ shots, blasts: booms }) {
+  const s = scene_now;
+  s.shooting = true;
+  shots.forEach(([id, x, y, z], i) => {
+    const p = s.people[id];
+    if (!p) return;
+    p.last_shot = last_time;
+    add_tracer(p, { x, y, z });
+    if (!i || shots[i - 1][0] !== id) shot_sound(p);
+  });
+  booms.forEach(place => { start_blast(place); play_sound('boom', place, { volume: 1.2, reach: 160 }); });
+  s.shooting = false;
+}
+
+// ---- The podium. Places two and three are the last ones who were out. In a match with teams, both partners stand together. ----
+const person_of = id => is_bot(id) ? id : id.split('_')[0], side_of = id => match.teams ? team_of(id) : person_of(id);
+function count_out(id) {
+  if (!with_circle()) return;
+  const old = out_order.findIndex(other => person_of(other) === person_of(id));
+  if (old >= 0) out_order.splice(old, 1);
+  out_order.push(id);
+}
+function winners_are(ids) {
+  match.first = ids;
+  if (!match.teams || !ids.length) return;
+  const partner = out_order.find(id => side_of(id) === side_of(ids[0]) && !ids.some(other => person_of(other) === person_of(id)));
+  if (partner && ids.length < 2) ids.push(partner);
+}
+const last_life = peer => Object.keys(looks_of).filter(id => id.startsWith(`${peer}_`)).sort((a, b) => a.split('_')[1] - b.split('_')[1]).pop();
+function podium_places() {
+  // There is room for two on each step. Real players come before a bot that kept their place.
+  const places = [match.first.filter(id => looks_of[id]).sort((a, b) => is_bot(a) - is_bot(b)).slice(0, 2)], used = new Set(places[0].map(side_of));
+  if (!places[0].length) return null;
+  for (let i = out_order.length - 1; i >= 0 && places.length < 3; i--) {
+    const side = side_of(out_order[i]);
+    if (used.has(side) || !looks_of[out_order[i]]) continue;
+    used.add(side);
+    places.push(match.teams ? out_order.filter(id => side_of(id) === side && looks_of[id]).slice(-2) : [out_order[i]]);
+  }
+  return places;
+}
+// A flat and open place, with room for the camera in front of it.
+function find_stage(near) {
+  const places = [];
+  for (let x = -half_size + 14; x < half_size - 14; x += 2) for (let z = -half_size + 14; z < half_size - 14; z += 2) if (open_squares[square_at(x, z)] && !in_water(x, z)) places.push({ x, z, far: Math.hypot(x - near.x, z - near.z) });
+  places.sort((a, b) => a.far - b.far);
+  for (const limit of [0.45, 0.9, 1.6]) for (const { x, z } of places) {
+    const y = land(x, z);
+    let high = y, fits = true;
+    for (let dx = -4; dx <= 4 && fits; dx++) for (let dz = -4; dz <= 4 && fits; dz++) {
+      if (dx * dx + dz * dz > 17) continue;
+      const height = land(x + dx, z + dz);
+      high = Math.max(high, height);
+      fits = Math.abs(height - y) < limit && !!open_squares[square_at(x + dx, z + dz)] && !in_water(x + dx, z + dz);
+    }
+    if (!fits || in_leaves(x, y + 3, z)) continue;
+    for (let i = 0; i < 8; i++) {
+      const turn = i * 0.7854;
+      // From everywhere the camera goes, all steps have to be seen.
+      const hidden = [-0.36, 0, 0.36].some(side => [-3.6, 0, 3.6].some(out => {
+        const cx = x + Math.sin(turn + side) * 9, cz = z + Math.cos(turn + side) * 9, tx = x + Math.cos(turn) * out, tz = z - Math.sin(turn) * out;
+        for (let part = 0; part < 0.92; part += 0.06) {
+          const px = cx + (tx - cx) * part, pz = cz + (tz - cz) * part, py = high + 2.75 - 2.2 * part;
+          if (py < land(px, pz) + 0.2 || hits_solid(px, py, pz, 0.3) || in_leaves(px, py, pz) || in_plants(px, py, pz)) return true;
+        }
+        return false;
+      }));
+      if (!hidden) return { x, y: high, z, turn };
+    }
+  }
+  return null;
+}
+const podium_steps = [{ side: 0, high: 1.15, color: 0xd9a520 }, { side: 1, high: 0.75, color: 0xaab4bd }, { side: -1, high: 0.45, color: 0xb0703a }], podium_numbers = [];
+function podium_number(i) {
+  return podium_numbers[i] ||= (() => {
+    const canvas = document.createElement('canvas'), ink = canvas.getContext('2d');
+    canvas.width = canvas.height = 128;
+    ink.font = '900 104px sans-serif';
+    ink.textAlign = 'center';
+    ink.textBaseline = 'middle';
+    ink.fillStyle = '#1f2a1d';
+    ink.fillText(i + 1, 64, 70);
+    const map = new THREE.CanvasTexture(canvas);
+    map.encoding = THREE.sRGBEncoding;
+    return new THREE.MeshLambertMaterial({ map, transparent: true });
+  })();
+}
+const number_plate = new THREE.PlaneGeometry(1, 1), podium_materials = {}, confetti_piece = new THREE.PlaneGeometry(0.09, 0.055), confetti_count = 150;
+number_plate.userData.shared = true;
+function build_stage(place, wide) {
+  const stage = new THREE.Group(), bright = color => podium_materials[color] ||= new THREE.MeshStandardMaterial({ color: real_color(color), metalness: 0.25, roughness: 0.5 });
+  podium_steps.forEach(({ side, high, color }, i) => {
+    const block = new THREE.Mesh(cube, bright(color)), edge = new THREE.Mesh(cube, bright(0xf4f1e6)), plate = new THREE.Mesh(number_plate, podium_number(i));
+    block.scale.set(wide - 0.04, high + 1.57, 1.7);
+    block.position.set(side * wide, (high - 1.63) / 2, 0);
+    edge.scale.set(wide, 0.07, 1.78);
+    edge.position.set(side * wide, high - 0.035, 0);
+    plate.scale.setScalar(Math.min(0.72, high * 0.85));
+    plate.position.set(side * wide, high * 0.5, 0.856);
+    [block, edge].forEach(part => part.castShadow = part.receiveShadow = true);
+    stage.add(block, edge, plate);
+  });
+  const confetti = new THREE.InstancedMesh(confetti_piece, confetti_material, confetti_count), colors = [0xe8485f, 0xffd23c, 0x3aa6dd, 0x46c06a, 0xf4f1ea, 0xb06be0].map(real_color);
+  for (let i = 0; i < confetti_count; i++) confetti.setColorAt(i, colors[i % colors.length]);
+  confetti.frustumCulled = false;
+  stage.add(confetti);
+  stage.position.set(place.x, place.y, place.z);
+  stage.rotation.y = place.turn;
+  stage.userData.confetti = confetti;
+  scene.add(stage);
+  return stage;
+}
+const confetti_material = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, emissive: 0x333333 }), confetti_at = new THREE.Object3D();
+function drop_confetti({ userData: { confetti } }, age) {
+  for (let i = 0; i < confetti_count; i++) {
+    const own = Math.sin(i * 12.9898) * 43758.5453 % 1, part = Math.abs(own), fall = 7 - ((age * (1 + part * 0.7) + part * 9 + i * 0.05) % 8.4);
+    confetti_at.position.set(Math.sin(i * 2.4) * (0.6 + part * 4.4) + Math.sin(age * 2 + i) * 0.25, Math.max(0.02, fall), Math.cos(i * 2.4) * (0.4 + part * 2.6) + Math.cos(age * 1.7 + i) * 0.2);
+    confetti_at.rotation.set(age * (3 + part * 4) + i, i, age * 2);
+    // In the first moment there are only a few.
+    confetti_at.scale.setScalar(age * 60 > i ? 1 : 0.001);
+    confetti_at.updateMatrix();
+    confetti.setMatrixAt(i, confetti_at.matrix);
+  }
+  confetti.instanceMatrix.needsUpdate = true;
+}
+// Alone, a match is also over when this player was the last one out.
+function match_decided() {
+  if (match.over || !with_circle() || (room?.decides?.() && !match.bots_only)) return match.over;
+  const list = all_players().filter(p => p.health > 0 && p !== me);
+  if ((match.teams ? teams_left(list) : list.length) > 1) return false;
+  match.over = true;
+  winners_are(list.map(p => p.id));
+  return true;
+}
+function start_podium(then) {
+  if (auto || !with_circle() || !match_decided() || !match.first?.length || match.shown) return false;
+  const places = podium_places(), near = places && (meshes[places[0][0]]?.position || death_view || heart), place = places && find_stage(near);
+  if (!place) return false;
+  match.shown = true;
+  const wide = match.teams ? 2.5 : 1.8, names = places[0].map(id => looks_of[id].name), own = places[0].some(id => id.startsWith(`${my_peer()}_`));
+  const people = places.flatMap((ids, i) => ids.map((id, n) => {
+    const { side, high } = podium_steps[i], x = side * wide + (ids.length > 1 ? n ? 0.6 : -0.6 : 0), sin = Math.sin(place.turn), cos = Math.cos(place.turn), { type, name, hat, wear } = looks_of[id];
+    // A bot has no dance of its own, so it takes any of them.
+    const steps = wear || [0, 0, 0, is_bot(id) ? [...id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % dances.length : 0];
+    return { id: `scene_${id}`, type, hat, wear: steps, tag: name, health: 1, on_stage: true, low: 0, pitch: 0, weapon: 0, state: 'roam', angle: place.turn, x: place.x + x * cos, z: place.z - x * sin, y: place.y + high, emote: { n: 1, kind: [2, 3, 0][i] } };
+  }));
+  play_sound('bell', death_view || me, { volume: 0.6 });
+  play_sound('horn', death_view || me, { volume: 0.5, rate: 1.5, delay: 0.25 });
+  return open_scene({ kind: 'podium', title: own ? names.length > 1 ? 'You won together!' : 'You won!' : `${names.join(' and ')} won the match`, people, place, stage: build_stage(place, wide), long: 8, then });
+}
+function play_podium(dt) {
+  const s = scene_now, { x, y, z, turn } = s.place, way = turn + Math.sin(s.age * 0.45) * 0.36, far = (7.4 - Math.min(1, s.age / 3) * 1.2 + (match.teams ? 1.4 : 0)) * (camera.aspect > 1.9 ? 0.86 : 1);
+  s.people.forEach(p => scene_body(p, dt));
+  drop_confetti(s.stage, s.age);
+  camera.position.set(x + Math.sin(way) * far, y + 2.75, z + Math.cos(way) * far);
+  camera.lookAt(x, y + 1.95, z);
+  Object.assign(death_view, { x, y, z });
+  if (s.age > s.long) end_scene();
+}
+function play_scene(dt) {
+  scene_now.age += dt;
+  if (scene_now.kind === 'film') play_film(dt);
+  else play_podium(dt);
+}
+$('#scene_skip').on('click', function () { this.blur(); skip_scene(); });
+// A click counts when it began here, and not when somebody lets go of the trigger.
+document.addEventListener('pointerdown', () => { if (scene_now) scene_now.pressed = scene_now.age > 0.4; });
+document.addEventListener('click', e => { if (scene_now?.pressed && !e.target.closest?.('#scene_skip')) skip_scene(); });
 
 // ---- Coming back after being out ----
 // With other people, "Play again" leads back into the same match for the first five minutes. The server has the last word.
@@ -5203,8 +5583,11 @@ function start_watching() {
   $('#menu').hide();
   $('#watch').css('display', 'flex');
 }
+// First the podium, if there is something to show.
+const leave_watching = news => { if (!start_podium(() => stop_watching(news))) stop_watching(news); };
 function stop_watching(news = '') {
   if (!watching()) return;
+  close_scene();
   $('#watch').hide();
   if (kills_shown) show_end_menu();
   else {
@@ -5446,7 +5829,7 @@ function go_down(p) {
     set_state(p, 'roam');
     return bot_say(p, words.help);
   }
-  Object.assign(me, { zip: null, slide: 0, sitting: false, reloading: 0 });
+  Object.assign(me, { zip: null, slide: 0, sitting: false, reloading: 0, down_film: cut_film(), down_blow: p.downed_by });
   scope_held = scope_tapped = mouse_down = false;
   show_note('You are down! Crawl to cover', 3000);
   play_sound('hurt', me, { volume: 0.9, rate: 0.6 });
@@ -6009,7 +6392,7 @@ function update_bounty(list) {
 }
 
 // ---- A wave, a laugh and a dance ----
-const emote_times = [2.2, 2.6, 4.5];
+const emote_times = [2.2, 2.6, 4.5, 0];
 function start_emote(kind) {
   if (me.down || last_time - (me.emote_at ?? -1e9) < 900) return;
   me.emote = { n: (me.emote?.n || 0) + 1, kind };
@@ -6644,6 +7027,23 @@ const shotgun = (() => {
   return model.finish();
 })();
 const tool_models = [rifle, sniper_rifle, shotgun];
+// Painted guns: wood and green parts get the first color, and light metal the second one. Dark parts and glass stay as they are.
+const paints = [null, [0xc8322b, 0x4a1f1f], [0x2f6fd0, 0x1f3357], [0xd2b277, 0x8a7046], [0xe86aa6, 0x8c3f66], [0xe9eef2, 0x9aa7b2], [0xe8791e, 0x3a2412], [0x7a48c8, 0x3c2566], [0x0b7a4f, 0xd8343f], [0x18a7a0, 0x15405e], [0x6e1030, 0xd9a520]];
+const painted = {};
+function gun_model(weapon, paint = 0) {
+  if (!paints[paint]) return tool_models[weapon];
+  return painted[`${weapon} ${paint}`] ||= (() => {
+    const geometry = tool_models[weapon].clone(), colors = geometry.attributes.color, [main, second] = paints[paint].map(real_color);
+    geometry.userData = { ...tool_models[weapon].userData, shared: true };
+    for (let i = 0; i < colors.count; i++) {
+      const r = colors.getX(i), g = colors.getY(i), b = colors.getZ(i), most = Math.max(r, g, b);
+      if (most < 0.0125 || (b > r * 1.6 && most > 0.05)) continue;
+      const color = r > b * 2.5 || g > b * 2 ? main : second;
+      colors.setXYZ(i, color.r, color.g, color.b);
+    }
+    return geometry;
+  })();
+}
 const gold_material = new THREE.MeshStandardMaterial({ color: real_color(0xffb818), emissive: 0x3a2400, metalness: 0.85, roughness: 0.28 });
 gold_material.onBeforeCompile = shader => {
   Object.assign(shader.uniforms, { air_low: shine.air_low, air_high: shine.air_high });
@@ -6918,9 +7318,10 @@ function hold_rifle(body, p, dt) {
   if (tool.material !== material) tool.material = material;
   wear_hat(body, p);
   wear_vest(body, p);
-  if (body.weapon !== weapon) {
-    body.weapon = weapon;
-    tool.geometry = tool_models[weapon];
+  const gun = weapon * 100 + (p.wear?.[0] || 0);
+  if (body.weapon !== gun) {
+    body.weapon = gun;
+    tool.geometry = gun_model(weapon, p.wear?.[0]);
     body.flash.position.z = weapons[weapon].muzzle;
   }
   body.ready += ((busy || !(body.speed > 10.5 || p.state === 'roam') ? 1 : 0) - body.ready) * soft_step;
@@ -6977,13 +7378,17 @@ function show_emote(body, p, dt) {
     body.emote = { kind: p.emote.kind, age: 0 };
   }
   const { emote, tool, bones } = body;
+  body.bounce = 0;
   if (!emote) return;
-  const time = emote_times[emote.kind] || 0, t = emote.age += dt;
+  // On the podium, it doesn't stop.
+  const time = p.on_stage ? 1e9 : emote_times[emote.kind] || 0, t = emote.age += dt;
   if (t > time || p.shooting || p.reloading > 0 || body.speed > 3.5) return body.emote = null;
   const soft = Math.min(1, t * 5, (time - t) * 5), drop = body.drop, beat = Math.sin(t * 9), mix = (from, to) => from + (to - from) * soft;
   tool.position.set(mix(tool.position.x, 0.42), mix(tool.position.y, 1.28 - drop), mix(tool.position.z, -0.27));
   tool.rotation.set(mix(tool.rotation.x, -0.75), mix(tool.rotation.y, -Math.PI / 2), mix(tool.rotation.z, 0));
-  const right = [[-0.5 + beat * 0.2, 2.5, 0.12], [-0.08, 1.42, 0.3], [-0.52, 1.95 + beat * 0.5, 0.24]][emote.kind], left = [[0.36, 1.15, 0.08], [0.12, 1.36, 0.31], [0.52, 1.95 - beat * 0.5, 0.24]][emote.kind];
+  if (emote.kind === 2 && dance_moves[p.wear?.[3]]) return dance(body, dance_moves[p.wear[3]](t), soft);
+  const clap = 0.05 + 0.17 * Math.abs(Math.sin(t * 8));
+  const right = [[-0.5 + beat * 0.2, 2.5, 0.12], [-0.08, 1.42, 0.3], [-0.52, 1.95 + beat * 0.5, 0.24], [-clap, 1.6, 0.4]][emote.kind], left = [[0.36, 1.15, 0.08], [0.12, 1.36, 0.31], [0.52, 1.95 - beat * 0.5, 0.24], [clap, 1.6, 0.4]][emote.kind];
   if (emote.kind === 1) {
     const shaking = Math.sin(t * 24) * 0.05;
     bones[chest].rotation.set((-0.16 + shaking) * soft, 0, 0);
@@ -7001,9 +7406,41 @@ function show_emote(body, p, dt) {
   body.flash.visible = false;
 }
 
+// The dances of the season: where both hands are, how chest and head turn, how the upper body turns and tilts, and how deep the knees bend.
+const robot_steps = [[[-0.5, 1.95, 0.3], [0.45, 1.3, 0.3], 0.35], [[-0.55, 1.5, 0.35], [0.55, 1.5, 0.35], 0], [[-0.45, 1.3, 0.3], [0.5, 1.95, 0.3], -0.35], [[-0.2, 1.75, 0.5], [0.2, 1.45, 0.5], 0]];
+const mix_lists = (a, b, part) => a.map((value, i) => value + (b[i] - value) * part);
+const dance_moves = [null, t => {
+  const step = Math.floor(t * 2.2), part = Math.min(1, (t * 2.2 - step) * 4), [right, left, turn] = robot_steps[(step + 3) % 4], [next_right, next_left, next_turn] = robot_steps[step % 4];
+  return { right: mix_lists(right, next_right, part), left: mix_lists(left, next_left, part), chest: [0, 0, 0], head: [0, -(turn + (next_turn - turn) * part), 0], turn: turn + (next_turn - turn) * part, low: 0.12 * (step % 2 ? part : 1 - part) };
+}, t => {
+  const flap = Math.abs(Math.sin(t * 7)), peck = Math.max(0, Math.sin(t * 7));
+  return { right: [-0.34 - flap * 0.2, 1.5 + flap * 0.24, 0.02], left: [0.34 + flap * 0.2, 1.5 + flap * 0.24, 0.02], chest: [0.12, 0, 0], head: [peck * 0.4, 0, 0], turn: Math.sin(t * 1.75) * 0.35, low: 0.2 + 0.3 * flap };
+}, t => {
+  const swing = Math.sin(t * 7.5);
+  return { right: [-0.3 + swing * 0.12, 1.42 + swing * 0.12, 0.42], left: [0.3 + swing * 0.12, 1.42 - swing * 0.12, 0.42], chest: [0, swing * 0.35, 0], head: [0, -swing * 0.45, 0], turn: swing * 0.5, low: 0.3 + 0.18 * Math.sin(t * 1.9) };
+}, t => {
+  const beat = Math.sin(t * 8), hop = Math.abs(Math.sin(t * 8));
+  return { right: [-0.36, 2.36 + beat * 0.17, 0.1], left: [0.36, 2.36 - beat * 0.17, 0.1], chest: [-0.06, 0, beat * 0.14], head: [-0.1, 0, -beat * 0.16], turn: Math.sin(t * 2) * 0.4, tilt: beat * 0.09, low: 0.34 * (1 - hop) };
+}, t => {
+  const beat = Math.sin(t * 9);
+  return { right: [-0.08, 1.24 + Math.sin(t * 18) * 0.1, 0.36], left: [0.5, 1.6 + Math.sin(t * 2.2) * 0.06, 0.36], chest: [-0.12 + beat * 0.06, 0, 0], head: [Math.max(0, beat) * 0.35, 0.2, 0], turn: -0.2 + Math.sin(t * 1.5) * 0.15, tilt: 0.05, low: 0.22 + 0.08 * beat, guitar: true };
+}];
+function dance(body, { right, left, chest: [x, y, z], head: [nod, look, side], turn = 0, tilt = 0, low = 0, guitar }, soft) {
+  const { tool, bones } = body, drop = body.drop, mix = (from, to) => from + (to - from) * soft;
+  body.bounce = low * soft;
+  if (guitar) { tool.position.set(-0.2, 1.2 - drop, 0.3); tool.rotation.set(-0.42, Math.PI / 2 - 0.12, 0); }
+  bones[chest].rotation.set(x * soft, y * soft, z * soft);
+  bones[head].rotation.set(nod * soft, look * soft, side * soft);
+  body.torso.rotation.y += turn * soft;
+  body.torso.rotation.z += tilt * soft;
+  read_chest(body);
+  [[-1, right], [1, left]].forEach(([arm, [px, py, pz]]) => place_hand(body, arm, grip.set(mix(arm * 0.2, px), mix(1.5, py) - drop, mix(0.35, pz))));
+  body.flash.visible = false;
+}
+
 // Walking and running. A foot on the ground moves back exactly as fast as the body moves forward, so it never slides.
 function animate_body(mesh, p, dt) {
-  const body = mesh.userData, at = mesh.position, angle = mesh.rotation.y, low = p.low || 0;
+  const body = mesh.userData, at = mesh.position, angle = mesh.rotation.y, low = Math.max(p.low || 0, body.bounce || 0);
   const last = body.last || { x: at.x, z: at.z, angle };
   const dx = at.x - last.x, dz = at.z - last.z, moved = Math.min(Math.hypot(dx, dz), run_speed * 1.5 * dt);
   const turned = Math.abs(turn_between(last.angle, angle));
@@ -7017,7 +7454,7 @@ function animate_body(mesh, p, dt) {
   body.speed = speed;
   if (speed > 0.3) body.way = { x: body.side / speed, z: body.ahead / speed };
 
-  const height = at.y, in_air = height > floor_at(at.x, at.z, height) + 0.15;
+  const height = at.y, in_air = !p.on_stage && height > floor_at(at.x, at.z, height) + 0.15;
   body.air += ((in_air ? 1 : 0) - body.air) * soft;
 
   // One cycle is a step with each foot. "contact" is the part of it that a foot spends on the ground.
@@ -7050,7 +7487,7 @@ function animate_body(mesh, p, dt) {
     const rest = (i ? 1 : -1) * (0.13 + low * 0.14);
     const x = out + body.way.x * offset * moving, z = body.way.z * offset * moving + rest * (1 - moving);
     let ground = 0;
-    if (!in_air) {
+    if (!in_air && !p.on_stage) {
       ground = Math.max(-0.4, Math.min(0.4, floor_at(at.x + x * cos + z * sin, at.z - x * sin + z * cos, height) - height));
       deepest = Math.min(deepest, ground);
     }
@@ -7117,6 +7554,46 @@ const hat_models = [null, model => {
   model.add(new THREE.SphereGeometry(0.19, 18, 9, 0, 6.2832, 0, 1.5708), 0x8b9097, [0, 0.27, -0.012], [1, 1, 1.1]);
   model.add(new THREE.CylinderGeometry(0.196, 0.196, 0.045, 18), 0x6b4a2a, [0, 0.285, -0.012], [1, 1, 1.1]);
   [-1, 1].forEach(side => { model.limb(0xe9dfc4, 0.045, 0.034, [side * 0.18, 0.35, -0.01], [side * 0.3, 0.42, -0.01]); model.limb(0xe9dfc4, 0.034, 0.008, [side * 0.3, 0.42, -0.01], [side * 0.34, 0.6, -0.01]); });
+}, model => {
+  // Gamcha: a red and white cloth around the head, with a knot and two ends at the back.
+  model.add(new THREE.SphereGeometry(0.186, 18, 9, 0, 6.2832, 0, 1.5708), 0xb3262b, [0, 0.27, -0.012], [1, 0.95, 1.1]);
+  [0.275, 0.325, 0.375].forEach((y, i) => model.add(new THREE.CylinderGeometry(0.2 - i * 0.012, 0.205 - i * 0.006, 0.034, 20), i % 2 ? 0xf3ece0 : 0xc4312f, [0, y, -0.012], [1, 1, 1.1], [0.1, 0, 0]));
+  model.add(ball, 0xc4312f, [0, 0.3, -0.24], [0.05, 0.045, 0.04]);
+  [-1, 1].forEach(side => { model.add(cube, 0xc4312f, [side * 0.045, 0.19, -0.255], [0.06, 0.2, 0.02], [0.12, 0, side * 0.25]); model.add(cube, 0xf3ece0, [side * 0.062, 0.115, -0.264], [0.062, 0.03, 0.022], [0.12, 0, side * 0.25]); });
+}, model => {
+  // Flower crown.
+  model.add(new THREE.TorusGeometry(0.19, 0.022, 8, 26), 0x4d7f36, [0, 0.32, -0.012], [1, 1.1, 1], [Math.PI / 2, 0, 0]);
+  for (let i = 0; i < 9; i++) {
+    const way = i * 0.698, x = Math.sin(way) * 0.2, z = Math.cos(way) * 0.22 - 0.012;
+    model.add(ball, [0xe8485f, 0xffd34a, 0xf4f1ea, 0xb06be0][i % 4], [x, 0.335, z], [0.05, 0.042, 0.05]);
+    model.add(ball, i % 4 === 1 ? 0xe8791e : 0xffd34a, [x * 1.16, 0.345, z * 1.16], [0.02, 0.02, 0.02]);
+  }
+}, model => {
+  // Pirate hat: a round top and a brim that is folded up in front and behind.
+  model.add(new THREE.SphereGeometry(0.19, 18, 9, 0, 6.2832, 0, 1.5708), 0x1d1c22, [0, 0.29, -0.012], [1, 0.95, 1.08]);
+  [[0.17, -0.3], [-0.19, 0.3]].forEach(([z, tilt]) => { model.add(ball, 0x25232b, [0, 0.39, z], [0.36, 0.15, 0.028], [tilt, 0, 0]); model.add(ball, 0xd9b04a, [0, 0.4, z * 0.985], [0.375, 0.158, 0.018], [tilt, 0, 0]); });
+  model.add(ball, 0xf0ece2, [0, 0.42, 0.215], [0.05, 0.046, 0.02]);
+  model.add(cube, 0xf0ece2, [0, 0.375, 0.207], [0.05, 0.03, 0.02]);
+  [-1, 1].forEach(side => { model.add(ball, 0x1d1c22, [side * 0.019, 0.42, 0.234], [0.012, 0.013, 0.006]); model.add(cube, 0xf0ece2, [0, 0.35, 0.196], [0.17, 0.016, 0.014], [0, 0, side * 0.45]); });
+}, model => {
+  // Topor: the tall white hat of a Bengali wedding.
+  model.add(new THREE.CylinderGeometry(0.175, 0.19, 0.12, 22), 0xf6f1e4, [0, 0.35, -0.012], [1, 1, 1.08]);
+  model.add(new THREE.CylinderGeometry(0.03, 0.165, 0.4, 22), 0xfbf8ef, [0, 0.6, -0.012], [1, 1, 1.05]);
+  [[0.3, 0.198], [0.41, 0.18], [0.52, 0.122], [0.64, 0.085]].forEach(([y, size]) => model.add(new THREE.CylinderGeometry(size, size + 0.006, 0.02, 22), 0xd9a520, [0, y, -0.012], [1, 1, 1.07]));
+  model.add(ball, 0xe2504a, [0, 0.83, -0.012], [0.042, 0.042, 0.042]);
+  [-1, 1].forEach(side => { model.add(ball, 0xf6f1e4, [side * 0.21, 0.43, 0], [0.03, 0.11, 0.09], [0, 0, side * -0.35]); model.add(ball, 0xd9a520, [side * 0.235, 0.52, 0], [0.018, 0.018, 0.018]); });
+  model.add(ball, 0xe2504a, [0, 0.36, 0.19], [0.026, 0.026, 0.015]);
+}, model => {
+  // Wizard hat.
+  model.add(new THREE.CylinderGeometry(0.34, 0.345, 0.018, 26), 0x43308f, [0, 0.31, -0.012]);
+  model.add(new THREE.CylinderGeometry(0.1, 0.185, 0.24, 20), 0x4d38a6, [0, 0.43, -0.012]);
+  model.add(new THREE.CylinderGeometry(0.012, 0.1, 0.26, 18), 0x4d38a6, [0, 0.665, -0.045], [1, 1, 1], [-0.26, 0, 0]);
+  model.add(new THREE.CylinderGeometry(0.19, 0.192, 0.035, 20), 0xd9a520, [0, 0.335, -0.012]);
+  [[0.07, 0.46, 0.135], [-0.09, 0.42, 0.13], [0.0, 0.58, 0.062], [0.13, 0.42, -0.06], [-0.12, 0.47, -0.06], [0.02, 0.44, -0.165]].forEach(([x, y, z]) => model.add(ball, 0xffe07a, [x, y, z], [0.02, 0.02, 0.02]));
+}, model => {
+  // Halo.
+  model.add(new THREE.TorusGeometry(0.17, 0.02, 10, 30), 0xffe27a, [0, 0.56, -0.03], [1, 1, 1], [Math.PI / 2 - 0.14, 0, 0]);
+  model.add(new THREE.TorusGeometry(0.17, 0.008, 8, 30), 0xfff6cf, [0, 0.577, -0.03], [1, 1, 1], [Math.PI / 2 - 0.14, 0, 0]);
 }].map(make => { if (!make) return null; const model = make_model(); make(model); return model.finish(); });
 function wear_hat(body, p) {
   const wanted = hat_models[p.hat] ? p.hat : 0;
@@ -7167,7 +7644,8 @@ function make_mesh(type) {
 
 const piece_materials = {};
 // The body falls on its back while pieces burst out, then it sinks into the ground.
-function start_death(body) {
+function start_death(body, in_scene = false) {
+  if (scene_now && !in_scene) return remove_mesh(body);
   body.userData.label.visible = false;
   body.rotation.order = 'YXZ';
   body.userData.fall = Math.random() < 0.5 ? 1 : -1;
@@ -7457,6 +7935,7 @@ function play_sound(name, place, { volume = 1, reach = 30, rate = 1, delay = 0 }
 }
 
 function shot_sound(shooter, start, end, victim) {
+  if (scene_now && !scene_now.shooting) return;
   play_sound('shot', shooter, { volume: shooter === me ? 0.6 : 1, reach: shooter.weapon === 1 ? 150 : 110, rate: shooter.weapon === 1 ? 0.62 : shooter.weapon === 2 ? 0.76 : 0.92 + (shooter.type || 0) * 0.06 });
   danger = { x: shooter.x, z: shooter.z, time: last_time };
   if (flat_distance(shooter, listener()) < 35) sound.quiet_until = last_time + 4000;
@@ -8284,7 +8763,7 @@ function sync(time) {
   const is_host = me && host_peer() === my_peer(), just = (thing, at) => last_time - at < 1500 ? thing : null;
   room.presence({
     match: match && { id: match.id, code: match.code, age: round(match_age()) },
-    player: me && { id: me.id, name: me.name, type: me.type, x: fine(me.x), y: fine(me.y), z: fine(me.z), angle: fine(me.angle), pitch: fine(me.pitch), low: round(me.low), shooting: me.shooting, weapon: me.weapon === 1 ? 1 : 0, gun: me.weapon, zip: me.zip ? 1 : 0, slide: me.slide > 0 ? 1 : 0, shield: shields[me.id] ? shields[me.id].map(fine) : null, shots: me.shots, kills, thrown: just(me.thrown, me.thrown_at), smoke: just(me.smoke, me.smoke_at), emote: just(me.emote, me.emote_at), ...(match?.teams && { down: me.down ? 1 : 0, help: fine(me.help || 0), say: last_time - me.say_at < words_time ? me.say : null, mark: last_time - me.mark_at < words_time ? me.mark : null }), ...(me.gold && { gold: true }), ...(me.hat && { hat: me.hat }) },
+    player: me && { id: me.id, name: me.name, type: me.type, x: fine(me.x), y: fine(me.y), z: fine(me.z), angle: fine(me.angle), pitch: fine(me.pitch), low: round(me.low), shooting: me.shooting, weapon: me.weapon === 1 ? 1 : 0, gun: me.weapon, zip: me.zip ? 1 : 0, slide: me.slide > 0 ? 1 : 0, shield: shields[me.id] ? shields[me.id].map(fine) : null, shots: me.shots, kills, thrown: just(me.thrown, me.thrown_at), smoke: just(me.smoke, me.smoke_at), emote: just(me.emote, me.emote_at), ...(match?.teams && { down: me.down ? 1 : 0, help: fine(me.help || 0), say: last_time - me.say_at < words_time ? me.say : null, mark: last_time - me.mark_at < words_time ? me.mark : null }), ...(me.gold && { gold: true }), ...(me.hat && { hat: me.hat }), ...(me.wear?.some(Boolean) && { wear: me.wear }) },
     bots: is_host ? bots.map(b => [fine(b.x), fine(b.z), fine(b.angle), b.generation, round(b.low), fine(b.pitch), last_time - b.last_shot < 300 ? 1 : 0, b.kills, b.down ? fine(1 + (b.help || 0)) : 0, b.say && last_time - b.say_at < words_time ? b.say.n * 10 + b.say.kind : 0, fine(shields[b.id]?.[0] || 0)]) : null,
     hits: Object.fromEntries(Object.entries(hits).filter(([, value]) => value).map(([id, value]) => [id, fine(value)])),
     by: recent_blames(), log: recent_log()
@@ -8334,11 +8813,15 @@ async function start_game() {
   }
   const name = player_name(), back = with_circle() && fell_in === match.id;
   ring = with_circle() ? circle_at(match_age()) : null;
-  me = { ...((match.teams && place_at_mate()) || (back ? spawn_away(safe_area(), all_players()) : spawn(safe_area()))), id: `${my_peer()}_${++life}`, name, type: selected, hat: chosen_hat(), fall_speed: 0, grounded: true, angle: yaw, pitch: 0, low: 0, sitting: false, speed_x: 0, speed_z: 0, calm: 0, shooting: false, ...new_gear() };
+  me = { ...((match.teams && place_at_mate()) || (back ? spawn_away(safe_area(), all_players()) : spawn(safe_area()))), id: `${my_peer()}_${++life}`, name, type: selected, hat: chosen_hat(), wear: own_wear(), fall_speed: 0, grounded: true, angle: yaw, pitch: 0, low: 0, sitting: false, speed_x: 0, speed_z: 0, calm: 0, shooting: false, ...new_gear() };
   stats = new_stats();
   cooldown = 0;
   shake = 0;
   scope_held = scope_tapped = false;
+  close_scene();
+  after_death = [];
+  film.length = 0;
+  last_film = null;
   if (auto) wake_brain();
   replay_left = 0;
   kills = 0;
@@ -8493,6 +8976,59 @@ const bangla = {
   'A bot as a partner follows you and does what you say: "Wait here" makes it stay, "Come to me" calls it back, and it goes to every place you mark.': 'সঙ্গী বট তোমার পেছনে চলে আর তোমার কথা শোনে: “এখানে দাঁড়াও” বললে থেকে যায়, “আমার কাছে এসো” বললে ফিরে আসে, আর তুমি যে জায়গা দেখাও সেখানে যায়।',
   'In a team, Z or the middle mouse button marks the place or the enemy you aim at. V opens the phrases, and 1 to 8 choose one.': 'দলে খেললে, যে জায়গা বা শত্রুর দিকে তাক করেছ তা দেখাতে Z বা মাউসের মাঝের বোতাম চাপো। V চাপলে কথার তালিকা খোলে, আর ১ থেকে ৮ চেপে একটি বেছে নাও।',
   'In a team, Mark shows your partner the place or the enemy you aim at, and Talk opens the phrases.': 'দলে খেললে “দেখাও” বোতাম সঙ্গীকে দেখায় তুমি কোন জায়গা বা শত্রুর দিকে তাক করেছ, আর “বলো” বোতাম কথার তালিকা খোলে।',
+  'Replay after you are killed': 'মারা যাওয়ার পর রিপ্লে',
+  'Replay': 'রিপ্লে',
+  'Skip': 'বাদ দাও',
+  'You': 'তুমি',
+  'Watch the replay': 'রিপ্লে দেখো',
+  'Season': 'সিজন',
+  'Looks': 'সাজ',
+  'Guns': 'বন্দুক',
+  'Shots': 'গুলি',
+  'Smoke bombs': 'ধোঁয়া বোমা',
+  'Dances': 'নাচ',
+  'Rewards': 'পুরস্কার',
+  'Days in a row': 'পরপর কত দিন',
+  'Stay alive for one minute, and the day counts. If you miss one day, your row goes on.': 'এক মিনিট বেঁচে থাকলেই দিনটি গোনা হয়। এক দিন বাদ গেলেও ধারা চলতে থাকে।',
+  'Rewards stay yours after the season. They only change how you look, and nobody gets stronger.': 'সিজন শেষ হলেও পুরস্কার তোমারই থাকে। এগুলো শুধু সাজ বদলায়, কেউ বেশি শক্তিশালী হয় না।',
+  'You have finished this season!': 'তুমি এই সিজন শেষ করেছ!',
+  'Plain gun': 'সাধারণ বন্দুক',
+  'Red paint': 'লাল রং',
+  'Blue paint': 'নীল রং',
+  'Sand paint': 'বালু রং',
+  'Pink paint': 'গোলাপি রং',
+  'Snow paint': 'তুষার রং',
+  'Tiger paint': 'বাঘ রং',
+  'Purple paint': 'বেগুনি রং',
+  'Flag paint': 'পতাকা রং',
+  'Ocean paint': 'সাগর রং',
+  'Royal paint': 'রাজকীয় রং',
+  'Yellow shots': 'হলুদ গুলি',
+  'Blue shots': 'নীল গুলি',
+  'Green shots': 'সবুজ গুলি',
+  'Pink shots': 'গোলাপি গুলি',
+  'Purple shots': 'বেগুনি গুলি',
+  'Golden shots': 'সোনালি গুলি',
+  'Grey smoke': 'ধূসর ধোঁয়া',
+  'Red smoke': 'লাল ধোঁয়া',
+  'Green smoke': 'সবুজ ধোঁয়া',
+  'Blue smoke': 'নীল ধোঁয়া',
+  'Purple smoke': 'বেগুনি ধোঁয়া',
+  'Valley dance': 'উপত্যকার নাচ',
+  'Robot dance': 'রোবট নাচ',
+  'Chicken dance': 'মুরগি নাচ',
+  'Twist': 'টুইস্ট',
+  'Dhol dance': 'ঢোলের নাচ',
+  'Air guitar': 'গিটার বাজানো',
+  'Gamcha': 'গামছা',
+  'Flower crown': 'ফুলের মুকুট',
+  'Pirate hat': 'জলদস্যুর টুপি',
+  'Topor': 'টোপর',
+  'Wizard hat': 'জাদুকরের টুপি',
+  'Halo': 'জ্যোতির বলয়',
+  'After you are killed, you see the last seconds again from the other side. A tap or the space bar skips it, and you can turn it off in the settings.': 'কেউ তোমাকে মারলে শেষ কয়েক সেকেন্ড তার দিক থেকে আবার দেখতে পাবে। ট্যাপ বা স্পেস চাপলে তা বাদ যায়, আর সেটিংসে বন্ধও করা যায়।',
+  'Every kill, mission and match gives points for the season. A season has 30 levels in eight weeks, and each level has a reward: hats, painted guns, colored shots and smoke, and dances.': 'প্রতিটি কিল, মিশন আর ম্যাচে সিজনের পয়েন্ট পাও। আট সপ্তাহের একটি সিজনে ৩০টি লেভেল, আর প্রতিটি লেভেলে একটি পুরস্কার: টুপি, রঙিন বন্দুক, রঙিন গুলি আর ধোঁয়া, আর নাচ।',
+  'Play on several days in a row, and the points grow every day. If you miss one day, your row goes on.': 'পরপর কয়েক দিন খেললে প্রতিদিন বেশি পয়েন্ট পাও। এক দিন বাদ গেলেও তোমার ধারা চলতে থাকে।',
   'Mark': 'দেখাও',
   'Talk': 'বলো',
   'Teams of two': 'দুজনের দল',
@@ -8707,6 +9243,17 @@ const bangla_lines = [
   [/^Missions done: (\d+)$/, 'মিশন শেষ: $1'],
   [/^Mission done: (.+)$/, (all, text) => `মিশন শেষ: ${say(text)}`],
   [/^Badge: (.+)$/, (all, text) => `ব্যাজ: ${say(text)}`],
+  [/^Season (\d+)$/, 'সিজন $1'],
+  [/^Season level (\d+)$/, 'সিজন লেভেল $1'],
+  [/^Season level (\d+)!$/, 'সিজন লেভেল $1!'],
+  [/^Level (\d+) of (\d+)$/, '$2 এর মধ্যে লেভেল $1'],
+  [/^Level (\d+)$/, 'লেভেল $1'],
+  [/^(\d+) days? left$/, '$1 দিন বাকি'],
+  [/^(\d+) \/ (\d+) points$/, '$1 / $2 পয়েন্ট'],
+  [/^Next: (.+)$/, (all, text) => `পরেরটি: ${say(text)}`],
+  [/^New: (.+)$/, (all, text) => `নতুন: ${say(text)}`],
+  [/^Day (\d+)$/, 'দিন $1'],
+  [/^Day (\d+) in a row: \+(\d+) points$/, 'পরপর $1 দিন: +$2 পয়েন্ট'],
   [/^Rank: (.+)$/, (all, text) => `র‍্যাঙ্ক: ${say(text)}`],
   [/^Killed by (.+) \(bot\)$/, '$1 (বট) তোমাকে মেরেছে'],
   [/^Killed by (.+)$/, '$1 তোমাকে মেরেছে'],
@@ -8860,6 +9407,7 @@ function save_settings() {
 }
 
 function leave_match() {
+  last_film = null;
   me = null;
   victory = 0;
   fell_in = match?.id;
@@ -9022,6 +9570,11 @@ function end_game() {
   if (stats.circle) stats.by_circle = blow ? blow.how === by_circle : !stats.won && outside(me);
   killer = null;
   if (blow) { log_fall(me.id, blow); show_killer(blow); }
+  if (blow && settings.film === 'on') keep_film(blow);
+  else last_film = null;
+  after_death = [];
+  if (last_film) after_death.push(() => start_film(next_scene));
+  if (stats.circle) after_death.push(() => start_podium(next_scene));
   if (stats.won) deed('win');
   // Only once in a match, or coming back again and again would be the easiest way to get points.
   if (stats.circle && stats.place <= (match.teams ? 5 : 10) && top_in !== match.id) { top_in = match.id; deed('top'); }
@@ -9066,8 +9619,12 @@ function show_card() {
   $('#card_rank').text('');
   const rank = rank_now();
   $('#card_points').text(stats.auto ? '' : `${rank > stats.rank ? 'New rank! | ' : ''}+${stats.points} points | ${ranks[rank][1]}${stats.missions ? ` | Missions done: ${stats.missions}` : ''}`);
+  const { levels, day_row } = stats, news = levels.map(([, name]) => name).filter(Boolean);
+  $('#card_season').text(stats.auto ? '' : [levels.length && `Season level ${levels[levels.length - 1][0]}!`, ...news.slice(-3).map(name => `New: ${name}`), day_row && `Day ${day_row} in a row: +${day_gift(day_row)} points`].filter(Boolean).join(' | '));
+  $('#progress_button').toggleClass('fresh', progress.fresh);
   $('#card_dare').text(dare_result());
   $('#challenge_button').toggle(kills > 0 && !!page_address && !match.rule && !match.teams).text('Challenge a friend');
+  $('#film_button').toggle(!!last_film);
   $('#watch_button').toggle(stats.circle && !stats.won && !match.over && can_watch(all_players()).length > 1);
   $('#card').show();
 }
@@ -9075,7 +9632,7 @@ function show_card() {
 // ---- Missions, ranks, badges and hats. All of it is only kept in this browser, so there are no accounts. ----
 const ranks = [[0, 'Newcomer'], [200, 'Scout'], [600, 'Fighter'], [1500, 'Sergeant'], [3000, 'Captain'], [6000, 'Major'], [10000, 'Colonel'], [18000, 'General'], [30000, 'Legend']];
 // Points for the things a player does. Everything else is only counted.
-const deed_points = { revive: 20, kill: 10, head: 5, win: 100, top: 20, bounty: 20, chicken: 20, mission: 50 };
+const deed_points = { played: 10, revive: 20, kill: 10, head: 5, win: 100, top: 20, bounty: 20, chicken: 20, mission: 50 };
 const mission_list = [
   ['kill', 8, 'Get 8 kills'], ['head', 4, 'Get 4 kills with headshots'], ['sniper', 2, 'Get 2 kills with the sniper'], ['shotgun', 3, 'Get 3 kills with the shotgun'],
   ['grenade', 2, 'Get 2 kills with grenades'], ['barrel', 3, 'Blow up 3 barrels'], ['chicken', 1, 'Find the golden chicken'], ['bounty', 1, 'Take a bounty'],
@@ -9088,18 +9645,57 @@ const badge_list = [
   ['barrel', 20, 'Barrel breaker', 'Blow up 20 barrels'], ['bounty', 10, 'Bounty hunter', 'Take 10 bounties'], ['chicken', 5, 'Chicken friend', 'Find 5 golden chickens'], ['mission', 15, 'Hard worker', 'Finish 15 missions']
 ];
 // The hats are in the same order as their models. The number is the rank, and a text is a badge.
-const hat_list = [['No hat', 0], ['Straw hat', 1], ['Party hat', 'First win'], ['Cowboy hat', 3], ['Chef hat', 'Big boom'], ['Top hat', 4], ['Chicken hat', 'Chicken friend'], ['Horned helmet', 6]];
+const hat_list = [['No hat', 0], ['Straw hat', 1], ['Party hat', 'First win'], ['Cowboy hat', 3], ['Chef hat', 'Big boom'], ['Top hat', 4], ['Chicken hat', 'Chicken friend'], ['Horned helmet', 6],
+  ['Gamcha', { level: 3 }], ['Flower crown', { level: 8 }], ['Pirate hat', { level: 13 }], ['Topor', { level: 19 }], ['Wizard hat', { level: 25 }], ['Halo', { level: 29 }]];
+// ---- The season: 30 levels, and each of them has a reward. A season is eight weeks long and begins on a Monday. Rewards stay for good. ----
+// They only change how somebody looks. In a match, "wear" says which paint, shots, smoke and dance a player has.
+const wear_kinds = ['paint', 'trail', 'smoke', 'dance'];
+const wear_names = {
+  paint: ['Plain gun', 'Red paint', 'Blue paint', 'Sand paint', 'Pink paint', 'Snow paint', 'Tiger paint', 'Purple paint', 'Flag paint', 'Ocean paint', 'Royal paint'],
+  trail: ['Yellow shots', 'Blue shots', 'Green shots', 'Pink shots', 'Purple shots', 'Golden shots'],
+  smoke: ['Grey smoke', 'Red smoke', 'Green smoke', 'Blue smoke', 'Purple smoke'],
+  dance: ['Valley dance', 'Robot dance', 'Chicken dance', 'Twist', 'Dhol dance', 'Air guitar']
+};
+const dances = wear_names.dance;
+const season_rewards = [['paint', 1], ['trail', 1], ['hat', 8], ['smoke', 1], ['dance', 1], ['paint', 2], ['trail', 2], ['hat', 9], ['paint', 3], ['dance', 2], ['smoke', 2], ['paint', 4], ['hat', 10], ['trail', 3], ['dance', 3],
+  ['paint', 5], ['smoke', 3], ['paint', 6], ['hat', 11], ['dance', 4], ['trail', 4], ['paint', 7], ['smoke', 4], ['paint', 8], ['hat', 12], ['paint', 9], ['trail', 5], ['dance', 5], ['hat', 13], ['paint', 10]];
+const reward_name = ([kind, number]) => kind === 'hat' ? hat_list[number][0] : wear_names[kind][number];
+const first_season = Date.UTC(2026, 11, 28) / 864e5, season_days = 56, day_number = day => Date.parse(`${day}T00:00:00Z`) / 864e5;
+const level_cost = level => level === 1 ? 50 : 80 + level * 20;
+// The number of the season and the days that are left. A clock that is wrong gives the first season.
+function season_dates() {
+  const gone = Math.max(0, day_number(today()) - first_season);
+  return { number: Math.floor(gone / season_days) + 1, left: season_days - gone % season_days };
+}
+function season_level(points) {
+  let level = 0;
+  while (level < season_rewards.length && points >= level_cost(level + 1)) points -= level_cost(++level);
+  return { level, points, cost: level < season_rewards.length ? level_cost(level + 1) : 0 };
+}
+// Days in a row. One missed day is forgiven, so nobody has to play every day.
+const day_gifts = [20, 30, 40, 50, 60, 80, 150];
+const day_gift = count => count > 7 ? Math.max(80, day_gifts[(count - 1) % 7]) : day_gifts[count - 1];
+function next_day_count({ day, count }, now = today()) {
+  if (!day || !count) return 1;
+  const gap = day_number(now) - day_number(day);
+  return gap <= 0 ? 0 : gap <= 2 ? count + 1 : 1;
+}
 const whole = value => Number.isInteger(value) && value > 0 ? Math.min(value, 1e9) : 0;
 const progress = (() => {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem('last_circle_progress')) || {}; } catch (error) {}
   const deeds = {};
   [...mission_list, ...badge_list].forEach(([name]) => deeds[name] = whole(saved.deeds?.[name]));
-  return { points: whole(saved.points), deeds, hat: whole(saved.hat), day: String(saved.day || ''), counts: [0, 1, 2].map(i => whole(saved.counts?.[i])) };
+  const known = season_rewards.map(reward => reward.join(' ')), a_day = value => /^\d{4}-\d\d-\d\d$/.test(value) && day_number(value) > 0 ? value : '';
+  return { points: whole(saved.points), deeds, hat: whole(saved.hat), day: String(saved.day || ''), counts: [0, 1, 2].map(i => whole(saved.counts?.[i])),
+    season: { number: whole(saved.season?.number), points: whole(saved.season?.points) }, rewards: known.filter(name => Array.isArray(saved.rewards) && saved.rewards.includes(name)),
+    wear: Object.fromEntries(wear_kinds.map(kind => [kind, whole(saved.wear?.[kind])])), row: { day: a_day(saved.row?.day), count: whole(saved.row?.count) }, fresh: !!saved.fresh };
 })();
 const rank_now = () => ranks.reduce((best, [from], i) => progress.points >= from ? i : best, 0);
 const has_badge = title => badge_list.some(([name, goal, wanted]) => wanted === title && progress.deeds[name] >= goal);
-const hat_open = i => { const wanted = hat_list[i]?.[1]; return typeof wanted === 'string' ? has_badge(wanted) : wanted <= rank_now(); };
+const has_reward = (kind, number) => !number || progress.rewards.includes(`${kind} ${number}`);
+const own_wear = () => wear_kinds.map(kind => has_reward(kind, progress.wear[kind]) ? progress.wear[kind] : 0);
+const hat_open = i => { const wanted = hat_list[i]?.[1]; return wanted?.level ? has_reward('hat', i) : typeof wanted === 'string' ? has_badge(wanted) : wanted <= rank_now(); };
 const chosen_hat = () => hat_open(progress.hat) ? progress.hat : 0;
 function save_progress() {
   try { localStorage.setItem('last_circle_progress', JSON.stringify(progress)); } catch (error) {}
@@ -9118,13 +9714,50 @@ function todays_missions() {
   if (progress.day !== day) Object.assign(progress, { day, counts: [0, 0, 0] });
   return missions;
 }
+// A new season begins at zero, and what somebody has already stays.
+function this_season() {
+  const { number } = season_dates();
+  if (progress.season.number !== number) progress.season = { number, points: 0 };
+  return progress.season;
+}
+function add_points(points) {
+  if (!points) return;
+  progress.points += points;
+  const season = this_season(), { level: before } = season_level(season.points);
+  season.points += points;
+  const { level } = season_level(season.points);
+  for (let i = before; i < level; i++) win_reward(i);
+}
+function win_reward(i) {
+  const [kind, number] = season_rewards[i], name = `${kind} ${number}`, first = !progress.rewards.includes(name);
+  if (first) {
+    progress.rewards.push(name);
+    progress.fresh = true;
+    // The first thing of its kind is put on at once.
+    if (kind !== 'hat' && !progress.wear[kind]) { progress.wear[kind] = number; if (me) me.wear = own_wear(); }
+  }
+  if (stats) stats.levels.push([i + 1, first ? reward_name(season_rewards[i]) : '']);
+  if (!me) return;
+  show_note(`Season level ${i + 1}!${first ? ` | New: ${reward_name(season_rewards[i])}` : ''}`, 3500);
+  play_sound('bell', me, { volume: 0.4 });
+}
+// Whoever stays alive for a minute has played on this day.
+function count_day() {
+  const count = next_day_count(progress.row), now = today();
+  // The clock went back: then the count waits for the next day.
+  if (!count) { if (day_number(progress.row.day) > day_number(now)) progress.row.day = now; return; }
+  progress.row = { day: now, count };
+  stats.day_row = count;
+  add_points(day_gift(count));
+  stats.points += day_gift(count);
+}
 // Something that counts for missions, badges and points.
 function deed(name) {
   if (!stats || stats.auto) return;
   if (name in progress.deeds) progress.deeds[name]++;
   const points = deed_points[name] || 0;
-  progress.points += points;
   stats.points += points;
+  add_points(points);
   if (name !== 'mission') todays_missions().forEach(([wanted, goal, text], i) => {
     if (wanted !== name || progress.counts[i] >= goal || ++progress.counts[i] < goal) return;
     stats.missions++;
@@ -9135,20 +9768,57 @@ function deed(name) {
   });
   save_progress();
 }
+// A small picture of a reward.
+function reward_sample([kind, number]) {
+  const color = value => `#${(value ?? 0x8a8f86).toString(16).padStart(6, '0')}`, [main, second] = paints[kind === 'paint' ? number : 0] || [0x7b4a26, 0x3a3e44];
+  const pictures = {
+    paint: `<path d="M1 6h8l3-2h12v3h9v2H22l-2 3h-5l-1 6h-4l1-6H8L5 14H1z" fill="${color(main)}"/><path d="M13 4h11v3H13zM24 7h9v2h-9z" fill="${color(second)}"/>`,
+    trail: `<path d="M2 10h30" stroke="${color(trails[number] ?? 0xffc93c)}" stroke-width="4" stroke-linecap="round"/><path d="M24 4l8 6-8 6" fill="none" stroke="${color(trails[number] ?? 0xffc93c)}" stroke-width="3"/>`,
+    smoke: `<g fill="${color(smoke_colors[number] ?? 0xb4b9bd)}"><circle cx="11" cy="12" r="7"/><circle cx="19" cy="8" r="7"/><circle cx="25" cy="13" r="6"/></g>`,
+    dance: '<path d="M12 15.500V4l12-2.500v11" fill="none" stroke="currentColor" stroke-width="2.200"/><ellipse cx="9.500" cy="15.500" rx="3.200" ry="2.500" fill="currentColor"/><ellipse cx="21.500" cy="12.700" rx="3.200" ry="2.500" fill="currentColor"/>',
+    hat: '<path d="M2 15q15 5 30 0-3-2-7-2.500Q24 3 17 3T9 12.500Q5 13 2 15z" fill="currentColor"/><path d="M9.200 10.500q8 3 15.600 0l.2 2q-8 3-16 0z" fill="#e8a317"/>'
+  };
+  return $('<span class="sample" aria-hidden="true">').html(`<svg viewBox="0 0 34 20">${pictures[kind]}</svg>`);
+}
+function put_on(kind, number) {
+  if (kind === 'hat') { progress.hat = number; if (me) me.hat = number; }
+  else { progress.wear[kind] = number; if (me) me.wear = own_wear(); }
+  save_progress();
+  show_progress();
+}
+const worn = (kind, number) => kind === 'hat' ? chosen_hat() === number : own_wear()[wear_kinds.indexOf(kind)] === number;
+function show_season() {
+  const { left } = season_dates(), season = this_season(), { level, points, cost } = season_level(season.points), next = season_rewards[level];
+  $('#season_text').text(`Season ${season.number} | Level ${level} of ${season_rewards.length} | ${left} ${left === 1 ? 'day' : 'days'} left`);
+  $('#season_fill').css('width', `${cost ? points / cost * 100 : 100}%`);
+  $('#season_next').text(next ? `${points} / ${cost} points | Next: ${reward_name(next)}` : 'You have finished this season!');
+  // The row of this week: what is done, and what comes next.
+  const { day, count } = progress.row, coming = next_day_count(progress.row), played = !coming, now = played ? count : coming - 1, week = Math.floor(Math.max(0, (played ? count : coming) - 1) / 7) * 7;
+  $('#days').empty().append(day_gifts.map((gift, i) => $('<div>').toggleClass('done', week + i + 1 <= now).toggleClass('next', !played && week + i + 1 === coming).append($('<span>').text(`Day ${week + i + 1}`), $('<b>').text(`+${day_gift(week + i + 1)}`))));
+  $('#rewards').empty().append(season_rewards.map((reward, i) => {
+    const open = has_reward(...reward);
+    return $('<button>').prop('disabled', !open).toggleClass('worn', open && worn(...reward)).append($('<small>').text(`Level ${i + 1}`), reward_sample(reward), $('<span>').text(reward_name(reward))).on('click', () => put_on(...reward));
+  }));
+}
+let progress_page = 'season';
 function show_progress() {
+  progress.fresh = false;
+  $('#progress_button').removeClass('fresh');
+  $('.page_tab').each(function () { $(this).toggleClass('active', this.dataset.page === progress_page); });
+  $('.page').each(function () { $(this).toggleClass('active', this.dataset.page === progress_page); });
+  show_season();
+  wear_kinds.forEach(kind => $(`#wear_${kind}`).empty().append(wear_names[kind].map((name, i) => {
+    const open = has_reward(kind, i), level = season_rewards.findIndex(([other, number]) => other === kind && number === i) + 1;
+    return $('<button class="hat">').prop('disabled', !open).toggleClass('active', worn(kind, i)).append(reward_sample([kind, i]), $('<span>').text(name), !open && $('<small>').text(`Season level ${level}`)).on('click', () => put_on(kind, i));
+  })));
   const rank = rank_now(), next = ranks[rank + 1], count = (now, goal) => now >= goal ? 'Done' : `${now} / ${goal}`;
   const task = (text, small, now, goal) => $('<div class="task">').toggleClass('done', now >= goal).append($('<span>').append($('<span>').text(text), small && $('<small>').text(small)), $('<b>').text(count(now, goal)));
   $('#rank_text').text(`${ranks[rank][1]} | ${progress.points}${next ? ` / ${next[0]}` : ''} points`);
   $('#rank_fill').css('width', `${next ? (progress.points - ranks[rank][0]) / (next[0] - ranks[rank][0]) * 100 : 100}%`);
   $('#missions').empty().append(todays_missions().map(([, goal, text], i) => task(text, '', progress.counts[i], goal)));
   $('#hats').empty().append(hat_list.map(([name, wanted], i) => {
-    const open = hat_open(i), why = open ? '' : typeof wanted === 'string' ? `Badge: ${wanted}` : `Rank: ${ranks[wanted][1]}`;
-    return $('<button class="hat">').prop('disabled', !open).toggleClass('active', chosen_hat() === i).append($('<span>').text(name), why && $('<small>').text(why)).on('click', () => {
-      progress.hat = i;
-      if (me) me.hat = i;
-      save_progress();
-      show_progress();
-    });
+    const open = hat_open(i), why = open ? '' : wanted.level ? `Season level ${wanted.level}` : typeof wanted === 'string' ? `Badge: ${wanted}` : `Rank: ${ranks[wanted][1]}`;
+    return $('<button class="hat">').prop('disabled', !open).toggleClass('active', chosen_hat() === i).append($('<span>').text(name), why && $('<small>').text(why)).on('click', () => put_on('hat', i));
   }));
   $('#badges').empty().append(badge_list.map(([name, goal, title, about]) => task(title, about, progress.deeds[name], goal)));
   $('#progress').css('display', 'flex');
@@ -9176,7 +9846,9 @@ $('#new_button').toggle(!!newest).on('click', function () {
   $('#releases').css('display', 'flex').scrollTop(0);
 });
 $('#progress_button').on('click', function () { this.blur(); show_progress(); });
-$('#progress_close').on('click', function () { this.blur(); $('#progress').hide(); });
+$('#progress_close').on('click', function () { this.blur(); save_progress(); $('#progress').hide(); });
+$('.page_tab').on('click', function () { this.blur(); progress_page = this.dataset.page; show_progress(); $('#progress_box').scrollTop(0); });
+$('#progress_button').toggleClass('fresh', progress.fresh);
 
 // ---- Challenge a friend: a link with the map and the number of kills to beat ----
 // Everything in the link was written by somebody else, so it is only ever shown as plain text.
@@ -9213,6 +9885,7 @@ async function send_dare() {
 }
 $('#challenge_button').on('click', function () { this.blur(); send_dare(); });
 $('#watch_button').on('click', function () { this.blur(); start_watching(); });
+$('#film_button').on('click', function () { this.blur(); if (!me && !starting) start_film(show_end_menu); });
 $('#watch_next').on('click', function () { this.blur(); watch_next(); });
 $('#watch_back').on('click', function () { this.blur(); start_game(); });
 $('#watch_stop').on('click', function () { this.blur(); stop_watching(); });
@@ -9308,6 +9981,8 @@ function show_map_line() {
 }
 
 function show_end_menu() {
+  close_scene();
+  after_death = [];
   close_settings();
   death_view = null;
   document.exitPointerLock?.();
@@ -9738,6 +10413,9 @@ function new_match(running, code, mode = 'endless', rule = null, teams = false) 
   smokes.forEach(smoke => { smoke.left = 0; smoke.mesh.visible = false; });
   bounty = null;
   forget_blames();
+  close_scene();
+  film.length = out_order.length = 0;
+  Object.keys(looks_of).forEach(id => delete looks_of[id]);
   Object.keys(meshes).forEach(id => { remove_mesh(meshes[id]); delete meshes[id]; });
   bots = Array.from({ length: total_players }, (_, i) => make_bot(i, 0));
   reset_team();
@@ -9809,12 +10487,14 @@ function game_loop(time) {
     else play_by_hand(list, dt);
     heal_in_hiding(me, list, dt);
     me.peek = (me.peek || 0) + ((cover_plant(me) ? 1 : 0) - (me.peek || 0)) * Math.min(1, dt * 6);
+  } else if (scene_now) {
+    play_scene(dt);
   } else if (watching()) {
     watch_others(list, dt);
   } else if (death_view) {
     if (killer && killer.turn !== null) yaw += turn_between(yaw, killer.turn) * Math.min(1, dt * 5);
     place_camera(death_view, -0.35);
-    if ((death_view.left -= dt) <= 0) show_end_menu();
+    if ((death_view.left -= dt) <= 0) next_scene();
   } else {
     camera.position.set(0, half_size * 0.72, half_size * 0.85);
     camera.lookAt(0, 0, 0);
@@ -9839,6 +10519,7 @@ function game_loop(time) {
     $('#note').text('');
   }
 
+  record_film(list);
   const seen = {};
   list.forEach(p => {
     if (p.health <= 0) return;
@@ -9851,6 +10532,7 @@ function game_loop(time) {
     animate_body(mesh, p, dt);
     draw_label(mesh, p);
     if (p === me) mesh.visible = !scope_on();
+    else if (mesh.visible !== !scene_now) mesh.visible = !scene_now;
     // Real players send how many shots they fired. Of a bot that another page moves, only the shooting itself is known.
     const counted = Number.isInteger(p.shots), fired = counted && mesh.userData.shots !== undefined && mesh.userData.shots !== p.shots;
     if (counted) mesh.userData.shots = p.shots;
@@ -9900,6 +10582,7 @@ $('#start_button').on('click', function () { this.blur(); fill_screen(); start_g
 $(document).on('keydown keyup', e => {
   const down = e.type === 'keydown', first = down && !e.originalEvent.repeat;
   if (e.code === 'KeyM' && first && !$(e.target).is('input')) set_sound(!sound.on);
+  if (scene_now && first && ['Space', 'Enter', 'Escape'].includes(e.code)) { e.preventDefault(); return skip_scene(); }
   if (watching() && first && !paused && !starting) {
     if (e.code === 'Escape') return stop_watching();
     if (e.code === 'Space' || e.code === 'ArrowRight') { e.preventDefault(); return watch_next(); }

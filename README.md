@@ -19,7 +19,9 @@ A 3D battle royale shooter that runs in the browser, on computers and phones. Up
 - **Map of the day** with its own leaderboard
 - **Rifle, sniper, shotgun, grenades, smoke bombs** and barrels that explode
 - **Clear hits:** arcs show where a shot came from, the screen turns red at low life, and a list shows who took out whom
-- **Daily missions, ranks, badges and hats**
+- **Seasons:** 30 levels in eight weeks, with hats, painted guns, colored shots and smoke, and dances as rewards. They only change how a player looks
+- **Replay and podium:** the last seconds from the side of whoever took you out, and a podium for the first three
+- **Daily missions, days in a row, ranks, badges and hats**
 - **Light effects:** physically based materials, mirrors in water and puddles, glowing lamps, sunbeams and colour grading, all written for this game. Slow devices switch them off by themselves
 - **Touch controls** for phones and tablets
 - **English and Bangla**

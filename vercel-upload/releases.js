@@ -3,6 +3,18 @@
 // Every text is written twice: English and Bangla.
 const releases = [
   {
+    version: '1.6', date: '2026-12-31', picture: 'new-season.webp',
+    name: ['Season 1', 'সিজন ১'],
+    about: ['Win rewards, dance on the podium, and see how you were taken out.', 'পুরস্কার জেতো, পোডিয়ামে নাচো, আর দেখো কীভাবে আউট হলে।'],
+    added: [
+      ['A season with 30 levels. Each level has a reward: new hats, painted guns, colored shots and smoke, and dances.', '৩০ লেভেলের একটি সিজন। প্রতিটি লেভেলে একটি পুরস্কার: নতুন টুপি, রঙিন বন্দুক, রঙিন গুলি আর ধোঁয়া, আর নাচ।'],
+      ['After every match, the first three stand on a podium and the winner dances.', 'প্রতিটি ম্যাচের পর প্রথম তিনজন পোডিয়ামে ওঠে, আর বিজয়ী নাচে।'],
+      ['A replay shows the last seconds from the side of whoever killed you. You can skip it or turn it off.', 'কে তোমাকে মেরেছে, রিপ্লেতে তার দিক থেকে শেষ কয়েক সেকেন্ড দেখা যায়। বাদ দিতে বা বন্ধ করতে পারো।'],
+      ['Play on several days in a row for more points. One missed day is forgiven.', 'পরপর কয়েক দিন খেললে বেশি পয়েন্ট। এক দিন বাদ গেলে সমস্যা নেই।']
+    ],
+    better: [['Hats, missions and badges are easier to find: they are all under "Season" in the menu.', 'টুপি, মিশন আর ব্যাজ খুঁজে পাওয়া সহজ: সব মেনুর “সিজন”-এ আছে।']]
+  },
+  {
     version: '1.5', date: '2026-12-30', picture: 'new-teams.webp',
     name: ['Teams of two', 'দুজনের দল'],
     about: ['Fight side by side with a friend, or with a bot as your partner.', 'বন্ধুর পাশে দাঁড়িয়ে লড়ো, বা একটি বটকে সঙ্গী করে খেলো।'],
