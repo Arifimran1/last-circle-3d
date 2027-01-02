@@ -7224,6 +7224,180 @@ const flash = (() => {
 })();
 const flash_material = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
 
+// ---- Heroes: detailed bodies from files, with cloth, hair and hands. Until the files are here, the old body stands in. ----
+const hero_files = { 4: 'duelist', 5: 'captain' }, heroes = {}, hero_bones = 15, cloth_slots = 8;
+function hero_material(pictures, strands) {
+  const material = new THREE.MeshStandardMaterial({ map: pictures.color, normalMap: pictures.normal, roughnessMap: pictures.rest, metalnessMap: pictures.rest, roughness: 1, metalness: 1, skinning: true, ...(strands && { alphaTest: 0.34, side: THREE.DoubleSide }) });
+  material.onBeforeCompile = shader => {
+    Object.assign(shader.uniforms, { wet: shine.wet, air_low: shine.air_low, air_high: shine.air_high, lamp_map: shine.lamp_map, lamp_power: shine.lamp_power });
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute float shade; varying float shaded; varying vec3 world_at;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nshaded = shade * 1.25; world_at = (modelMatrix * vec4(position, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying float shaded; varying vec3 world_at; uniform float wet; uniform vec3 air_low; uniform vec3 air_high; ${lamp_code}`)
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= shaded * (1.0 - wet * 0.18);')
+      // Both sides of a strand are lit the same way.
+      .replace('#include <normal_fragment_begin>', strands ? THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0') : '#include <normal_fragment_begin>')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor * (1.0 - wet * 0.35), 0.09, 1.0);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * lamp_light(world_at) * 0.9;')
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${air_code}
+        float open_air = texture2D(roughnessMap, vUv).r;
+        reflectedLight.indirectDiffuse *= open_air;
+        reflectedLight.indirectSpecular *= open_air;`);
+  };
+  return material;
+}
+async function load_hero(type) {
+  const name = hero_files[type], at = `assets/heroes/${name}`, size = quality > 1 && !is_phone ? 2048 : 1024, loader = new THREE.TextureLoader();
+  const picture = kind => new Promise((done, fail) => loader.load(`${at}_${kind}_${size}.webp`, texture => {
+    texture.flipY = false;
+    texture.anisotropy = 4;
+    if (kind === 'color') texture.encoding = THREE.sRGBEncoding;
+    done(texture);
+  }, undefined, fail));
+  const [file, color, normal, rest] = await Promise.all([fetch(`${at}.hero`).then(answer => { if (!answer.ok) throw new Error(name); return answer.arrayBuffer(); }), ...['color', 'normal', 'rest'].map(picture)]);
+  const length = new DataView(file).getUint32(0, true), about = JSON.parse(new TextDecoder().decode(new Uint8Array(file, 4, length))), { points } = about;
+  let start = 4 + length;
+  const blocks = about.sizes.map(bytes => { start += bytes; return start - bytes; });
+  // Places are kept as whole numbers, so they get their real size here.
+  const packed = new Uint16Array(file, blocks[0], points * 4), places = new Float32Array(points * 3), weights = new Uint8Array(file, blocks[4], points * 4);
+  for (let i = 0; i < points; i++) for (let k = 0; k < 3; k++) places[i * 3 + k] = about.low[k] + packed[i * 4 + k] / 65535 * about.size;
+  const normals = new THREE.InterleavedBuffer(new Int8Array(file, blocks[1], points * 4), 4), shared = {
+    position: new THREE.BufferAttribute(places, 3), normal: new THREE.InterleavedBufferAttribute(normals, 3, 0, true), uv: new THREE.BufferAttribute(new Uint16Array(file, blocks[2], points * 2), 2, true),
+    skinIndex: new THREE.BufferAttribute(new Uint8Array(file, blocks[3], points * 4), 4), skinWeight: new THREE.BufferAttribute(weights, 4, true), shade: new THREE.BufferAttribute(new Uint8Array(file, blocks[5], points), 1, true)
+  };
+  const corners = new (about.wide ? Uint32Array : Uint16Array)(file, blocks[6], about.solid + about.soft + about.far + about.far_soft);
+  const part = (from, count) => {
+    const geometry = new THREE.BufferGeometry();
+    Object.entries(shared).forEach(([key, values]) => geometry.setAttribute(key, values));
+    geometry.setIndex(new THREE.BufferAttribute(corners.slice(from, from + count), 1));
+    geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.2, 0), 1.9);
+    geometry.userData.shared = true;
+    return geometry;
+  };
+  const { solid, soft, far, far_soft } = about, pictures = { color, normal, rest };
+  heroes[type] = { about, parts: { near: part(0, solid), near_soft: part(solid, soft), far: part(solid + soft, far), far_soft: part(solid + soft + far, far_soft) }, skin: hero_material(pictures), strands: hero_material(pictures, true) };
+  return heroes[type];
+}
+// The bones are the same as before, with two wrists, and bones for the cloth around the hips and for a ponytail.
+function make_hero_body(hero) {
+  const { about, parts, skin, strands } = hero, group = new THREE.Group(), bones = Array.from({ length: hero_bones + about.bones.length }, () => new THREE.Bone()), places = [];
+  const put = (bone, x, y, z, parent = -1) => {
+    const from = places[parent] || { x: 0, y: 0, z: 0 };
+    places[bone] = { x, y, z };
+    bones[bone].position.set(x - from.x, y - from.y, z - from.z);
+    (parent < 0 ? group : bones[parent]).add(bones[bone]);
+  };
+  const [sx, sy, sz] = about.shoulder, { upper, lower } = about;
+  put(hips, 0, hip_height, 0);
+  put(chest, 0, chest_height, 0, hips);
+  put(head, 0, neck_height, -0.012, chest);
+  [[-1, arm_r, hand_r, 13, thigh_r, shin_r, foot_r], [1, arm_l, hand_l, 14, thigh_l, shin_l, foot_l]].forEach(([side, arm, hand, wrist, thigh, shin, foot]) => {
+    put(arm, side * sx, sy, sz);
+    put(thigh, side * 0.118, hip_height, 0);
+    [[hand, arm, upper], [wrist, hand, lower], [shin, thigh, 0.55], [foot, shin, 0.55]].forEach(([bone, parent, length]) => { bones[bone].position.set(0, -length, 0); bones[parent].add(bones[bone]); });
+    bones[arm].rotation.z = side * arm_spread;
+    bones[thigh].rotation.order = 'ZYX';
+    bones[thigh].rotation.z = side * leg_spread;
+  });
+  about.bones.forEach(({ parent, at }, i) => put(hero_bones + i, ...at, parent));
+  if (!hero.rest) {
+    group.updateMatrixWorld(true);
+    hero.rest = bones.map(bone => bone.matrixWorld.clone().invert());
+  }
+  const skeleton = new THREE.Skeleton(bones, hero.rest), [near, far] = ['near', 'far'].map(name => {
+    const both = new THREE.Group();
+    [[parts[name], skin], [parts[`${name}_soft`], strands]].forEach(([geometry, material], i) => {
+      const mesh = new THREE.SkinnedMesh(geometry, material);
+      mesh.castShadow = !i;
+      mesh.receiveShadow = true;
+      mesh.bind(skeleton, new THREE.Matrix4());
+      both.add(mesh);
+    });
+    group.add(both);
+    return both;
+  });
+  const legs = [[thigh_r, shin_r, foot_r], [thigh_l, shin_l, foot_l]].map(([thigh, shin, foot]) => Object.assign(bones[thigh], { userData: { knee: bones[shin], foot: bones[foot] } }));
+  const cloth = Array.from({ length: cloth_slots }, (_, i) => { const turn = i * Math.PI * 2 / cloth_slots; return { upper: bones[hero_bones + i], lower: bones[hero_bones + cloth_slots + i], x: Math.sin(turn), z: Math.cos(turn), out: 0, side: 0, speed_out: 0, speed_side: 0, low: 0 }; });
+  const tail = about.bones.length > cloth_slots * 2 ? { bones: bones.slice(hero_bones + cloth_slots * 2), x: 0, z: 0, speed_x: 0, speed_z: 0 } : null;
+  group.userData = {
+    hero, near, far, bones, skeleton, legs, cloth, tail, neck_drop: 0, arms: { x: sx, y: sy, z: sz, upper, lower }, torso: bones[hips], text: '', speed: 0, side: 0, ahead: 0, turning: 0, way: { x: 0, z: 1 }, stride: 0, air: 0, sink: 0, drop: 0, lean: 0,
+    ready: 0, kick: 0, twist: 0, bow: 0, breath: Math.random() * 6
+  };
+  scene.add(group);
+  return group;
+}
+// How the hands of a hero sit on the gun, seen from the gun: where the fingers point and where the palm looks.
+const hand_ways = [[-1, 0, -0.32, 0.95, 1, 0.02, 0.1], [1, -0.78, 0.18, 0.6, 0.12, 1, -0.12]].reduce((all, [side, fx, fy, fz, px, py, pz]) => {
+  const fingers = new THREE.Vector3(fx, fy, fz).normalize(), palm = new THREE.Vector3(px, py, pz);
+  palm.addScaledVector(fingers, -palm.dot(fingers)).normalize();
+  const y = fingers.clone().negate(), x = palm.clone().multiplyScalar(-side), z = new THREE.Vector3().crossVectors(x, y);
+  all[side] = { turn: new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z)), back: fingers.clone().multiplyScalar(-0.088).addScaledVector(palm, side < 0 ? -0.034 : 0.012) };
+  return all;
+}, {});
+const wrist_turn = new THREE.Quaternion(), wrist_place = new THREE.Vector3(), arm_world = new THREE.Quaternion();
+function hold_with_hand(body, side, x, y, z) {
+  const { turn, back } = hand_ways[side], { tool, bones, arms } = body;
+  wrist_place.set(x, y, z).add(back).applyQuaternion(tool.quaternion).add(tool.position);
+  place_hand(body, side, wrist_place, 0);
+  const upper = bones[side < 0 ? arm_r : arm_l], lower = bones[side < 0 ? hand_r : hand_l];
+  // The arm belongs to the body, and the gun too, so both turns can be compared.
+  arm_world.copy(upper.quaternion).multiply(lower.quaternion).invert();
+  wrist_turn.copy(tool.quaternion).multiply(turn);
+  bones[side < 0 ? 13 : 14].quaternion.copy(arm_world.multiply(wrist_turn));
+}
+// Cloth hangs down, stays behind when the body moves, and a knee pushes it away.
+const cloth_turn = new THREE.Euler(), leg_place = new THREE.Vector3(), cloth_axis = new THREE.Vector3(), hips_turn = new THREE.Quaternion();
+function swing_cloth(body, dt) {
+  const time = Math.min(dt, 0.05), { bones, cloth, tail, torso } = body, moved_side = body.side, moved_ahead = body.ahead;
+  const push_x = -(moved_side - (body.cloth_side ?? moved_side)) / Math.max(time, 0.001), push_z = -(moved_ahead - (body.cloth_ahead ?? moved_ahead)) / Math.max(time, 0.001);
+  body.cloth_side = moved_side;
+  body.cloth_ahead = moved_ahead;
+  hips_turn.copy(torso.quaternion).invert();
+  // Where "down" is, and where both legs are, seen from the hips.
+  const down = cloth_axis.set(0, -1, 0).applyQuaternion(hips_turn), down_x = down.x / -down.y, down_z = down.z / -down.y, spots = [];
+  body.legs.forEach(leg => {
+    const bend = leg.userData.knee.rotation.x, add = thick => spots.push({ x: leg_place.x, y: leg_place.y, z: leg_place.z, thick });
+    [[0.15, 0.15], [0.4, 0.15], [0.7, 0.14], [1, 0.125]].forEach(([part, thick]) => { leg_place.set(0, -0.55 * part, 0).applyEuler(leg.rotation).add(leg.position).sub(torso.position).applyQuaternion(hips_turn); add(thick); });
+    const { x, y, z } = leg_place;
+    [[0.35, 0.115], [0.75, 0.105]].forEach(([part, thick]) => { leg_place.set(0, -0.55 * part, 0).applyEuler(cloth_turn.set(leg.rotation.x + bend, 0, leg.rotation.z)).applyQuaternion(hips_turn); leg_place.x += x; leg_place.y += y; leg_place.z += z; add(thick); });
+  });
+  cloth.forEach(strip => {
+    const { x, z, upper, lower } = strip, wind = Math.sin(last_time / 420 + x * 3 + z * 2) * 0.02 + 0.02, from = Math.hypot(upper.position.x, upper.position.z), below = [];
+    // Air presses the cloth back while running.
+    const want_out = (down_x * x + down_z * z) * 0.9 - (moved_side * x + moved_ahead * z) * 0.026 + wind, want_side = (down_x * z - down_z * x) * 0.9 - (moved_side * z - moved_ahead * x) * 0.02;
+    strip.speed_out += ((want_out - strip.out) * 95 + (push_x * x + push_z * z) * 0.35 - strip.speed_out * 9) * time;
+    strip.speed_side += ((want_side - strip.side) * 95 + (push_x * z - push_z * x) * 0.35 - strip.speed_side * 9) * time;
+    strip.out += strip.speed_out * time;
+    strip.side += strip.speed_side * time;
+    // The smallest angle at which the cloth, hanging from a place, stays outside of a round leg.
+    const clear = (ahead, deep, thick) => { const far = Math.hypot(ahead, deep); return Math.atan2(ahead, deep) + Math.asin(Math.min(1, thick / Math.max(far, 0.001))); };
+    let least = -0.12;
+    spots.forEach(spot => {
+      const near = Math.min(1, (0.34 - Math.abs(spot.x * z - spot.z * x)) / 0.14), ahead = spot.x * x + spot.z * z - from, deep = 0.055 - spot.y;
+      if (near <= 0 || ahead < -from) return;
+      if (Math.hypot(ahead, deep) < 0.44 || deep < 0.3) least = Math.max(least, clear(ahead, deep, spot.thick) * near);
+      below.push([ahead, deep, spot.thick, near]);
+    });
+    if (strip.out < least) { strip.out = least; strip.speed_out = Math.max(0, strip.speed_out); }
+    const out = Math.max(-0.12, Math.min(1.95, strip.out)), side = Math.max(-0.5, Math.min(0.5, strip.side)) * Math.max(0, 1 - out), far_out = Math.sin(out) * 0.34, far_down = Math.cos(out) * 0.34;
+    // The lower half hangs down again, unless a leg is in the way.
+    let wanted = -out * 0.8 + strip.speed_out * 0.03;
+    below.forEach(([ahead, deep, thick, near]) => { if (deep > far_down - 0.03 && ahead > far_out - 0.34) wanted = Math.max(wanted, Math.min(clear(ahead - far_out, Math.max(0.02, deep - far_down), thick), out + 0.9) * near - out); });
+    strip.low += (Math.max(-1.9, Math.min(0.9, wanted)) - strip.low) * Math.min(1, time * 20);
+    upper.rotation.set(-out * z - side * x, 0, out * x - side * z);
+    lower.rotation.set(-strip.low * z, 0, strip.low * x);
+  });
+  if (!tail) return;
+  const head_turn = bones[chest].rotation.y + bones[head].rotation.y, goal_z = -moved_ahead * 0.045, goal_x = -moved_side * 0.045 + Math.sin(body.stride * 12.57) * Math.min(0.12, body.speed * 0.012) + (body.tail_turn === undefined ? 0 : (body.tail_turn - head_turn) * 4);
+  body.tail_turn = head_turn;
+  tail.speed_x += ((goal_x - tail.x) * 70 + push_x * 0.3 - tail.speed_x * 6) * time;
+  tail.speed_z += ((goal_z - tail.z) * 70 + push_z * 0.3 - tail.speed_z * 6) * time;
+  tail.x = Math.max(-0.7, Math.min(0.7, tail.x + tail.speed_x * time));
+  tail.z = Math.max(-0.75, Math.min(0.12, tail.z + tail.speed_z * time));
+  const nod = bones[chest].rotation.x + bones[head].rotation.x + torso.rotation.x;
+  tail.bones.forEach((bone, i) => bone.rotation.set(-tail.z * [0.5, 0.45, 0.3, 0.2][i] - (i ? 0 : Math.min(0.5, nod) * 0.7), 0, tail.x * [0.5, 0.45, 0.35, 0.25][i]));
+}
+
 // ---- Skeleton ----
 function make_body(person) {
   const group = new THREE.Group(), bones = Array.from({ length: 13 }, () => new THREE.Bone());
@@ -7276,14 +7450,18 @@ function point_bone(result, way, back) {
   x.crossVectors(y, z);
   return result.setFromRotationMatrix(arm_matrix.makeBasis(x, y, z));
 }
+const old_arms = { x: shoulder_x, y: shoulder_y, z: -0.01, upper: upper_arm, lower: lower_arm };
 // Bends shoulder and elbow so that the hand is at a place, measured from the feet of the body.
-function place_hand(body, side, target) {
-  const upper = body.bones[side < 0 ? arm_r : arm_l], lower = body.bones[side < 0 ? hand_r : hand_l];
-  arm_from.set(side * shoulder_x, shoulder_y - chest_height, -0.01).applyMatrix4(chest_matrix);
+function place_hand(body, side, target, palm = 0.06) {
+  if (body.hero) body.bones[side < 0 ? 13 : 14].quaternion.identity();
+  const upper = body.bones[side < 0 ? arm_r : arm_l], lower = body.bones[side < 0 ? hand_r : hand_l], { x: shoulder_x, y: shoulder_y, z: shoulder_z, upper: upper_arm, lower: lower_arm } = body.arms || old_arms;
+  arm_from.set(side * shoulder_x, shoulder_y - chest_height, shoulder_z).applyMatrix4(chest_matrix);
   arm_to.copy(target).sub(arm_from);
-  const reach = lower_arm + 0.06, length = Math.max(0.2, Math.min(upper_arm + reach - 0.004, arm_to.length()));
+  const reach = lower_arm + palm, length = Math.max(0.2, Math.min(upper_arm + reach - 0.004, arm_to.length()));
   arm_to.normalize();
-  arm_down.set(side * 0.55, -1, -0.45);
+  // The elbows of a hero stay further away from the wide body.
+  if (body.hero) arm_down.set(side * 1.05, -0.8, -0.2);
+  else arm_down.set(side * 0.55, -1, -0.45);
   arm_down.addScaledVector(arm_to, -arm_down.dot(arm_to)).normalize();
   const near = (upper_arm ** 2 + length ** 2 - reach ** 2) / (2 * length), out = Math.sqrt(Math.max(0, upper_arm ** 2 - near ** 2));
   arm_elbow.copy(arm_to).multiplyScalar(near).addScaledVector(arm_down, out);
@@ -7299,7 +7477,7 @@ function read_chest(body) {
   chest_matrix.multiplyMatrices(body.torso.matrix, body.bones[chest].matrix);
 }
 const grip = new THREE.Vector3();
-const grip_tool = (body, side, x, y, z) => place_hand(body, side, grip.set(x, y, z).applyQuaternion(body.tool.quaternion).add(body.tool.position));
+const grip_tool = (body, side, x, y, z) => body.hero ? hold_with_hand(body, side, x, y, z) : place_hand(body, side, grip.set(x, y, z).applyQuaternion(body.tool.quaternion).add(body.tool.position));
 
 // Bends hip, knee and ankle so the foot is at a place seen from the hip. Thigh and shin are both 0.55 long.
 function place_foot(leg, x, y, z, tilt) {
@@ -7329,7 +7507,7 @@ function hold_rifle(body, p, dt) {
   body.breath += dt * 1.9;
   const ready = body.ready, away = 1 - ready, pitch_now = p.pitch || 0, drop = body.drop, air = Math.sin(body.breath) * 0.006, load = p.reloading > 0 ? Math.sin(Math.min(1, p.reloading) * Math.PI) : 0;
   bones[chest].rotation.set(-pitch_now * 0.35 * ready + air - body.kick * 0.035 + away * 0.06 + ready * 0.06, -0.55 * ready - 0.1 * away, 0);
-  bones[head].position.y = neck_height - chest_height - 0.03;
+  bones[head].position.y = neck_height - chest_height - (body.neck_drop ?? 0.03);
   bones[head].scale.setScalar(head_scale());
   bones[head].rotation.set(-pitch_now * 0.5 * ready - body.lean * 0.8 + ready * 0.05 + load * 0.35, 0.5 * ready + 0.08 * away, -0.13 * ready);
   tool.position.set(-0.145 + away * 0.13, gun_height + 0.035 - drop - away * 0.32 + air - load * 0.1, 0.055 - body.kick * 0.055 + body.lean * 0.5 + away * 0.14);
@@ -7517,9 +7695,10 @@ function animate_body(mesh, p, dt) {
   body.torso.rotation.set(body.lean, Math.sin(body.stride * Math.PI * 2) * 0.07 * moving, -body.side * 0.006);
   if (p.work) do_work(body, p, dt);
   else hold_rifle(body, p, dt);
-  const close = quality > 0 && camera.position.distanceToSquared(at) < 15 ** 2;
+  const close = camera.position.distanceToSquared(at) < (quality > 0 ? 15 : body.hero ? 7 : 0) ** 2;
   body.near.visible = close;
-  if (close && body.near.geometry !== body.person.near) body.near.geometry = body.person.near;
+  if (body.hero) { if (close) swing_cloth(body, dt); }
+  else if (close && body.near.geometry !== body.person.near) body.near.geometry = body.person.near;
   body.far.visible = !close;
 }
 
@@ -7623,7 +7802,7 @@ function wear_vest(body, p) {
 }
 
 function make_mesh(type) {
-  const group = make_body(people[type] || people[0]), color = (characters[type] || characters[0])[1];
+  const group = heroes[type] ? make_hero_body(heroes[type]) : make_body(people[type] || people[0]), color = (characters[type] || characters[0])[1];
   hold_tool(group, rifle);
   const flame = new THREE.Mesh(flash, flash_material);
   flame.layers.enable(glow_layer);
@@ -8225,7 +8404,7 @@ function do_work(body, p, dt) {
   // The bend of the back is one frame old here, which nobody can see.
   bones[chest].rotation.set(body.bow * 0.75 + body.fear * 0.35, body.twist_now || 0, 0);
   body.torso.rotation.x += body.bow * 0.35;
-  bones[head].position.y = neck_height - chest_height - 0.03;
+  bones[head].position.y = neck_height - chest_height - (body.neck_drop ?? 0.03);
   bones[head].rotation.set(-body.bow * 0.25 + body.fear * 0.3, (body.twist_now || 0) * -0.3 + Math.sin(p.clock * 0.37 + p.x) * 0.16, 0);
   read_chest(body);
   if (body.fear > 0.5) {
